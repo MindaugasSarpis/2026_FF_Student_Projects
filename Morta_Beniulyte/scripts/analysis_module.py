@@ -24,12 +24,12 @@ def make_mean_table(file_name):
             mean_table[sample_name] = {}
 
         if gene_name not in mean_table[sample_name]:
-            if gene_name == 
+            #if gene_name == 
             mean_table[sample_name][gene_name] = mean
 
     return mean_table
 
-def make_mean_minus_hk_table(mean_table, housekeeping_gene):  
+def make_mean_minus_hk_table(mean_table):  
 
     """ Creates a dictionary where each sample has its own dictionary where gene names are keys and difference between Ct value of the gene and Ct 
     value of the chosen housekeeping gene"""
@@ -42,24 +42,24 @@ def make_mean_minus_hk_table(mean_table, housekeeping_gene):
 
         for gene in mean_table[sample]:
                 
-            if gene == housekeeping_gene:
+            if gene == CONFIG["HOUSEKEEPING_GENE"]:
                 continue
             else:
-                mean_table_minus_hk_gene[sample][gene] = mean_table[sample][gene] - mean_table[sample][housekeeping_gene]
+                mean_table_minus_hk_gene[sample][gene] = mean_table[sample][gene] - mean_table[sample][CONFIG["HOUSEKEEPING_GENE"]]
 
     return mean_table_minus_hk_gene
 
-def make_deldel_Ct_table(mean_table_minus_hk_gene, cntrl_sample):
+def make_deldel_Ct_table(mean_table_minus_hk_gene):
     
     deldel_Ct_table = {}   
 
     for sample in list(mean_table_minus_hk_gene.keys()):
 
-        if sample != cntrl_sample:
+        if sample != CONFIG["CNTRL_SAMPLE"]:
             deldel_Ct_table[sample] = {}
 
             for gene in mean_table_minus_hk_gene[sample]:
-                 deldel_Ct_table[sample][gene] = mean_table_minus_hk_gene[sample][gene] - mean_table_minus_hk_gene[cntrl_sample][gene]
+                 deldel_Ct_table[sample][gene] = mean_table_minus_hk_gene[sample][gene] - mean_table_minus_hk_gene[CONFIG["CNTRL_SAMPLE"]][gene]
 
     return deldel_Ct_table
 

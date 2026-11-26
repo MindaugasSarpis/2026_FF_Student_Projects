@@ -114,4 +114,6 @@ for target_, reference_ in versus_:
         ax[1].set_ylabel(r'$\Delta$ Pallete')
         ax[0].set_title(f'method is {direction}')
         ax[1].set_title(f'method is {direction}')
+
     fig.savefig(output_graph_dir / f'{target_}_vs_{reference_}', dpi = 300)
+###NEED TO ADD CORRELATION STATS POLISH THE PLOTS

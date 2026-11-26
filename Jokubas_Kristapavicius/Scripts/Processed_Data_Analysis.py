@@ -2,6 +2,10 @@ import pandas as pd
 from Colour_collerator import Pallete_Variance, Delta_Colour
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
+import numpy as np
+from pathlib import Path
+ 
+output_graph_dir = Path(r'./Results/Plots')
 
 def compare_medium(df_target, df_reference, target_suffix, ref_suffix, direction = 'backward', tolerance = pd.Timedelta('60 days')):
     """Alligns dataframes in chosen direction and and computes according to function
@@ -24,7 +28,8 @@ def compare_medium(df_target, df_reference, target_suffix, ref_suffix, direction
     col_a = f'Dominant_Colour_CIELAB{target_suffix}'
     col_b = f'Dominant_Colour_CIELAB{ref_suffix}'
     merged['Delta_Colour'] = [
-        Delta_Colour(a,b) for a,b in zip(merged[col_a],merged[col_b])
+        Delta_Colour(a,b) if isinstance(a, np.ndarray) and isinstance(b, np.ndarray) else np.nan #just in case
+        for a,b in zip(merged[col_a],merged[col_b])
     ]
 
     col_a = f'Pallete_Spread{target_suffix}'
@@ -36,9 +41,9 @@ def compare_medium(df_target, df_reference, target_suffix, ref_suffix, direction
 data = pd.read_pickle("./Data/Processed/processed_image_data.pkl")
 data = data[data.index.notna()].dropna(subset=["Dominant_Colour_CIELAB"])
 data["Pallete_Spread"] = data["Dominant_Colour_CIELAB"].apply(Pallete_Variance)
-#fixin collage stuff
-collage_mask = data["Medium"] == "Collage"
-data.loc[collage_mask, "DateTimeOriginal"] = data.loc[collage_mask, "DateTimeDigitized"]
+#fixin Collage stuff
+Collage_mask = data["Medium"] == "Collage"
+data.loc[Collage_mask, "DateTimeOriginal"] = data.loc[Collage_mask, "DateTimeDigitized"]
 
 data["Date"] = pd.to_datetime(
     data["DateTimeOriginal"].astype(str).str.strip(),
@@ -48,21 +53,65 @@ data["Date"] = pd.to_datetime(
 
 print(data.columns)
 #seperate datframes by medium
-data_film = data[data["Medium"] == "Film"].sort_values('Date').copy()
+data_Film = data[data["Medium"] == "Film"].sort_values('Date').copy()
 data_Collage = data[data["Medium"] == "Collage"].dropna(subset=["Date"]).sort_values('Date').copy()
 data_Digital = data[data["Medium"] == "Digital"].sort_values('Date').copy()
 
 ###COMPARING
 
-df_col_film = compare_medium(data_Collage, data_film, '_collage', '_film', direction='backward')
-df_col_dig  = compare_medium(data_Collage, data_Digital, '_collage', '_digital', direction='backward')
-df_film_dig = compare_medium(data_film, data_Digital, '_film', '_digital', direction = 'nearest')
+df_col_Film = compare_medium(data_Collage, data_Film, '_Collage', '_Film', direction='nearest')
+df_col_dig  = compare_medium(data_Collage, data_Digital, '_Collage', '_digital', direction='nearest')
+df_Film_dig = compare_medium(data_Film, data_Digital, '_Film', '_digital', direction = 'nearest')
 
-###Ploting
-fig, ax = plt.subplots()
-ax.scatter(
-    df_film_dig['Date'],
-    df_film_dig['Delta_Pallete_Spread'],
-    )
-ax.grid(True, alpha = 0.5)
-plt.show()
+# ###Ploting
+# fig, ax = plt.subplots()
+# ax.scatter(
+#     df_Film_dig['Date'],
+#     df_Film_dig['Delta_Pallete_Spread'],
+#     )
+# ax.scatter(
+#     df_Film_dig['Date'],
+#     df_Film_dig['Delta_Colour'],
+#     alpha = 0.5
+#     )
+# ax.grid(True, alpha = 0.5)
+# plt.show()
+#export plots such that we should try comparing every medium
+#Collage vs digital
+directions = ['backward','nearest']
+fig, (ax_back,ax_near) = plt.subplots(ncols=2,nrows=2,layout ='tight',
+                                      figsize = (12,8))
+
+versus_ = [
+    ("Film", "Digital"),
+    ("Collage", "Digital"),
+    ("Collage", "Film"),
+    ]
+
+for target_, reference_ in versus_:
+
+    target_df = data[data["Medium"] == target_].dropna(subset=["Date"]).sort_values('Date').copy()
+    reference_df = data[data["Medium"] == reference_].dropna(subset=["Date"]).sort_values('Date').copy()
+
+    for direction, ax in zip(directions,[ax_back,ax_near]):
+        ax[0].clear()
+        ax[1].clear()
+        df_compared = compare_medium(target_df, reference_df, '_'+target_, '_'+reference_, direction=direction)
+        ax[0].scatter(
+            df_compared['Date'],
+            df_compared['Delta_Colour'],
+            # label = "Delta Colour" 
+        )
+        ax[1].scatter(
+            df_compared['Date'],
+            df_compared['Delta_Pallete_Spread'],
+            # label = "Delta_Pallete" 
+        )
+        ax[0].legend()
+        ax[1].legend()
+        # _,ax =plt.subplots()
+        ax[0].set_ylabel(r'$\Delta E$')
+        ax[1].set_ylabel(r'$\Delta$ Pallete')
+        ax[0].set_title(f'method is {direction}')
+        ax[1].set_title(f'method is {direction}')
+    fig.savefig(output_graph_dir / f'{target_}_vs_{reference_}', dpi = 300)

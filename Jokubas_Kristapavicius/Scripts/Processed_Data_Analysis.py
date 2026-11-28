@@ -4,10 +4,11 @@ import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 import numpy as np
 from pathlib import Path
+from scipy.stats import spearmanr
  
 output_graph_dir = Path(r'./Results/Plots')
 
-def compare_medium(df_target, df_reference, target_suffix, ref_suffix, direction = 'backward', tolerance = pd.Timedelta('60 days')):
+def compare_medium(df_target, df_reference, target_suffix, ref_suffix, direction = 'backward', tolerance = '60'):
     """Alligns dataframes in chosen direction and and computes according to function
         direction:
             backward- selects last row in the reference dataframe whose 'on' key is less than or equel to the target df
@@ -15,8 +16,10 @@ def compare_medium(df_target, df_reference, target_suffix, ref_suffix, direction
                         in reference is taken before the picture in targer df
             nearest -  sort of creates cluster around picture in df_target where pic in df_references is at the smalles distance
                         based on data ('on')
-        returns a merged data frame where Delta_Colour 
+        returns a merged data frame where Delta_Colour
+            tolerance - write as a string how many max days the comparator looks at  
     """
+    tolerance = pd.Timedelta(tolerance + ' days')
     merged = pd.merge_asof(
         df_target.dropna(subset=['Date']).sort_values('Date'),
         df_reference.dropna(subset=['Date']).sort_values('Date'),
@@ -110,10 +113,13 @@ for target_, reference_ in versus_:
         ax[0].legend()
         ax[1].legend()
         # _,ax =plt.subplots()
-        ax[0].set_ylabel(r'$\Delta E$')
+        ax[0].set_ylabel(r'$\Delta E$') #from german words Empfindung meaning sensation/feeling/impression
         ax[1].set_ylabel(r'$\Delta$ Pallete')
         ax[0].set_title(f'method is {direction}')
         ax[1].set_title(f'method is {direction}')
-
+        for axis in [ax[0],ax[1]]:
+            axis.xaxis.set_major_formatter(m.dates.DateFormatter('%Y-%m'))
+            axis.tick_params(axis = 'x', rotation = 30)
+            axis.grid(True, which = 'both', alpha = 0.5)
     fig.savefig(output_graph_dir / f'{target_}_vs_{reference_}', dpi = 300)
 ###NEED TO ADD CORRELATION STATS POLISH THE PLOTS

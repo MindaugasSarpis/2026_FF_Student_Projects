@@ -1,6 +1,6 @@
 ﻿---
-marp:false
-
+marp: false
+ 
 ---
 # The Project Photo Data Exploration 
 ---
@@ -11,31 +11,11 @@ Mediums in this specific report are digital photography, analog collage and
 analog photography (film).
 ---
 ## How To Run 
-1. Run the project frome the main Folder
-2. Your image data should be placed in folder ./Data/Raw and categorized into 
-the "Film", "Digital", "Collage"
-3. If you don't posses such data you can still run the analysis with already proccessed image data
-that is placed in .Data/Processed/*.pkl
+1. Original Data is not accesible due to privacy concerns but the already proccessed da
 ---
 ## Results
-<!-- RESULTS_START-->
-
-<!-- RESULTS_END-->
-
-## Methods
-### K-clustering
-
-### Loading Data 
 
 
-
-Fourier analysis (numpy.fft) is used to apply 2D fast fourier transfomr onto the greyscale images
-
-##Correlation Results
-
-##Correlation Results
-
-## Results
 <!-- RESULTS_START -->
 | Comparison         | Direction   |   Tolerance (days) |   $\rho_{\mathbf{colour}}$ |   $p_{\mathbf{colour}}$ |   $\rho_{\mathbf{pallete}}$ |   $p_{\mathbf{pallete}}$ |
 |:-------------------|:------------|-------------------:|---------------------------:|------------------------:|----------------------------:|-------------------------:|

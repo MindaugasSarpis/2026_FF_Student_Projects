@@ -4,11 +4,32 @@ import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 import numpy as np
 from pathlib import Path
+import re
 from scipy.stats import spearmanr
  
 output_graph_dir = Path(r'./Results/Plots')
+read_me_path =  Path(r'./README.md')
 
-def compare_medium(df_target, df_reference, target_suffix, ref_suffix, direction = 'backward', tolerance = '60'):
+def update_readme(readme_file: Path, results: pd.DataFrame):
+    start_marker = "<!-- RESULTS_START -->"
+    end_marker = "<!-- RESULTS_END -->"
+    markdown_content = results.to_markdown(index = False)
+    block = f"## Results\n{start_marker}\n{markdown_content}\n{end_marker}"
+
+
+    text = readme_file.read_text(encoding="utf-8")
+    pattern = re.compile(rf"{re.escape(start_marker)}.*?{re.escape(end_marker)}", re.DOTALL)
+
+    if pattern.search(text):
+        updated_text = pattern.sub(lambda _: block, text)
+    else:
+        updated_text = text.rstrip() + f"\n\n##Correlation Results\n\n{block}\n"
+
+    readme_file.write_text(updated_text, encoding="utf-8")
+
+
+
+def compare_medium(df_target, df_reference, target_suffix, ref_suffix, direction = 'backward', tolerance = 60):
     """Alligns dataframes in chosen direction and and computes according to function
         direction:
             backward- selects last row in the reference dataframe whose 'on' key is less than or equel to the target df
@@ -19,7 +40,7 @@ def compare_medium(df_target, df_reference, target_suffix, ref_suffix, direction
         returns a merged data frame where Delta_Colour
             tolerance - write as a string how many max days the comparator looks at  
     """
-    tolerance = pd.Timedelta(tolerance + ' days')
+    tolerance = pd.Timedelta(str(int(tolerance)) + ' days')
     merged = pd.merge_asof(
         df_target.dropna(subset=['Date']).sort_values('Date'),
         df_reference.dropna(subset=['Date']).sort_values('Date'),
@@ -66,21 +87,7 @@ df_col_Film = compare_medium(data_Collage, data_Film, '_Collage', '_Film', direc
 df_col_dig  = compare_medium(data_Collage, data_Digital, '_Collage', '_digital', direction='nearest')
 df_Film_dig = compare_medium(data_Film, data_Digital, '_Film', '_digital', direction = 'nearest')
 
-# ###Ploting
-# fig, ax = plt.subplots()
-# ax.scatter(
-#     df_Film_dig['Date'],
-#     df_Film_dig['Delta_Pallete_Spread'],
-#     )
-# ax.scatter(
-#     df_Film_dig['Date'],
-#     df_Film_dig['Delta_Colour'],
-#     alpha = 0.5
-#     )
-# ax.grid(True, alpha = 0.5)
-# plt.show()
-#export plots such that we should try comparing every medium
-#Collage vs digital
+###PLOTing
 directions = ['backward','nearest']
 fig, (ax_back,ax_near) = plt.subplots(ncols=2,nrows=2,layout ='tight',
                                       figsize = (12,8))
@@ -90,36 +97,54 @@ versus_ = [
     ("Collage", "Digital"),
     ("Collage", "Film"),
     ]
-
+results_dic = []
 for target_, reference_ in versus_:
 
     target_df = data[data["Medium"] == target_].dropna(subset=["Date"]).sort_values('Date').copy()
     reference_df = data[data["Medium"] == reference_].dropna(subset=["Date"]).sort_values('Date').copy()
-
-    for direction, ax in zip(directions,[ax_back,ax_near]):
-        ax[0].clear()
-        ax[1].clear()
-        df_compared = compare_medium(target_df, reference_df, '_'+target_, '_'+reference_, direction=direction)
-        ax[0].scatter(
-            df_compared['Date'],
-            df_compared['Delta_Colour'],
-            # label = "Delta Colour" 
-        )
-        ax[1].scatter(
-            df_compared['Date'],
-            df_compared['Delta_Pallete_Spread'],
-            # label = "Delta_Pallete" 
-        )
-        ax[0].legend()
-        ax[1].legend()
-        # _,ax =plt.subplots()
-        ax[0].set_ylabel(r'$\Delta E$') #from german words Empfindung meaning sensation/feeling/impression
-        ax[1].set_ylabel(r'$\Delta$ Pallete')
-        ax[0].set_title(f'method is {direction}')
-        ax[1].set_title(f'method is {direction}')
-        for axis in [ax[0],ax[1]]:
-            axis.xaxis.set_major_formatter(m.dates.DateFormatter('%Y-%m'))
-            axis.tick_params(axis = 'x', rotation = 30)
-            axis.grid(True, which = 'both', alpha = 0.5)
-    fig.savefig(output_graph_dir / f'{target_}_vs_{reference_}', dpi = 300)
+    for delta_time in [10,30,60]:
+        for direction, ax in zip(directions,[ax_back,ax_near]):
+            ax[0].clear()
+            ax[1].clear()
+            df_compared = compare_medium(target_df, reference_df, '_'+target_, '_'+reference_, direction=direction, tolerance=delta_time)
+            rho_colour, p_colour = spearmanr(df_compared['Date'].astype('int64') // 10**9  ,df_compared['Delta_Colour']        , nan_policy= 'omit')
+            rho_pallete, p_pallete = spearmanr(df_compared['Date'].astype('int64') // 10**9,df_compared['Delta_Pallete_Spread'], nan_policy= 'omit')
+            results_dic.append({
+                'Comparison': f'{target_} vs {reference_}',
+                'Direction': direction,
+                'Tolerance (days)': delta_time,
+                # 'n': len(clean),
+                r'$\rho_{\mathbf{colour}}$': f'{rho_colour:+.3g}',
+                r'$p_{\mathbf{colour}}$': f'{p_colour:.3g}',
+                r'$\rho_{\mathbf{pallete}}$': f'{rho_pallete:+.3g}',
+                r'$p_{\mathbf{pallete}}$': f'{p_pallete:.3g}',
+            })
+            ax[0].scatter(
+                df_compared['Date'],
+                df_compared['Delta_Colour'],
+                # label = "Delta Colour" 
+            )
+            ax[1].scatter(
+                df_compared['Date'],
+                df_compared['Delta_Pallete_Spread'],
+                # label = "Delta_Pallete" 
+            )
+            # ax[0].legend()
+            # ax[1].legend()
+            ax[0].set_ylim(0,100)
+            ax[1].set_ylim(0,25)
+            ax[0].set()
+            ax[1].legend()
+            # _,ax =plt.subplots()
+            ax[0].set_ylabel(r'$\Delta E$') #from german words Empfindung meaning sensation/feeling/impression
+            ax[1].set_ylabel(r'$\Delta$ Pallete')
+            ax[0].set_title(f'method is {direction}')
+            ax[1].set_title(f'method is {direction}')
+            for axis in [ax[0],ax[1]]:
+                axis.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m'))
+                axis.tick_params(axis = 'x', rotation = 30)
+                axis.grid(True, which = 'both', alpha = 0.5)
+            fig.savefig(output_graph_dir / f'{target_}_vs_{reference_}_tolerance_{delta_time}_days.png', dpi = 300)
 ###NEED TO ADD CORRELATION STATS POLISH THE PLOTS
+results = pd.DataFrame(results_dic)
+update_readme(read_me_path,results=results)

@@ -1,13 +1,13 @@
 ---
 marp: true
+title: Statistical Approach to Comparing Mediums 
 --- 
-# Statistical Approach to Comparing Mediums
----
-## About / Hypothesis
+# Marp Slide
+# About / Hypothesis
 This particular project attempts to quantify one medium's influence on the other.
 For example: Can digital photo one takes almost every day incluence their paintings?
 - **Choose criteria**: Colour
-- **Hypothesis**: The colours captured on photographic medium influences the colours of other meadium 
+- **Hypothesis**: The colours captured on photographic medium influences the colours of other medium 
 Investigated Categories:
 - Digital Photography (phone, DSLR, etc)
 - Film (analogue photography, SLR and so on)
@@ -28,7 +28,12 @@ Distance between colours is essential vectorial distance $\left| \vec{r}_{1,RGB}
 - Matching and comparing closest (in terms of distance $\Delta E$) 3 dominant colours between the picture and then producing $\Delta \bar{E}$ between the pictures.
 ADD SHORT CODE EXPLANATION??
 ---
-EXAMPLES FOR PALLETE SPREADS AND DIFFERENCE BETWEEN THE PICTURES
+![](Results/Showcase_Pairs/Pallete_Variance_Example_1.png)
+![](Results/Showcase_Pairs/Pallete_Variance_Example_0.png)
+---
+![](Results/Showcase_Pairs/Delta_Colour_Example_1.png)
+![](Results/Showcase_Pairs/Delta_Colour_Example_2.png)
+
 ---
 ## Method for Statistics
 Using pandas `pd.merge_asof(target, ref, direction, tolerance)` to compared mediums.
@@ -62,4 +67,20 @@ Using pandas `pd.merge_asof(target, ref, direction, tolerance)` to compared medi
 <!-- RESULTS_END -->
 ---
 ## Results (Plot)
-![](./R)
+`tolerance = 30` Collage vs Digital
+![](./Results/Plots/Collage_vs_Digital_tolerance_30_days.png)
+---
+`tolerance = 60` Collage vs Digital 
+![](./Results/Plots/Collage_vs_Digital_tolerance_30_days.png)
+---
+`tolerance = 10` Film vs Digital
+![](./Results/Plots/Film_vs_Digital_tolerance_10_days.png)
+---
+`tolerance = 30` Film vs Digital
+![](./Results/Plots/Film_vs_Digital_tolerance_30_days.png)
+---
+`tolerance = 60` Film vs Digital
+![](./Results/Plots/Film_vs_Digital_tolerance_60_days.png)
+---
+## Results(tolerance effect on Spearman's $\rho$ and $p$)
+![](./Results/Plots/Tolerance_variable_Collage_vs_Digital.png)

@@ -1,5 +1,5 @@
 ---
-marp: false
+marp: true
 --- 
 # Statistical Approach to Comparing Mediums
 ---
@@ -18,8 +18,8 @@ Colour can be simply treated as a vector $\vec{r}_{RGB} = \left(R,G,B\right)$
 Picture is esential composed of vectors $\vec{p} = \left[\vec{r}_{xy},\vec{r}_{RGB}\right]$.
 1. Flatten the picture
 2. K-cluster to find 3 dominant colours (TSNE library in python)
-
-image!!!!
+---
+![**Left**](Results/Showcase_Pairs/Dominant_Colour_Example_2.png)
 ---
 ## Quantify Difference Between Pictures
 Distance between colours is essential vectorial distance $\left| \vec{r}_{1,RGB} - \vec{r}_{2,RGB}\right| $
@@ -60,3 +60,6 @@ Using pandas `pd.merge_asof(target, ref, direction, tolerance)` to compared medi
 | Collage vs Film    | backward    |                 60 |                    -0.347  |                4.55e-07 |                    -0.0609  |                 0.39     |
 | Collage vs Film    | nearest     |                 60 |                    -0.57   |                3.31e-22 |                    -0.326   |                 2.14e-07 |
 <!-- RESULTS_END -->
+---
+## Results (Plot)
+![](./R)

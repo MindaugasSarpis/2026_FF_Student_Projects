@@ -78,7 +78,7 @@ bkgs  = [bkg_PID_0, bkg_PID_1, bkg_PID_2, bkg_PID_3, bkg_PID_4, bkg_PID_5]
 
 
 # file.txt
-out = open("results_without_cut.txt", "w")
+out = open("results/results_without_cut.txt", "w")
 
 for pid in range(6):
     out.write(f"mup(m)_PIDMU > {pid}\n")
@@ -140,7 +140,7 @@ for pid in range(6):
     leg.AddEntry(g, f"mup(m)_PIDMU>{pid}", "")
     leg.Draw()
 
-    c.SaveAs(f"significance_PIDMU{pid}.pdf")
+    c.SaveAs(f"results/significance_PIDMU{pid}.pdf")
 
 # plots with fixed PT
 for i in range(len(mup_m_PT)):
@@ -182,4 +182,4 @@ for i in range(len(mup_m_PT)):
     leg.AddEntry(g, f"mup(m)_PT > {pt} [MeV]", "")
     leg.Draw()
 
-    c.SaveAs(f"significance_PT{pt}.pdf")
+    c.SaveAs(f"results/significance_PT{pt}.pdf")

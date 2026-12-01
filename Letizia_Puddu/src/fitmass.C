@@ -2,8 +2,8 @@
 using namespace RooFit;
 
 void fitmass(){
-  gROOT->ProcessLine(".x lhcbstyle.C");
-  TFile *f = TFile::Open("PbPb2025_upsilon_all_small.root");  //ntuple path
+  gROOT->ProcessLine(".x src/lhcbstyle.C");
+  TFile *f = TFile::Open("data/PbPb2025_upsilon_all_small.root");  //ntuple path
   TTree *oldtree = (TTree*)f->Get("tree");
   TTree *tree = (TTree *)oldtree->CopyTree(Form("mum_PIDMU>3&&mup_PIDMU>3&&mum_PT>900&&mup_PT>900 && Ups_PT>300")); //to be modified!
 
@@ -280,7 +280,7 @@ void fitmass(){
 
   cout << " chi2/ndf OS = " << chi2red << endl;
 
-  ofstream out("nominal_results_cbg.txt");
+  ofstream out("results/nominal_results_cbg.txt");
 
   out << ups1 << " " << ups1_err << endl;
   out << ups2 << " " << ups2_err << endl;
@@ -291,6 +291,6 @@ void fitmass(){
 
   out.close();
 
-  can->SaveAs("fitmass_upscbg_all.pdf");
+  can->SaveAs("results/fitmass_upscbg_all.pdf");
   can->Close();
 }

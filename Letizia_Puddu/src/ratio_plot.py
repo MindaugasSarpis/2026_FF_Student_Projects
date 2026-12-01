@@ -120,7 +120,7 @@ print("\n=============== Systematics ===============")
 print(f"Sys Signal: 1S={sys_sig_1s:.2f}%, 2S={sys_sig_2s:.2f}%, 3S={sys_sig_3s:.2f}%")
 print(f"Sys Bkg:    1S={sys_bkg_1s:.2f}%, 2S={sys_bkg_2s:.2f}%, 3S={sys_bkg_3s:.2f}%")
 
-nome_file = "systematics.txt"
+nome_file = "results/systematics.txt"
 with open(nome_file, "w") as f_out:
     f_out.write("================== Systematics ==================\n\n")
     #f_out.write("-"*50 + "\n")
@@ -151,7 +151,7 @@ err_PbPb3_25 = tot_err_r3
 ROOT.gROOT.SetBatch(True)       # do not open the canvas window
 ROOT.gStyle.SetOptStat(0)
 ROOT.gStyle.SetEndErrorSize(4)
-os.makedirs("plots", exist_ok=True)
+os.makedirs("results/plots", exist_ok=True)
 
 x = array("d", [1, 2.3, 12.8, 6.6, 340])   # <N_coll>: pp, pO, OO, pPb, PbPb
 y2 = array("d", [pp2, pO2, OO2, pPb2, PbPb2_25])
@@ -249,5 +249,5 @@ leg.AddEntry(g3, "#it{#Upsilon}(3S)/#it{#Upsilon}(1S)", "ep")
 leg.Draw()
 
 can.RedrawAxis()
-can.SaveAs("UpsilonRatios.pdf")
+can.SaveAs("results/UpsilonRatios.pdf")
 can.Close()

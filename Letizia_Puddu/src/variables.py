@@ -1,10 +1,10 @@
 import ROOT
 
 # mup_PT
-f_mup_PT_data = ROOT.TFile.Open("PbPb2025_upsilon_all_small.root")
+f_mup_PT_data = ROOT.TFile.Open("data/PbPb2025_upsilon_all_small.root")
 tree_mup_PT_data = f_mup_PT_data.Get("tree")
 
-f_mup_PT_MC = ROOT.TFile.Open("PbPb2025_upsilon1s_veloopen_MC_small.root")
+f_mup_PT_MC = ROOT.TFile.Open("data/PbPb2025_upsilon1s_veloopen_MC_small.root")
 tree_mup_PT_MC = f_mup_PT_MC.Get("tree")
 
 c_mup_PT = ROOT.TCanvas("c_mup_PT", "mup_PT", 1000, 600)
@@ -46,15 +46,15 @@ leg.Draw()
 
 
 c_mup_PT.Update()
-c_mup_PT.SaveAs("mup_PT.pdf")
+c_mup_PT.SaveAs("results/mup_PT.pdf")
 c_mup_PT.Close()
 
 
 # mum_PT
-f_mum_PT_data = ROOT.TFile.Open("PbPb2025_upsilon_all_small.root")
+f_mum_PT_data = ROOT.TFile.Open("data/PbPb2025_upsilon_all_small.root")
 tree_mum_PT_data = f_mum_PT_data.Get("tree")
 
-f_mum_PT_MC = ROOT.TFile.Open("PbPb2025_upsilon1s_veloopen_MC_small.root")
+f_mum_PT_MC = ROOT.TFile.Open("data/PbPb2025_upsilon1s_veloopen_MC_small.root")
 tree_mum_PT_MC = f_mum_PT_MC.Get("tree")
 
 c_mum_PT = ROOT.TCanvas("c_mum_PT", "mum_PT", 1000, 600)
@@ -96,15 +96,15 @@ leg.Draw()
 
 
 c_mum_PT.Update()
-c_mum_PT.SaveAs("mum_PT.pdf")
+c_mum_PT.SaveAs("results/mum_PT.pdf")
 c_mum_PT.Close()
 
 
 # mup_P
-f_mup_P_data = ROOT.TFile.Open("PbPb2025_upsilon_all_small.root")
+f_mup_P_data = ROOT.TFile.Open("data/PbPb2025_upsilon_all_small.root")
 tree_mup_P_data = f_mup_P_data.Get("tree")
 
-f_mup_P_MC = ROOT.TFile.Open("PbPb2025_upsilon1s_veloopen_MC_small.root")
+f_mup_P_MC = ROOT.TFile.Open("data/PbPb2025_upsilon1s_veloopen_MC_small.root")
 tree_mup_P_MC = f_mup_P_MC.Get("tree")
 
 c_mup_P = ROOT.TCanvas("c_mup_P", "mup_P", 1000, 600)
@@ -146,15 +146,15 @@ leg.Draw()
 
 
 c_mup_P.Update()
-c_mup_P.SaveAs("mup_P.pdf")
+c_mup_P.SaveAs("results/mup_P.pdf")
 c_mup_P.Close()
 
 
 # mum_P
-f_mum_P_data = ROOT.TFile.Open("PbPb2025_upsilon_all_small.root")
+f_mum_P_data = ROOT.TFile.Open("data/PbPb2025_upsilon_all_small.root")
 tree_mum_P_data = f_mum_P_data.Get("tree")
 
-f_mum_P_MC = ROOT.TFile.Open("PbPb2025_upsilon1s_veloopen_MC_small.root")
+f_mum_P_MC = ROOT.TFile.Open("data/PbPb2025_upsilon1s_veloopen_MC_small.root")
 tree_mum_P_MC = f_mum_P_MC.Get("tree")
 
 c_mum_P = ROOT.TCanvas("c_mum_P", "mum_P", 1000, 600)
@@ -196,15 +196,15 @@ leg.Draw()
 
 
 c_mum_P.Update()
-c_mum_P.SaveAs("mum_P.pdf")
+c_mum_P.SaveAs("results/mum_P.pdf")
 c_mum_P.Close()
 
 
 # mup_PIDMU
-f_mup_PIDMU_data = ROOT.TFile.Open("PbPb2025_upsilon_all_small.root")
+f_mup_PIDMU_data = ROOT.TFile.Open("data/PbPb2025_upsilon_all_small.root")
 tree_mup_PIDMU_data = f_mup_PIDMU_data.Get("tree")
 
-f_mup_PIDMU_MC = ROOT.TFile.Open("PbPb2025_upsilon1s_veloopen_MC_small.root")
+f_mup_PIDMU_MC = ROOT.TFile.Open("data/PbPb2025_upsilon1s_veloopen_MC_small.root")
 tree_mup_PIDMU_MC = f_mup_PIDMU_MC.Get("tree")
 
 c_mup_PIDMU = ROOT.TCanvas("c_mup_PIDMU", "mup_PIDMU", 1000, 600)
@@ -246,15 +246,15 @@ leg.Draw()
 
 
 c_mup_PIDMU.Update()
-c_mup_PIDMU.SaveAs("mup_PIDMU.pdf")
+c_mup_PIDMU.SaveAs("results/mup_PIDMU.pdf")
 c_mup_PIDMU.Close()
 
 
 # mum_PIDMU
-f_mum_PIDMU_data = ROOT.TFile.Open("PbPb2025_upsilon_all_small.root")
+f_mum_PIDMU_data = ROOT.TFile.Open("data/PbPb2025_upsilon_all_small.root")
 tree_mum_PIDMU_data = f_mum_PIDMU_data.Get("tree")
 
-f_mum_PIDMU_MC = ROOT.TFile.Open("PbPb2025_upsilon1s_veloopen_MC_small.root")
+f_mum_PIDMU_MC = ROOT.TFile.Open("data/PbPb2025_upsilon1s_veloopen_MC_small.root")
 tree_mum_PIDMU_MC = f_mum_PIDMU_MC.Get("tree")
 
 c_mum_PIDMU = ROOT.TCanvas("c_mum_PIDMU", "mum_PIDMU", 1000, 600)
@@ -296,14 +296,14 @@ leg.Draw()
 
 
 c_mum_PIDMU.Update()
-c_mum_PIDMU.SaveAs("mum_PIDMU.pdf")
+c_mum_PIDMU.SaveAs("results/mum_PIDMU.pdf")
 c_mum_PIDMU.Close()
 
 # mup_PROBNNMU
-f_mup_PROBNNMU_data = ROOT.TFile.Open("PbPb2025_upsilon_all_small.root")
+f_mup_PROBNNMU_data = ROOT.TFile.Open("data/PbPb2025_upsilon_all_small.root")
 tree_mup_PROBNNMU_data = f_mup_PROBNNMU_data.Get("tree")
 
-f_mup_PROBNNMU_MC = ROOT.TFile.Open("PbPb2025_upsilon1s_veloopen_MC_small.root")
+f_mup_PROBNNMU_MC = ROOT.TFile.Open("data/PbPb2025_upsilon1s_veloopen_MC_small.root")
 tree_mup_PROBNNMU_MC = f_mup_PROBNNMU_MC.Get("tree")
 
 c_mup_PROBNNMU = ROOT.TCanvas("c_mup_PROBNNMU", "mup_PROBNNMU", 1000, 600)
@@ -348,15 +348,15 @@ leg.Draw()
 c_mup_PROBNNMU.SetLogy()
 
 c_mup_PROBNNMU.Update()
-c_mup_PROBNNMU.SaveAs("mup_PROBNNMU.pdf")
+c_mup_PROBNNMU.SaveAs("results/mup_PROBNNMU.pdf")
 c_mup_PROBNNMU.Close()
 
 
 # mum_PROBNNMU
-f_mum_PROBNNMU_data = ROOT.TFile.Open("PbPb2025_upsilon_all_small.root")
+f_mum_PROBNNMU_data = ROOT.TFile.Open("data/PbPb2025_upsilon_all_small.root")
 tree_mum_PROBNNMU_data = f_mum_PROBNNMU_data.Get("tree")
 
-f_mum_PROBNNMU_MC = ROOT.TFile.Open("PbPb2025_upsilon1s_veloopen_MC_small.root")
+f_mum_PROBNNMU_MC = ROOT.TFile.Open("data/PbPb2025_upsilon1s_veloopen_MC_small.root")
 tree_mum_PROBNNMU_MC = f_mum_PROBNNMU_MC.Get("tree")
 
 c_mum_PROBNNMU = ROOT.TCanvas("c_mum_PROBNNMU", "mum_PROBNNMU", 1000, 600)
@@ -401,15 +401,15 @@ leg.Draw()
 c_mum_PROBNNMU.SetLogy()
 
 c_mum_PROBNNMU.Update()
-c_mum_PROBNNMU.SaveAs("mum_PROBNNMU.pdf")
+c_mum_PROBNNMU.SaveAs("results/mum_PROBNNMU.pdf")
 c_mum_PROBNNMU.Close()
 
 
 # Ups_PT
-f_ups_PT_data = ROOT.TFile.Open("PbPb2025_upsilon_all_small.root")
+f_ups_PT_data = ROOT.TFile.Open("data/PbPb2025_upsilon_all_small.root")
 tree_ups_PT_data = f_ups_PT_data.Get("tree")
 
-f_ups_PT_MC = ROOT.TFile.Open("PbPb2025_upsilon1s_veloopen_MC_small.root")
+f_ups_PT_MC = ROOT.TFile.Open("data/PbPb2025_upsilon1s_veloopen_MC_small.root")
 tree_ups_PT_MC = f_ups_PT_MC.Get("tree")
 
 c_ups_PT = ROOT.TCanvas("c_ups_PT", "ups_PT", 1000, 600)
@@ -452,15 +452,15 @@ leg.Draw()
 
 
 c_ups_PT.Update()
-c_ups_PT.SaveAs("ups_PT.pdf")
+c_ups_PT.SaveAs("results/ups_PT.pdf")
 c_ups_PT.Close()
 
 
 # Ups_P
-f_ups_P_data = ROOT.TFile.Open("PbPb2025_upsilon_all_small.root")
+f_ups_P_data = ROOT.TFile.Open("data/PbPb2025_upsilon_all_small.root")
 tree_ups_P_data = f_ups_P_data.Get("tree")
 
-f_ups_P_MC = ROOT.TFile.Open("PbPb2025_upsilon1s_veloopen_MC_small.root")
+f_ups_P_MC = ROOT.TFile.Open("data/PbPb2025_upsilon1s_veloopen_MC_small.root")
 tree_ups_P_MC = f_ups_P_MC.Get("tree")
 
 c_ups_P = ROOT.TCanvas("c_ups_P", "ups_P", 1000, 600)
@@ -503,7 +503,7 @@ leg.Draw()
 
 
 c_ups_P.Update()
-c_ups_P.SaveAs("ups_P.pdf")
+c_ups_P.SaveAs("results/ups_P.pdf")
 c_ups_P.Close()
 
 

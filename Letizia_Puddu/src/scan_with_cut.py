@@ -329,7 +329,7 @@ err_bkgs = [err_bkg_PID_0, err_bkg_PID_1, err_bkg_PID_2, err_bkg_PID_3, err_bkg_
 
 
 # file.txt 
-out = open("results_with_cut.txt", "w")
+out = open("results/results_with_cut.txt", "w")
 
 for j in range(6):
     out.write(f"-> mup(m)_PIDMU > {j}\n" + "\n")
@@ -424,7 +424,7 @@ for j in range(6):
     leg.AddEntry(g, f"mup(m)_PIDMU>{j}", "")
     leg.Draw()
 
-    c.SaveAs(f"significance_PIDMU{j}.pdf")
+    c.SaveAs(f"results/significance_PIDMU{j}.pdf")
 
 # significance plots #Upsilon(1S) with fixed PT
 for i in range(len(mup_m_PT)):
@@ -466,7 +466,7 @@ for i in range(len(mup_m_PT)):
     leg.AddEntry(g, f"mup(m)_PT > {pt} [MeV]", "")
     leg.Draw()
 
-    c.SaveAs(f"significance_PT{pt}.pdf")
+    c.SaveAs(f"results/significance_PT{pt}.pdf")
 
 # N_signal(1S) plots at fixed PIDMU
 for j in range(6):
@@ -501,7 +501,7 @@ for j in range(6):
     leg.AddEntry(g, f"mup(m)_PIDMU>{j}", "")
     leg.Draw()
 
-    c.SaveAs(f"N_signal1S_PIDMU{j}.pdf")
+    c.SaveAs(f"results/N_signal1S_PIDMU{j}.pdf")
 
 # N_signal(1S) plots at fixed PT
 for i in range(len(mup_m_PT)):
@@ -543,4 +543,4 @@ for i in range(len(mup_m_PT)):
     leg.AddEntry(g, f"mup(m)_PT > {pt} [MeV]", "")
     leg.Draw()
 
-    c.SaveAs(f"N_signal1S_PT{pt}.pdf")
+    c.SaveAs(f"results/N_signal1S_PT{pt}.pdf")

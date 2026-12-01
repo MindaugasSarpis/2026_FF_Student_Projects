@@ -530,7 +530,7 @@ for j in range(4):
         leg_sig.AddEntry(g3s, "Significance 3S", "PL")
         leg_sig.Draw()
 
-        c_sig.SaveAs(f"significance_lin_PIDMU{j}_PT{pt}.pdf")
+        c_sig.SaveAs(f"results/significance_lin_PIDMU{j}_PT{pt}.pdf")
 
         # N_signal -> linear scale
         c_n = ROOT.TCanvas(f"c_n_{j}_{i}",
@@ -591,4 +591,4 @@ for j in range(4):
         leg_n.AddEntry(n3s, "N Signal 3S", "PL")
         leg_n.Draw()
 
-        #c_n.SaveAs(f"nsignal_lin_PIDMU{j}_PT{pt}.pdf")
+        #c_n.SaveAs(f"results/nsignal_lin_PIDMU{j}_PT{pt}.pdf")

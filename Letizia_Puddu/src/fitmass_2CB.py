@@ -7,7 +7,7 @@ import ROOT
 from ROOT import RooFit
 import math
 
-f = ROOT.TFile.Open("PbPb2025_upsilon_all_small.root")  # ntuple path 
+f = ROOT.TFile.Open("data/PbPb2025_upsilon_all_small.root")  # ntuple path 
 oldtree = f.Get("tree")
 tree = oldtree.CopyTree("mum_PIDMU>0 && mup_PIDMU>0 && mup_PROBNNMU>0.99 && mum_PROBNNMU>0.99 && mum_PT>1000 && mup_PT>1000 && Ups_PT>300 && nFTClusters<30000")
 
@@ -329,7 +329,7 @@ dS_d_nbkg = -(0.5 * ups3) / ((ups3 + nbkg)**1.5)
 err_signif_3 = math.sqrt( (dS_d_ups3 * ups3_err)**2 + (dS_d_nbkg * nbkg_err)**2 )
 
 
-out = open("result.txt", "w") #write a txt with fit results
+out = open("results/result.txt", "w") #write a txt with fit results
 
 out.write("N(Ups_1S) = " +str(ups1)     + " +- " + str(ups1_err) + "\n")
 out.write("N(Ups_2S) = " +str(ups2)     + " +- " + str(ups2_err) + "\n")
@@ -344,5 +344,5 @@ out.write("background = "  + str(nbkg) + " +- " + str(nbkg_err) + "\n")
 
 out.close()
 
-can.SaveAs("fitmass.pdf") #save the plot as a pdf
+can.SaveAs("results/fitmass.pdf") #save the plot as a pdf
 can.Close()

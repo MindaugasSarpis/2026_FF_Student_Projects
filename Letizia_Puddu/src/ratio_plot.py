@@ -2,8 +2,6 @@ import os
 import math
 import ROOT
 from array import array
-import matplotlib.pyplot as plt
-from matplotlib.ticker import FormatStrFormatter
 
 lhcbFont = 132
  
@@ -120,8 +118,8 @@ print("\n=============== Systematics ===============")
 print(f"Sys Signal: 1S={sys_sig_1s:.2f}%, 2S={sys_sig_2s:.2f}%, 3S={sys_sig_3s:.2f}%")
 print(f"Sys Bkg:    1S={sys_bkg_1s:.2f}%, 2S={sys_bkg_2s:.2f}%, 3S={sys_bkg_3s:.2f}%")
 
-nome_file = "results/systematics.txt"
-with open(nome_file, "w") as f_out:
+output_file = "results/systematics.txt"
+with open(output_file, "w") as f_out:
     f_out.write("================== Systematics ==================\n\n")
     #f_out.write("-"*50 + "\n")
     f_out.write(f"{'':<15} | {'1S':<8} | {'2S':<8} | {'3S':<8}\n")
@@ -135,7 +133,7 @@ with open(nome_file, "w") as f_out:
     str_bkg_3s = f"{sys_bkg_3s:.2f} %"
     f_out.write(f"{'Sys Background':<15} | {str_bkg_1s:<8} | {str_bkg_2s:<8} | {str_bkg_3s:<8}\n")
 
-print(f"\nTable saved in the file: {nome_file}")
+print(f"\nSaved table to {output_file}")
 
 # ------------------------------------------------------------------
 # PbPb point in the plot (total error; to show only stat use err_r2_nom and err_r3_nom)

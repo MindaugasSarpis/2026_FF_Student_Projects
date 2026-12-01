@@ -1,4 +1,4 @@
-"""Scarica da Google Drive i due campioni richiesti dall'analisi."""
+"""Download the PbPb data and simulation samples from Google Drive."""
 
 import hashlib
 from pathlib import Path
@@ -29,30 +29,30 @@ def download_data():
     DATA_DIR.mkdir(exist_ok=True)
     missing = [name for name in SAMPLE_SHA256 if not valid_sample(DATA_DIR / name)]
     if not missing:
-        print("Entrambi i campioni sono già disponibili in data/.")
+        print("Both samples are verified and ready in data/.")
         return
 
     files = gdown.download_folder(url=FOLDER_URL, skip_download=True, use_cookies=False)
     if files is None:
-        raise RuntimeError("Verificare che la cartella Drive sia accessibile senza login.")
+        raise RuntimeError("Check that the Google Drive folder can be opened without signing in.")
     file_ids = {item.path: item.id for item in files}
     for name in missing:
         if name not in file_ids:
-            raise RuntimeError(f"File assente nella cartella Drive: {name}")
+            raise RuntimeError(f"The Google Drive folder is missing {name}.")
 
     with TemporaryDirectory(prefix=".download-", dir=DATA_DIR) as staging:
         for name in missing:
             temporary = Path(staging) / name
-            print(f"Scaricamento di {name}", flush=True)
+            print(f"Downloading {name}", flush=True)
             result = gdown.download(id=file_ids[name], output=str(temporary), use_cookies=False)
             if not result or not valid_sample(temporary):
-                raise RuntimeError(f"Download incompleto o impronta SHA-256 inattesa per {name}")
+                raise RuntimeError(f"The download is incomplete or the SHA-256 checksum is incorrect for {name}.")
             temporary.replace(DATA_DIR / name)
-            print(f"Disponibile in data/{name}")
+            print(f"Verified and saved data/{name}")
 
 
 if __name__ == "__main__":
     try:
         download_data()
     except (OSError, RuntimeError) as error:
-        raise SystemExit(f"Download interrotto. {error}") from None
+        raise SystemExit(f"Download stopped. {error}") from None

@@ -1,3 +1,5 @@
+import sys
+
 import ROOT
 
 # mup_PT
@@ -507,4 +509,5 @@ c_ups_P.SaveAs("results/ups_P.pdf")
 c_ups_P.Close()
 
 
-input()
+if sys.stdin.isatty():
+    input("Press Enter to exit. ")

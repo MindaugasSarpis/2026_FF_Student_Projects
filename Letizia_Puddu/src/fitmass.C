@@ -5,6 +5,7 @@ void fitmass(){
   gROOT->ProcessLine(".x src/lhcbstyle.C");
   TFile *f = TFile::Open("data/PbPb2025_upsilon_all_small.root");  //ntuple path
   TTree *oldtree = (TTree*)f->Get("tree");
+  gROOT->cd();  // Keep the filtered tree in memory.
   TTree *tree = (TTree *)oldtree->CopyTree(Form("mum_PIDMU>3&&mup_PIDMU>3&&mum_PT>900&&mup_PT>900 && Ups_PT>300")); //to be modified!
 
   Long64_t N = tree->GetEntries();
@@ -22,7 +23,7 @@ void fitmass(){
   RooRealVar x("Ups_MASS","Ups_MASS",8000.,12000.,"[MeV/c^{2}]");
   RooDataSet data("mass","Ups_MASS",RooArgSet(x),Import(*tree));
 
-  // MODEL: Fit per Data Opposite Sign (OS)
+  // Fit model for opposite-sign muon pairs
   RooRealVar d1("d1","d1",mean2-mean1);
   RooRealVar d2("d2","d2",mean3-mean1);
 

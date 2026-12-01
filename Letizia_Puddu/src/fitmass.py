@@ -9,6 +9,7 @@ import math
 
 f = ROOT.TFile.Open("data/PbPb2025_upsilon_all_small.root")  # ntuple path 
 oldtree = f.Get("tree")
+ROOT.gROOT.cd()  # Keep the filtered tree in memory.
 tree = oldtree.CopyTree("mum_PIDMU>0 && mup_PIDMU>0 && mup_PROBNNMU>0.99 && mum_PROBNNMU>0.99 && mum_PT>1000 && mup_PT>1000 && Ups_PT>300 && nFTClusters<30000")
 
 N = tree.GetEntries()

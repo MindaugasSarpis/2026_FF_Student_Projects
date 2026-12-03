@@ -1,13 +1,17 @@
 import string
+from pathlib import Path
 
 import pandas as pd
 
 
-letters = pd.read_csv('data/processed/possible_answers_by_position.csv')
+root = Path(__file__).resolve().parent.parent
+processed_dir = root / 'data/processed'
+letters_file = processed_dir / 'possible_answers_by_position.csv'
+letters = pd.read_csv(letters_file)
 total_words = len(letters)
 
 if total_words == 0:
-    raise ValueError('No words found in possible_answers_by_position.csv')
+    raise ValueError(f'No words found in {letters_file}')
 
 counts = (
     letters.melt(var_name='position', value_name='letter')
@@ -27,7 +31,7 @@ statistics = statistics.sort_values(
     ascending=[True, False, True],
 )
 
-output_file = 'data/processed/letter_position_statistics.csv'
+output_file = processed_dir / 'letter_position_statistics.csv'
 statistics.to_csv(output_file, index=False, float_format='%.2f')
 
 print(statistics.to_string(index=False, formatters={'percentage': '{:.2f}%'.format}))

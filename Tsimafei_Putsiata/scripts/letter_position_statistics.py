@@ -22,6 +22,10 @@ all_positions = pd.MultiIndex.from_product(
 )
 statistics = counts.reindex(all_positions, fill_value=0).rename('count').reset_index()
 statistics['percentage'] = statistics['count'] / total_words * 100
+statistics = statistics.sort_values(
+    ['position', 'count', 'letter'],
+    ascending=[True, False, True],
+)
 
 output_file = 'data/processed/letter_position_statistics.csv'
 statistics.to_csv(output_file, index=False, float_format='%.2f')

@@ -22,14 +22,18 @@ From the project directory, run:
 python scripts/sort.py
 ```
 
-The script reads `data/raw/words.csv`, keeps entries containing exactly five lowercase English letters, and writes the results to `data/processed/possible_answers.csv`.
+The script reads `data/raw/words.csv` and keeps entries containing exactly five lowercase English letters. It writes two files:
+
+- `data/processed/possible_answers.csv` contains the filtered words.
+- `data/processed/possible_answers_by_position.csv` contains one letter per column, with numeric headers `1` through `5` for the letter positions. For example, `break` is written as `b,r,e,a,k`.
 
 ## Project structure
 
 ```text
 data/
 ├── processed/
-│   └── possible_answers.csv
+│   ├── possible_answers.csv
+│   └── possible_answers_by_position.csv
 └── raw/
     └── words.csv
 scripts/

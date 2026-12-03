@@ -14,4 +14,11 @@ five = df[df['word'].str.fullmatch(r'[a-z]{5}')]
 
 five.to_csv('data/processed/possible_answers.csv', index =False)
 
+letters = pd.DataFrame(
+    five['word'].map(list).tolist(),
+    columns=range(1, 6),
+)
+letters.to_csv('data/processed/possible_answers_by_position.csv', index=False)
+
 print (len(five), 'possible answers have been saved to possible_answers.csv')
+print('Letter positions have been saved to possible_answers_by_position.csv')

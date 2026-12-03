@@ -6,8 +6,6 @@
 - University: Vilnius University
 - Study programme: Nursing
 - Course: CERN Methods of Data Analysis for Everyone
-- Project year: 2026
-- Project started: 3 December 2026
 
 ## 2. Project background
 

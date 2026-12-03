@@ -1,0 +1,10 @@
+{
+    "project_name": "Chlamydia and Healthcare Expenditure",
+    "geographical_scope": "EU/EEA",
+    "analysis_year": null,
+    "disease": "Chlamydia",
+    "raw_data_directory": "data/raw",
+    "processed_data_directory": "data/processed",
+    "results_directory": "results",
+    "figures_directory": "results/figures"
+}

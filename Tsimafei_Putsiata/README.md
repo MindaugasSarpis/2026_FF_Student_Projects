@@ -20,6 +20,7 @@ From the project directory, run:
 
 ```bash
 python scripts/sort.py
+python scripts/letter_position_statistics.py
 ```
 
 The script reads `data/raw/words.csv` and keeps entries containing exactly five lowercase English letters. It writes two files:
@@ -27,16 +28,20 @@ The script reads `data/raw/words.csv` and keeps entries containing exactly five 
 - `data/processed/possible_answers.csv` contains the filtered words.
 - `data/processed/possible_answers_by_position.csv` contains one letter per column, with numeric headers `1` through `5` for the letter positions. For example, `break` is written as `b,r,e,a,k`.
 
+The statistics script reads `possible_answers_by_position.csv`, counts each letter at each position, and writes counts and percentages to `data/processed/letter_position_statistics.csv`. It includes all letters from `a` to `z`, including letters with zero occurrences at a position.
+
 ## Project structure
 
 ```text
 data/
 ├── processed/
+│   ├── letter_position_statistics.csv
 │   ├── possible_answers.csv
 │   └── possible_answers_by_position.csv
 └── raw/
     └── words.csv
 scripts/
+├── letter_position_statistics.py
 └── sort.py
 requirements.txt
 ```

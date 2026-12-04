@@ -5,7 +5,7 @@ from Dominant_Colour import dominant_colour_finder
 import numpy as np
 from pathlib import Path
 import skimage
-# raw_data_dir = Path(r"./Data/Raw")
+# raw_data_dir = Path(r"./Data/Raw") # Uncomment this for ur own Data
 raw_data_dir = Path(r"./Data/MOCK") #FOR USER TESTING
 
 ###IMPORT THE DATA
@@ -28,5 +28,5 @@ exif_data_frame = exif_data_frame.dropna(subset=["Dominant_Colour"])
 dom_col_end = time.perf_counter()
 print(f"Find dominant colours in all pics: {dom_col_end - dom_col_start:.3f}s")
 
-# exif_data_frame.to_pickle(r"./Data/Processed/processed_image_data.pkl")
-exif_data_frame.to_pickle(r"./Data/Processed/processed_image_data_MOCK.pkl")
+# exif_data_frame.to_pickle(r"./Data/Processed/processed_image_data.pkl") # Uncomment this for overwriting the pickle file with your own data
+exif_data_frame.to_pickle(r"./Data/Processed/processed_image_data_MOCK.pkl") # FOR USER TESTING

@@ -29,6 +29,58 @@ no discount cards. This folder holds a snapshot: raw data up to 7 days before th
 Prices count only if they are for the whole route. Prices for just part of it are kept but marked
 `bemerkung = nur Teilpreis` and ignored.
 
+### Column glossary
+
+Column names are in German. Both files use `;` as separator and a decimal comma (`121,50`).
+
+`daten/preise.csv` (raw data):
+
+| Column | Meaning |
+|---|---|
+| `abfrage_datum`, `abfrage_uhrzeit` | Date and time of the query |
+| `reise_datum` | Travel date |
+| `strecke_nr`, `strecke` | Route number and name from `listen/strecken.csv`, the same for all sellers (e.g. `15`, `München - Wien`) |
+| `quelle` | Seller (e.g. `bahn.de`, `oebb.at`) |
+| `start`, `ziel` | Departure and arrival station, spelled as on the seller's website |
+| `abfahrt`, `ankunft` | Departure and arrival time |
+| `dauer_min` | Travel time in minutes |
+| `umstiege` | Number of changes |
+| `zuege` | Train numbers, if the website shows them (e.g. `RJX 61`) |
+| `klasse` | Class (always 2) |
+| `tarif` | Fare name, if shown (e.g. `Sparschiene`) |
+| `preis`, `waehrung` | Lowest price shown for one adult without discount card, and its currency |
+| `bemerkung` | Remark, e.g. `kein Preis angezeigt` (no price shown) or `nur Teilpreis` (price for part of the route only, not counted) |
+
+`daten/vergleich.csv` (result: one row per seller for every train offered by at least two sellers):
+
+| Column | Meaning |
+|---|---|
+| `reise_datum`, `nr`, `strecke` | Travel date, route number and route name |
+| `abfahrt`, `ankunft`, `zuege` | Departure, arrival and train numbers of the matched train |
+| `verkaeufer` | Seller |
+| `rolle` | Seller's role on this route: `Start/Ziel` (railway of the departure or arrival country), `Durchgang` (railway of a country the train passes through), `kein Bezug` (no relation to the route), `Vermittler` (reseller, Omio) |
+| `abfahrt_verkaeufer`, `ankunft_verkaeufer` | Times as shown by this seller (can differ slightly when matched by train number) |
+| `preis`, `waehrung` | Price in the seller's currency |
+| `preis_eur` | Price in euro (ECB rate of the query day, from `daten/kurse.csv`) |
+| `tarif` | Fare name; for Omio `inkl. geschätzter Servicegebühr` (incl. estimated service fee) |
+| `billigster_eur` | Lowest price in euro among all sellers for this train |
+| `aufschlag_prozent` | Surcharge of this seller over the cheapest, in % (0 = cheapest or tied) |
+| `verdacht` | `ja` (yes) if the most expensive offer is at least 3 times the cheapest, i.e. a possible mismatch; left out of the figures |
+| `vorlauf_tage` | Booking lead time: days between query and travel date |
+| `paarung` | How the offers were matched: `gleiche Zeiten` (same departure and arrival time) or `gleiche Zugnummer` (shared train number, times differ by at most 15/20 min) |
+
+### How the data were collected
+
+The prices were read from the sellers' public search pages, the same pages a traveller uses, without logging in and
+without booking. Each route is searched once per seller and travel date (a failed search is retried once at the end
+of the run). Each website gets one search at a time, with a pause of 5 s between two searches and a random
+20–40 s on bahn.de, oebb.at and cd.cz; at most three websites are queried in parallel.
+When a website blocked a search (bot check, error page, no response), the query was logged as `blockiert` in
+`daten/abfragen_log.csv`; captchas and blocks were never solved or circumvented. After a block the script left
+bahn.de and oebb.at alone for 20 minutes, and if a website blocked the whole IP address (cd.cz, oebb.at), for
+6 hours. Websites that only work through a captcha or Cloudflare check were not used. ÖBB and the Slovenian
+railways (SŽ) confirmed by e-mail that querying their websites is allowed.
+
 ## How to run
 
 The analysis needs Python 3 (tested with 3.14) and one package (`certifi`, used to fetch missing exchange rates):
@@ -44,7 +96,16 @@ python skripte/auswertung.py
 
 `auswertung.py` reads `daten/preise.csv` and rewrites `daten/vergleich.csv` and `daten/billigste_fahrt.csv`.
 On the committed data the output is identical to the committed files (`git status` shows no change).
-On Windows, if you redirect the output to a file, set `PYTHONUTF8=1` first (station names contain Polish letters).
+On Windows, if you redirect the output of these scripts to a file, set `PYTHONUTF8=1` first (station names contain
+Polish letters, and the figure scripts print arrows).
+
+The two figures are made from `daten/vergleich.csv` (needs `matplotlib`, included in `requirements.txt`),
+so run them after `auswertung.py`:
+
+```bash
+python skripte/grafik_reddit.py       # grafiken/gleicher_zug_anderer_preis.png
+python skripte/grafik_interrail.py    # grafiken/interrail_wo_buchen.png
+```
 
 Collecting new prices (optional, not reproducible): `python taeglich.py` queries all routes for the travel dates
 1, 7, 21 and 42 days ahead. It needs Windows and Google Chrome, takes several hours, and gives different numbers on
@@ -74,7 +135,7 @@ In short: no seller is always the cheapest. Railways of the start or destination
 for 67 % of their offers, other railways for about half, and the reseller Omio for 4 %.
 Per-route results, including prices by booking lead time, are on [sametrain.eu](https://sametrain.eu).
 
-Figures: `grafiken/gleicher_zug_anderer_preis.png`, `grafiken/interrail_wo_buchen.png`.
+Figures: `grafiken/gleicher_zug_anderer_preis.png`, `grafiken/interrail_wo_buchen.png` (commands under "How to run").
 
 ## Folder structure
 
@@ -84,8 +145,15 @@ Ferdinand_Frey/
 ├── requirements.txt
 ├── taeglich.py            daily run: all routes, 4 travel dates, then the analysis
 ├── fortsetzen.py          continues an interrupted daily run
-├── skripte/               one script per seller (db.py, oebb.py, ...), shared code, analysis, website
+├── skripte/               one script per seller (db.py, oebb.py, ...), shared code, analysis, figures
 ├── listen/                route lists
 ├── daten/                 raw data and results
 └── grafiken/              figures
 ```
+
+This folder only holds what is needed to collect the data and reproduce the results. The code that builds and
+uploads the website [sametrain.eu](https://sametrain.eu) (page generator, favicon, privacy pages, feedback form,
+search-engine pings, backups) stays in my own repository, which is not public. The same goes for the script that
+sets how often each route is queried from the website's page views: here, `listen/takt.csv` is a fixed list.
+The regularly updated dataset is public on [GitHub](https://github.com/UrzasMine/same-train-different-price)
+and [Zenodo](https://doi.org/10.5281/zenodo.23669337).

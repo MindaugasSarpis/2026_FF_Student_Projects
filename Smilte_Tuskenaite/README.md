@@ -21,12 +21,14 @@ python scripts/run_all.py
 
 1. `analyse_cff.py` fits a straight line of CFF against log10(body mass) for each light level and writes `results/fit_summary.csv`.
 2. `plot_cff_vs_mass.py` draws the plot and writes `results/cff_vs_mass.png`.
-3. `build_site_data.py` combines the data and species names into `site/species_data.js` for the website.
+3. `build_site_data.py` combines the data and species names into `site/species_data.js`, and passes the fit results on as `site/fit_data.js`, for the website.
 4. `make_vision_images.py` makes the animal-view pictures used by the website's vision slider.
 
 Each script can also be run on its own, for example `python scripts/analyse_cff.py`. Paths are relative, so it works from any computer.
 
-To see the website, open `site/index.html` in a browser.
+To see the results website, type `site/index.html` in the terminal to open it on a browser.
+
+To add or change an animal photo: save it as `site/images/<species_id>.jpg`, add its credit to `site/images/CREDITS.md`, then run `python scripts/shrink_images.py`. This resizes every photo in place, so copy the `site/images` folder somewhere safe first. It is not part of `run_all.py` because it only needs to run when photos change.
 
 ## Results
 
@@ -45,10 +47,12 @@ In bright light, heavier animals tend to have a lower CFF. In low light there is
 Limits: the groups are small, species are related by evolution so they are not independent points, and metabolic rate (which the paper also uses) is not included here. This suggests a pattern. It does not prove one.
 
 ## Use of AI assistance
-I used Claude, an AI assistant, to help find the source paper, to draft the scripts and to explain the Git steps. 
+I used Claude, an AI assistant, to help find the source paper, to draft the scripts and to explain the Git steps. Website and data visualization was built with Claude's and Youtube's help.
 
 ## Photo credits
-The animal photos are from Pexels ,free to use under their licences: https://www.pexels.com
+All animal photos and the meadow photo are from Pexels (https://www.pexels.com) and are used under the Pexels licence. The photographer and link for every photo are listed in [site/images/CREDITS.md](site/images/CREDITS.md). Some photos are illustrative and may show a related species, not the exact one named.
+
+The page font is Fraunces, loaded from Google Fonts (open licence). The page needs an internet connection to show it; offline it falls back to a standard serif font.
 
 ## Vision viewer
 
@@ -60,13 +64,15 @@ humans resolve about 60). The numbers are in `data/vision_parameters.csv`.
 The script `scripts/make_vision_images.py` turns the meadow photo
 (`site/vision/scene.jpg`) into one picture per animal. It assumes the photo
 covers 10 degrees of the view. Ultraviolet (chicken, pigeon) cannot be
-shown on a screen. The gecko's acuity is a stand-in value from a wall lizard.
+shown on a screen. The gecko's acuity is a stand-in value from a wall lizard, and the seal's is from a harbour seal.
+
+Dog and cat acuity are approximate: the dog value is the middle of a published range, and the cat value is about one seventh of human acuity.
 
 To remake the pictures:
 
     python scripts/make_vision_images.py
 
-The meadow photo is from Pexels (https://www.pexels.com).
+The meadow photo is from Pexels; see `site/images/CREDITS.md` for the photographer.
 
 ### Sources for the vision numbers
 
@@ -76,11 +82,11 @@ The meadow photo is from Pexels (https://www.pexels.com).
 - Jarvis JR et al. (2009). Measuring and modelling the spatial contrast sensitivity of the chicken. Vision Research 49(11):1448-1454.
 - Bowmaker JK et al. (1991). Photosensitive and photostable pigments in the retinae of Old World monkeys. Journal of Experimental Biology 156:1-19.
 - Ver Hoeve JN et al. (1999). VEP and PERG acuity in anesthetized young adult rhesus monkeys. Visual Neuroscience 16(4):607-617.
-- Peichl L, Behrmann G, Kroger RHH (2001). For whales and seals the ocean is not blue: a visual pigment loss in marine mammals. European Journal of Neuroscience.
-- Hanke FD, Dehnhardt G (2009). Aerial visual acuity in harbor seals (as reported in a review of harbor seal senses).
+- Peichl L, Behrmann G, Kröger RHH (2001). For whales and seals the ocean is not blue: a visual pigment loss in marine mammals. European Journal of Neuroscience 13(8):1520-1528.
+- Hanke FD, Dehnhardt G (2009). Aerial visual acuity in harbor seals (Phoca vitulina) as a function of luminance. Journal of Comparative Physiology A 195:643-650.
 - Blow NS (2004). Molecular evolution of visual pigments of the Tokay gecko and bluefin killifish. PhD dissertation, Syracuse University.
-- Kawamoto A et al. (2025). How lacertids resolve spatial details: visual acuity in the common wall lizard. 
+- Kawamoto A, Pérez i de Lanuza G, Vie Giner D, Brejcha J, Font E (2025). How lacertids resolve spatial details: visual acuity in the common wall lizard (Podarcis muralis). Journal of Experimental Biology. doi:10.1242/jeb.249422
 - Jacobs GH, Yolton RL (1969). Dichromacy in the ground squirrel. Nature 223:414-415.
-- Jacobs GH et al. (2002). Ground squirrel retina and visual capacity (spatial acuity about 4 cycles/deg).
-- Pigeon frontal-field acuity study (2005). Limits of visual acuity in the frontal field of the rock pigeon. Perception.
-- Caves EM, Brandley NC, Johnsen S (2018). Visual acuity and the evolution of signals. Trends in Ecology and Evolution.
+- Jacobs GH, Calderone JB, Sakai T, Lewis GP, Fisher SK (2002). An animal model for studying cone function in retinal detachment. Documenta Ophthalmologica 104(1):119-132.
+- Rounsley KJ, McFadden SA (2005). Limits of visual acuity in the frontal field of the rock pigeon (Columba livia). Perception 34(8). doi:10.1068/p5205
+- Caves EM, Brandley NC, Johnsen S (2018). Visual acuity and the evolution of signals. Trends in Ecology & Evolution 33(5):358-372.

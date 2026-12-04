@@ -8,6 +8,7 @@ import re
 from sklearn.preprocessing import MinMaxScaler
 from sklearn.manifold import TSNE
 import shutil
+from tqdm import tqdm
  
 output_graph_dir = Path(r'./Results/Plots')
 read_me_path =  Path(r'./README.md')
@@ -117,12 +118,6 @@ for target_, reference_ in versus_:
             ax[0].clear()
             ax[1].clear()
             df_compared = compare_medium(target_df, reference_df, '_'+target_, '_'+reference_, direction=direction, tolerance=delta_time)
-            results_dic.append({
-                'Comparison': f'{target_} vs {reference_}',
-                'Direction': direction,
-                'Tolerance (days)': delta_time,
-                # 'n': len(clean),
-            })
             ax[0].scatter(
                 df_compared['Date'],
                 df_compared['Delta_Colour'],
@@ -151,14 +146,81 @@ for target_, reference_ in versus_:
             fig.savefig(output_graph_dir / f'{target_}_vs_{reference_}_tolerance_{delta_time}_days.png', dpi = 300)
 
 plt.close(fig)
-results = pd.DataFrame(results_dic)
-# update_readme(readme_file=read_me_path,results=results)
-# update_readme(readme_file=presentation_path,results=results)
 ###NEED TO ADD CORRELATION STATS POLISH THE PLOTS
 ### IS THERE EVEN A LINK???
 ###Monte carlo approach
 """Lets take pictures data in delta E and pallete variance and randomly assign them to the existing dates multiple times
     """
+fig, (ax_back,ax_near) = plt.subplots(ncols=2,nrows=2,layout ='tight',
+                                      figsize = (12,8))
+
+for target_, reference_ in versus_:
+
+    target_df = data[data["Medium"] == target_].dropna(subset=["Date"]).sort_values('Date').copy()
+    reference_df = data[data["Medium"] == reference_].dropna(subset=["Date"]).sort_values('Date').copy()
+    for delta_time in [10,30,60]:
+        for direction, ax in zip(directions,[ax_back,ax_near]):
+            ax[0].cla()
+            ax[1].cla()
+            df_compared = compare_medium(target_df, reference_df, '_'+target_, '_'+reference_, direction=direction, tolerance=delta_time)
+            shuffled_mean_E_pallet = []
+            N = 1000 #monte carlo shuffles
+            for n in tqdm(range(N)):
+                target_copy = target_df.copy()
+                reference_copy = reference_df.copy()
+                target_copy = shuffler(target_copy)
+                reference_copy = shuffler(reference_copy)
+                df_compared_shuffle = compare_medium(target_copy, reference_copy, '_'+target_, '_'+reference_, direction=direction, tolerance=delta_time)
+                means = df_compared_shuffle[['Delta_Colour', 'Delta_Pallete_Spread']].mean(axis = 0)
+                shuffled_mean_E_pallet.append(means)
+            shuffled_mean_E_pallet = np.array(shuffled_mean_E_pallet, dtype=float)
+            means_E_pal = np.nanmean(shuffled_mean_E_pallet,axis = 0)
+            std_error = np.nanstd(np.array(shuffled_mean_E_pallet,dtype='float'), axis=0,ddof = 1)
+            ax[0].scatter(np.arange(N),shuffled_mean_E_pallet[:,0], label = 'mean value')
+            ax[1].scatter(np.arange(N),shuffled_mean_E_pallet[:,1], label = 'mean value')
+            ax[0].hlines(means_E_pal[0], xmin = 0, xmax = N, label = 'final shuffled mean', color= 'red', alpha = 0.8)
+            ax[0].hlines(means_E_pal[0]+ std_error[0] ,xmin = 0, xmax = N, color ='red', ls = '--',alpha = 0.8)
+            ax[0].hlines(means_E_pal[0]- std_error[0] ,xmin = 0, xmax = N, color ='red', ls = '--',alpha = 0.8)
+
+            ax[0].hlines(df_compared['Delta_Colour'].mean(),xmin = 0, xmax = N, label = 'original mean',color = 'blue')
+            ax[0].hlines(df_compared['Delta_Colour'].mean() + df_compared['Delta_Colour'].std(ddof=1) ,xmin = 0, xmax = N, color ='blue', ls = '--',alpha = 0.8)
+            ax[0].hlines(df_compared['Delta_Colour'].mean() - df_compared['Delta_Colour'].std(ddof=1) ,xmin = 0, xmax = N, color ='blue', ls = '--',alpha = 0.8)
+
+            ax[1].hlines(means_E_pal[1], xmin = 0, xmax = N, label = 'final shuffled mean',color= 'red', alpha = 0.8)
+            ax[1].hlines(means_E_pal[1]+ std_error[1] ,xmin = 0, xmax = N, color ='red', ls = '--',alpha = 0.8)
+            ax[1].hlines(means_E_pal[1]- std_error[1] ,xmin = 0, xmax = N, color ='red', ls = '--',alpha = 0.8)
+            ax[1].hlines(df_compared['Delta_Pallete_Spread'].mean(),xmin = 0, xmax = N, label = 'original mean',color = 'blue')
+            ax[1].hlines(df_compared['Delta_Pallete_Spread'].mean() + df_compared['Delta_Pallete_Spread'].std(ddof=1) ,xmin = 0, xmax = N, color ='blue', ls = '--',alpha = 0.8)
+            ax[1].hlines(df_compared['Delta_Pallete_Spread'].mean() - df_compared['Delta_Pallete_Spread'].std(ddof=1) ,xmin = 0, xmax = N, color ='blue', ls = '--',alpha = 0.8)
+
+            ax[0].legend()
+            ax[1].legend()
+            ax[0].set_title(f'{direction}')
+            ax[0].set_xlabel(r'$\mathrm{n^{th}}$ Monte Carlo sim.')
+            ax[1].set_xlabel(r'$\mathrm{n^{th}}$ Monte Carlo sim.')
+            ax[0].set_ylabel(r'$\mathrm{\Delta E}$')
+            ax[1].set_ylabel(r'$\mathrm{\Delta Pallete Spread}$ ')
+            ax[0].grid(True, alpha = 0.8)
+            ax[1].grid(True, alpha = 0.8)
+            results_dic.append({
+                'Comparison': f'{target_} vs {reference_}',
+                'Direction': direction,
+                'Tolerance (days)': delta_time,
+                r'$\Delta E$ mean': df_compared['Delta_Colour'].mean(),
+                r'$\Delta E$ standard error': df_compared['Delta_Colour'].std(ddof=1),
+                r'Delta_Pallete Spread mean': df_compared['Delta_Pallete_Spread'].mean(),
+                r'Delta_Pallete Spread mean standard error': df_compared['Delta_Pallete_Spread'].std(ddof=1),
+                'Monte Carlo Shuffles': N,
+                r'Shuffled $\Delta E$ mean':means_E_pal[0],
+                r'Shuffled $\Delta E$ standard error':std_error[0],
+                r'Shuffled pallete variance mean':means_E_pal[1],
+                r'Shuffled pallete variance standard error':std_error[1],
+            })
+        fig.suptitle(f'{target_} vs {reference_}\ntolerance: {delta_time} days')
+        fig.savefig(output_graph_dir / f"Monte_Carlo_{target_}_vs_{reference_}_tolerance_{delta_time}_days.png")
+results = pd.DataFrame(results_dic)
+update_readme(readme_file=read_me_path,results=results)
+update_readme(readme_file=presentation_path,results=results)
 #UMAP PERSPECTIVE
 exif_data_frame = data.copy()
 LAB = np.array([np.array(x).flatten() for x in exif_data_frame["Dominant_Colour_CIELAB"]])
@@ -175,7 +237,7 @@ scatter = plt.scatter(time_embedung[:,0],
 plt.legend(
     handles = scatter.legend_elements()[0],
     labels = list(camera_names),
-    title = "Camera Make"
+    title = "Medium"
 )
 plt.savefig(output_graph_dir / "UMAP_Perspective.png", dpi = 300)
 plt.close()

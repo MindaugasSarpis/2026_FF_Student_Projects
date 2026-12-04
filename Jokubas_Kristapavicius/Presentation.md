@@ -43,27 +43,39 @@ Using pandas `pd.merge_asof(target, ref, direction, tolerance)` to compared medi
 - tolerance: largest time interval allowed to compare
 ## Results (Ugly Table)
 
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- RESULTS_START -->
-| Comparison         | Direction   |   Tolerance (days) |   $\rho_{\mathbf{colour}}$ |   $p_{\mathbf{colour}}$ |   $\rho_{\mathbf{pallete}}$ |   $p_{\mathbf{pallete}}$ |
-|:-------------------|:------------|-------------------:|---------------------------:|------------------------:|----------------------------:|-------------------------:|
-| Film vs Digital    | backward    |                 10 |                    -0.166  |                0.000625 |                     0.0739  |                 0.13     |
-| Film vs Digital    | nearest     |                 10 |                    -0.108  |                0.00981  |                    -0.00987 |                 0.814    |
-| Film vs Digital    | backward    |                 30 |                    -0.114  |                0.00359  |                     0.112   |                 0.00423  |
-| Film vs Digital    | nearest     |                 30 |                    -0.0997 |                0.00548  |                    -0.0377  |                 0.294    |
-| Film vs Digital    | backward    |                 60 |                    -0.168  |                3.34e-06 |                     0.0697  |                 0.0545   |
-| Film vs Digital    | nearest     |                 60 |                    -0.0345 |                0.297    |                    -0.07    |                 0.0342   |
-| Collage vs Digital | backward    |                 10 |                    -0.189  |                0.013    |                    -0.128   |                 0.0934   |
-| Collage vs Digital | nearest     |                 10 |                    -0.28   |                0.000102 |                    -0.563   |                 4.8e-17  |
-| Collage vs Digital | backward    |                 30 |                    -0.236  |                0.00033  |                    -0.00372 |                 0.956    |
-| Collage vs Digital | nearest     |                 30 |                    -0.267  |                1.21e-05 |                    -0.548   |                 6.72e-22 |
-| Collage vs Digital | backward    |                 60 |                    -0.241  |                0.00014  |                    -0.0496  |                 0.439    |
-| Collage vs Digital | nearest     |                 60 |                    -0.262  |                1.1e-05  |                    -0.535   |                 1.09e-21 |
-| Collage vs Film    | backward    |                 10 |                    -0.271  |                0.000396 |                    -0.277   |                 0.000288 |
-| Collage vs Film    | nearest     |                 10 |                    -0.365  |                4.73e-07 |                    -0.455   |                 1.36e-10 |
-| Collage vs Film    | backward    |                 30 |                    -0.21   |                0.00595  |                    -0.267   |                 0.000423 |
-| Collage vs Film    | nearest     |                 30 |                    -0.44   |                1.76e-10 |                    -0.379   |                 5.9e-08  |
-| Collage vs Film    | backward    |                 60 |                    -0.347  |                4.55e-07 |                    -0.0609  |                 0.39     |
-| Collage vs Film    | nearest     |                 60 |                    -0.57   |                3.31e-22 |                    -0.326   |                 2.14e-07 |
+| Comparison         | Direction   |   Tolerance (days) |   $\Delta E$ mean |   $\Delta E$ standard error |   Delta_Pallete Spread mean |   Delta_Pallete Spread mean standard error |   Monte Carlo Shuffles |   Shuffled $\Delta E$ mean |   Shuffled $\Delta E$ standard error |   Shuffled pallete variance mean |   Shuffled pallete variance standard error |
+|:-------------------|:------------|-------------------:|------------------:|----------------------------:|----------------------------:|-------------------------------------------:|-----------------------:|---------------------------:|-------------------------------------:|---------------------------------:|-------------------------------------------:|
+| Film vs Digital    | backward    |                 10 |           23.3828 |                     9.88747 |                     4.54997 |                                    3.51218 |                   1000 |                    27.0173 |                              2.09624 |                          5.46026 |                                   0.599651 |
+| Film vs Digital    | nearest     |                 10 |           22.6552 |                    10.099   |                     4.19836 |                                    3.3051  |                   1000 |                    27.0502 |                              2.10102 |                          5.4176  |                                   0.602271 |
+| Film vs Digital    | backward    |                 30 |           23.7993 |                     9.81975 |                     4.71125 |                                    3.62674 |                   1000 |                    27.0657 |                              2.97721 |                          5.47087 |                                   0.860035 |
+| Film vs Digital    | nearest     |                 30 |           25.6499 |                    13.2768  |                     4.54423 |                                    3.52672 |                   1000 |                    26.9384 |                              2.69738 |                          5.42934 |                                   0.824393 |
+| Film vs Digital    | backward    |                 60 |           24.482  |                     9.98362 |                     4.83856 |                                    3.66082 |                   1000 |                    27.1811 |                              3.45726 |                          5.4407  |                                   0.932152 |
+| Film vs Digital    | nearest     |                 60 |           26.5626 |                    13.874   |                     4.66715 |                                    3.55969 |                   1000 |                    27.055  |                              3.37066 |                          5.4379  |                                   0.945533 |
+| Collage vs Digital | backward    |                 10 |           23.9647 |                    10.8475  |                     8.28254 |                                    4.18125 |                   1000 |                    28.7773 |                              5.82063 |                          4.97585 |                                   1.51129  |
+| Collage vs Digital | nearest     |                 10 |           22.0109 |                    11.797   |                     4.57348 |                                    4.91769 |                   1000 |                    28.9575 |                              5.02537 |                          5.02894 |                                   1.38842  |
+| Collage vs Digital | backward    |                 30 |           24.8001 |                    10.445   |                     7.39353 |                                    4.4763  |                   1000 |                    28.7811 |                              4.67663 |                          4.94372 |                                   1.19716  |
+| Collage vs Digital | nearest     |                 30 |           24.2989 |                    13.4298  |                     4.47012 |                                    4.50614 |                   1000 |                    28.763  |                              3.79831 |                          4.99869 |                                   1.06462  |
+| Collage vs Digital | backward    |                 60 |           24.9747 |                    10.2664  |                     7.46957 |                                    4.49598 |                   1000 |                    29.043  |                              4.66598 |                          4.97058 |                                   1.21846  |
+| Collage vs Digital | nearest     |                 60 |           25.3041 |                    14.4935  |                     4.50153 |                                    4.48363 |                   1000 |                    28.9944 |                              3.79463 |                          5.00424 |                                   1.12248  |
+| Collage vs Film    | backward    |                 10 |           20.3524 |                     9.72875 |                     5.47738 |                                    4.70224 |                   1000 |                    23.5404 |                              3.17506 |                          4.38554 |                                   1.15806  |
+| Collage vs Film    | nearest     |                 10 |           21.7527 |                    12.5843  |                     3.70954 |                                    3.86361 |                   1000 |                    23.5133 |                              3.08901 |                          4.40539 |                                   1.12873  |
+| Collage vs Film    | backward    |                 30 |           20.5912 |                    10.0765  |                     5.44526 |                                    4.66653 |                   1000 |                    23.6201 |                              3.25474 |                          4.35542 |                                   1.1023   |
+| Collage vs Film    | nearest     |                 30 |           22.8862 |                    13.1786  |                     3.61962 |                                    3.78448 |                   1000 |                    23.7325 |                              3.07319 |                          4.40256 |                                   1.03202  |
+| Collage vs Film    | backward    |                 60 |           21.8039 |                    10.0408  |                     5.18906 |                                    4.47586 |                   1000 |                    23.6636 |                              2.78135 |                          4.39339 |                                   1.03954  |
+| Collage vs Film    | nearest     |                 60 |           25.7489 |                    14.689   |                     3.73761 |                                    3.8076  |                   1000 |                    23.606  |                              2.49847 |                          4.35297 |                                   0.926924 |
 <!-- RESULTS_END -->
 ---
 ## Results (Plot)

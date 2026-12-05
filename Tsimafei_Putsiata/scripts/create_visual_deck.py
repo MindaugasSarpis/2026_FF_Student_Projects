@@ -9,8 +9,8 @@ RESULTS_DIR = ROOT / 'results'
 STATS_FILE = ROOT / 'data/processed/letter_position_statistics.csv'
 OUTPUT_FILE = RESULTS_DIR / 'letter_position_visual_deck.html'
 ALPHABET = set('abcdefghijklmnopqrstuvwxyz')
-BAR_WIDTH = 620
-ROW_HEIGHT = 23
+BAR_WIDTH = 740
+ROW_HEIGHT = 32
 
 
 def load_statistics():
@@ -65,30 +65,31 @@ def render_top_five_cards(rows):
 
 
 def render_chart(position, rows, total_words):
-    height = 50 + len(rows) * ROW_HEIGHT
+    chart_rows_to_show = rows[:10]
+    height = 50 + len(chart_rows_to_show) * ROW_HEIGHT
     chart_rows = []
-    max_count = max(row['count'] for row in rows)
+    max_count = max(row['count'] for row in chart_rows_to_show)
 
-    for index, row in enumerate(rows):
+    for index, row in enumerate(chart_rows_to_show):
         y = 30 + index * ROW_HEIGHT
         width = row['count'] / max_count * BAR_WIDTH if max_count else 0
         top_class = ' top-five' if index < 5 else ''
         chart_rows.append(
             f'<g class="chart-row{top_class}">'
-            f'<text class="letter-label" x="30" y="{y + 14}">{html.escape(row["letter"].upper())}</text>'
-            f'<rect class="bar" x="70" y="{y}" width="{width:.2f}" height="16" rx="4">'
+            f'<text class="letter-label" x="30" y="{y + 18}">{html.escape(row["letter"].upper())}</text>'
+            f'<rect class="bar" x="70" y="{y}" width="{width:.2f}" height="23" rx="5">'
             f'<title>{row["count"]} words, {row["percentage"]:.2f}%</title></rect>'
-            f'<text class="count-label" x="710" y="{y + 13}">{row["count"]}</text>'
-            f'<text class="percent-label" x="760" y="{y + 13}">{row["percentage"]:.1f}%</text>'
+            f'<text class="count-label" x="835" y="{y + 18}">{row["count"]}</text>'
+            f'<text class="percent-label" x="910" y="{y + 18}">{row["percentage"]:.1f}%</text>'
             '</g>'
         )
 
     return (
-        f'<svg class="chart" viewBox="0 0 850 {height}" role="img" '
+        f'<svg class="chart" viewBox="0 0 1000 {height}" role="img" '
         f'aria-label="Letter frequency at position {position}, out of {total_words} words">'
         '<text class="axis-label" x="70" y="15">FREQUENCY</text>'
-        '<text class="axis-label" x="710" y="15">COUNT</text>'
-        '<text class="axis-label" x="760" y="15">SHARE</text>'
+        '<text class="axis-label" x="835" y="15">COUNT</text>'
+        '<text class="axis-label" x="910" y="15">SHARE</text>'
         f'{"".join(chart_rows)}</svg>'
     )
 
@@ -105,7 +106,7 @@ def render_position_slide(position, rows, total_words):
         f'{top_letter["count"]} of {total_words} candidate words '
         f'({top_letter["percentage"]:.1f}%).</p>'
         f'<div class="top-five">{render_top_five_cards(rows)}</div>'
-        '<div class="chart-heading"><h3>All letters</h3>'
+        '<div class="chart-heading"><h3>Top 10 letters</h3>'
         '<p>Sorted by frequency · top five highlighted</p></div>'
         f'{render_chart(position, rows, total_words)}'
         '</div></section>'
@@ -153,7 +154,7 @@ button {{ border: 1px solid #444b60; border-radius: 999px; background: var(--pan
 button:hover, button:focus-visible {{ border-color: var(--accent); outline: none; }}
 .deck {{ scroll-snap-type: y mandatory; height: 100vh; overflow-y: auto; }}
 .slide {{ min-height: 100vh; scroll-snap-align: start; display: grid; align-items: center; padding: 90px max(5vw, 24px) 50px; }}
-.slide-content, .cover-content {{ width: min(1050px, 100%); margin: 0 auto; }}
+.slide-content, .cover-content {{ width: min(1180px, 100%); margin: 0 auto; }}
 .cover-slide {{ background: radial-gradient(ellipse at 82% 28%, #30394f 0, transparent 38%), var(--bg); }}
 .eyebrow {{ color: var(--accent); font-size: .76rem; font-weight: 800; letter-spacing: .16em; }}
 h1 {{ margin: 28px 0 18px; font-size: clamp(3.2rem, 9vw, 7rem); line-height: .96; letter-spacing: -.065em; }}
@@ -176,12 +177,12 @@ h2 {{ margin: 6px 0 8px; font-size: clamp(2.4rem, 5vw, 4.5rem); letter-spacing: 
 .chart-heading {{ display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 8px 0 2px; }}
 h3 {{ margin: 0; font-size: 1.1rem; }}
 .chart-heading p {{ margin: 0; letter-spacing: .02em; }}
-.chart {{ display: block; width: min(850px, 100%); max-height: 67vh; overflow: visible; margin-top: 8px; }}
+.chart {{ display: block; width: 100%; max-height: 62vh; overflow: visible; margin-top: 12px; }}
 .axis-label {{ fill: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .1em; }}
-.letter-label {{ fill: var(--muted); font-size: 12px; font-weight: 700; }}
+.letter-label {{ fill: var(--muted); font-size: 15px; font-weight: 700; }}
 .bar {{ fill: var(--bar); }}
 .top-five .bar {{ fill: var(--accent); }}
-.count-label, .percent-label {{ fill: var(--text); font-size: 11px; font-variant-numeric: tabular-nums; }}
+.count-label, .percent-label {{ fill: var(--text); font-size: 14px; font-variant-numeric: tabular-nums; }}
 .position-slide .slide-content {{ padding: 12px 0; }}
 @media (max-width: 700px) {{
   .topbar {{ padding: 14px 18px; }} .brand {{ font-size: .62rem; }} .controls {{ gap: 6px; }}
@@ -196,7 +197,7 @@ h3 {{ margin: 0; font-size: 1.1rem; }}
   h1 {{ margin: 14px 0; font-size: clamp(3rem, 7vw, 5rem); }}
   .overview {{ margin: 20px 0 16px; }}
   .position-slide .top-five {{ margin: 18px 0; }}
-  .position-slide .chart {{ max-height: 53vh; }}
+  .position-slide .chart {{ max-height: 55vh; }}
 }}
 @media print {{
   .topbar {{ display: none; }} .deck {{ height: auto; overflow: visible; }}

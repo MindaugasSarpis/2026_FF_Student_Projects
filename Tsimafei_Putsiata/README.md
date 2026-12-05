@@ -31,7 +31,7 @@ The sorting script reads `data/raw/words.csv` and keeps entries containing exact
 
 The statistics script reads `data/processed/possible_answers_by_position.csv`, counts each letter at each position, and writes counts and percentages to `data/processed/letter_position_statistics.csv`. It includes all letters from `a` to `z`, including letters with zero occurrences at a position.
 
-The visual-deck script turns those statistics into `results/letter_position_visual_deck.html`, a self-contained, interactive HTML presentation with top-five summaries and frequency charts for each position. Open it in a browser; use the arrow buttons or keyboard arrow keys to navigate, or print it to PDF.
+The visual-deck script turns those statistics into `results/letter_position_visual_deck.html`, a self-contained, interactive HTML presentation with top-five summaries and larger frequency charts of the top 10 letters for each position. Open it in a browser; use the arrow buttons or keyboard arrow keys to navigate, or print it to PDF.
 
 ## Project structure
 

@@ -122,14 +122,9 @@ def render_deck(statistics, total_words):
     )
     slides = [
         '<section class="slide cover-slide"><div class="cover-content">'
-        '<p class="eyebrow">WORD FREQUENCY · OXFORD-BASED CANDIDATE LIST</p>'
         '<h1>Every position<br><span>has a pattern.</span></h1>'
-        f'<p class="cover-intro">The five most frequent letters in each position, '
-        f'from a list of {total_words:,} five-letter candidate words.</p>'
+        f'<p class="cover-intro">The five most frequent letters in each position'
         f'<div class="overview">{overview}</div>'
-        '<p class="method-note">Bars show all 26 letters; highlighted bars mark each position’s top five. '
-        'These are frequencies in this candidate list, not a guarantee of Wordle answer frequency.</p>'
-        '</div></section>'
     ]
     slides.extend(
         render_position_slide(position, rows, total_words)

@@ -19,9 +19,11 @@ This project explores the association between reported chlamydia notification ra
 
 ### Primary research question
 
-Is there an association between healthcare expenditure per capita and reported chlamydia notification rates across EU/EEA countries?
+Is there an association between healthcare expenditure as a percentage of GDP and reported chlamydia notification rates across EU/EEA countries?
 
 ### Secondary research questions
+
+- Is healthcare expenditure per capita associated with reported chlamydia notification rates?
 
 - How do reported chlamydia notification rates differ between EU/EEA countries?
 - Is GDP per capita associated with reported chlamydia notification rates?
@@ -31,11 +33,11 @@ Is there an association between healthcare expenditure per capita and reported c
 
 | Data | Source | Status |
 |---|---|---|
-| Chlamydia notification rates | European Centre for Disease Prevention and Control (ECDC) | Pending |
-| Healthcare expenditure | Eurostat | Pending |
-| GDP per capita | Eurostat | Pending |
+| Chlamydia notification rates | European Centre for Disease Prevention and Control (ECDC) | Collected; verification ongoing |
+| Healthcare expenditure | Eurostat | Collected; verification ongoing |
+| GDP per capita | Eurostat | Collected; verification ongoing |
 
-The analysis year will be selected after examining data availability and comparability.
+The provisional analysis year is 2023, selected after comparing coverage for 2023 and 2024.
 
 ## 5. Planned methodology
 
@@ -162,7 +164,7 @@ Any observed statistical association will not establish causation.
 
 ## 11. Development log
 
-### Day 1
+### Day 1 — Project setup
 
 **Objective:** Establish the project foundation and prepare a reproducible working environment.
 
@@ -201,15 +203,12 @@ Completed activities:
 - Download and document the original datasets.
 - Begin exploratory data analysis.
 
-## 12. Project status
-
-Under development. No datasets have been collected or analyzed yet.
 ---
 
-## Day 2 – Data Collection and Preliminary Validation
+### Day 2 – Data Collection and Preliminary Validation
 
 
-### Objectives
+#### Objectives
 
 - Collect official epidemiological and economic datasets.
 - Preserve original source files.
@@ -219,7 +218,7 @@ Under development. No datasets have been collected or analyzed yet.
 - Compare data availability for 2023 and 2024.
 - Select a preliminary analysis year.
 
-### Updated Research Question
+#### Updated Research Question
 
 What is the association between current healthcare expenditure
 as a percentage of GDP and reported chlamydia notification
@@ -231,11 +230,11 @@ expenditure per capita and GDP per capita.
 This updated research question supersedes the preliminary
 research question described in the Day 1 documentation.
 
-### Data Sources
+#### Data Sources
 
-All source files were collected
+All source files were collected during Day 2.
 
-#### ECDC
+##### ECDC
 
 European Centre for Disease Prevention and Control.
 
@@ -246,12 +245,12 @@ https://www.ecdc.europa.eu/en/publications-data/chlamydia-annual-epidemiological
 
 The original PDF report is preserved as:
 
-data/raw/ecdc_chlamydia_2024.pdf
+`data/raw/ecdc_chlamydia_2024.pdf`
 
 Country-level case counts and notification rates for 2023
 and 2024 were manually transcribed from Table 1 into:
 
-data/raw/ecdc_chlamydia_table1.csv
+`data/raw/ecdc_chlamydia_table1.csv`
 
 The CSV is a manually extracted dataset rather than an
 original machine-readable ECDC download.
@@ -272,7 +271,7 @@ Initial validation confirmed:
 Individual transcribed values require verification against
 the original report.
 
-#### Eurostat – Healthcare Expenditure
+##### Eurostat – Healthcare Expenditure
 
 Dataset: Total health care expenditure
 
@@ -297,7 +296,7 @@ Original API responses:
 - data/raw/eurostat_health_expenditure_pct_gdp.json
 - data/raw/eurostat_health_expenditure_per_capita.json
 
-#### Eurostat – GDP per Capita
+##### Eurostat – GDP per Capita
 
 Dataset: Gross domestic product and main components per capita
 
@@ -315,17 +314,17 @@ API filters:
 
 Original API response:
 
-data/raw/eurostat_gdp_per_capita.json
+`data/raw/eurostat_gdp_per_capita.json`
 
 GDP per capita is expressed in nominal euros at current
 prices and is not adjusted for purchasing power.
 
-### Automated Data Retrieval
+#### Automated Data Retrieval
 
 The following Python script retrieves Eurostat datasets
 through the official Eurostat Statistics API:
 
-scripts/download_eurostat.py
+`scripts/download_eurostat.py`
 
 The script uses the requests library and a reusable
 download function.
@@ -337,12 +336,12 @@ The final analysis pipeline will use the saved source files
 rather than automatically downloading updated datasets,
 because Eurostat may revise historical observations.
 
-### Data Integrity
+#### Data Integrity
 
 SHA-256 checksums were generated for all five source files
 and saved in:
 
-data/raw/SHA256SUMS.txt
+`data/raw/SHA256SUMS.txt`
 
 Verification command, executed from the project directory:
 
@@ -353,32 +352,32 @@ All five files passed the initial integrity verification.
 Checksums verify file integrity but do not establish the
 scientific accuracy of the original or transcribed data.
 
-### Country Harmonisation
+#### Country Harmonisation
 
 A reference table was created:
 
-data/reference/country_codes.csv
+`data/reference/country_codes.csv`
 
 This table maps the names of all 30 EU/EEA countries to
 their Eurostat geographical identifiers.
 
 Eurostat uses EL for Greece instead of GR.
 
-### Reusable Data Processing Function
+#### Reusable Data Processing Function
 
 The following module was created:
 
-scripts/eurostat_utils.py
+`scripts/eurostat_utils.py`
 
 It converts Eurostat JSON-stat responses into pandas
 DataFrames containing geographical codes, years and
 numerical observations.
 
-### Preliminary Data Availability Analysis
+#### Preliminary Data Availability Analysis
 
 The following script compares data availability:
 
-scripts/check_coverage.py
+`scripts/check_coverage.py`
 
 Run using:
 
@@ -394,7 +393,7 @@ Run using:
 | Complete cases | 23 | 22 |
 | Complete-case coverage | 76.7% | 73.3% |
 
-### Preliminary Analysis Year Selection
+#### Preliminary Analysis Year Selection
 
 2023 was selected because it provides the largest
 complete-case sample among the two candidate years.
@@ -405,7 +404,7 @@ observed statistical associations.
 The 2024 source data will be retained for potential
 supplementary analysis.
 
-### Preliminary Methodological Decisions
+#### Preliminary Methodological Decisions
 
 - Study design: Cross-sectional ecological analysis.
 - Geographical scope: EU/EEA countries.
@@ -424,7 +423,7 @@ supplementary analysis.
 
 These settings are recorded in config.json.
 
-### Preliminary Country Exclusions
+#### Preliminary Country Exclusions
 
 Missing chlamydia notification rates:
 
@@ -442,7 +441,7 @@ Missing healthcare expenditure in the downloaded dataset:
 Norway's missing expenditure observations require further
 investigation before finalising the analytical sample.
 
-### Methodological Limitations
+#### Methodological Limitations
 
 - Reported notification rates are not equivalent to true
   infection incidence or prevalence.
@@ -457,7 +456,7 @@ investigation before finalising the analytical sample.
   individual-level relationships or causality.
 - Manual transcription may introduce errors.
 
-### Day 2 Technical Achievements
+#### Day 2 Technical Achievements
 
 - Successfully loaded CSV data using pandas.
 - Created a reusable Python downloading function.
@@ -470,7 +469,7 @@ investigation before finalising the analytical sample.
 - Compared missing-data patterns across candidate years.
 - Updated the central project configuration.
 
-### Updated Directory Structure
+#### Updated Directory Structure
 
     data/
         raw/
@@ -488,14 +487,14 @@ investigation before finalising the analytical sample.
         eurostat_utils.py
         check_coverage.py
 
-### Outstanding Quality-Control Tasks
+#### Outstanding Quality-Control Tasks
 
 - Verify individual ECDC transcription values.
 - Investigate missing Norwegian healthcare expenditure.
 - Verify dataset reuse and redistribution conditions.
 - Confirm the final analytical sample.
 
-### Next Steps – Day 3
+#### Next Steps – Day 3
 
 - Resolve outstanding source verification tasks.
 - Clean and standardise the datasets.
@@ -504,14 +503,15 @@ investigation before finalising the analytical sample.
 - Document missing observations and exclusions.
 - Generate processed analytical CSV files.
 - Implement data validation checks.
+
 ---
 
-## Day 2 – Technical Implementation Log
+#### Technical Implementation Log
 
 This section documents the commands, code and technical
 procedures used during Day 2 of project development.
 
-### 1. Python Environment Verification
+##### 1. Python Environment Verification
 
 ```bash
 source .venv/bin/activate
@@ -528,7 +528,7 @@ Python 3.14.7
 All libraries work!
 ```
 
-### 2. ECDC Report Download
+##### 2. ECDC Report Download
 
 ```bash
 curl -L --fail "https://www.ecdc.europa.eu/sites/default/files/documents/chlamydia-%20anual-epidemiological-report-2024.pdf" -o data/raw/ecdc_chlamydia_2024.pdf
@@ -545,7 +545,7 @@ shasum -a 256 data/raw/ecdc_chlamydia_2024.pdf
 
 The downloaded PDF was approximately 706 KB.
 
-### 3. CSV Inspection
+##### 3. CSV Inspection
 
 After manually transcribing Table 1 from the ECDC report,
 the resulting CSV file was inspected using:
@@ -556,7 +556,7 @@ tail -n 5 data/raw/ecdc_chlamydia_table1.csv
 wc -l data/raw/ecdc_chlamydia_table1.csv
 ```
 
-### 4. Loading the ECDC Dataset with Python
+##### 4. Loading the ECDC Dataset with Python
 
 ```python
 import pandas as pd
@@ -580,7 +580,7 @@ Dataset dimensions:
 (30, 5)
 ```
 
-### 5. Preliminary ECDC Data Validation
+##### 5. Preliminary ECDC Data Validation
 
 ```python
 import pandas as pd
@@ -608,7 +608,7 @@ Countries with missing 2024 rates: 6
 Total reported cases in 2024: 213443
 ```
 
-### 6. Automated Eurostat Downloads
+##### 6. Automated Eurostat Downloads
 
 ```bash
 python scripts/download_eurostat.py
@@ -617,7 +617,7 @@ ls -lh data/raw/
 
 All three Eurostat API requests completed successfully.
 
-### 7. JSON-stat Dataset Inspection
+##### 7. JSON-stat Dataset Inspection
 
 ```python
 import json
@@ -635,7 +635,7 @@ for path in sorted(Path("data/raw").glob("eurostat_*.json")):
     print("Years:", data["dimension"]["time"]["category"]["index"])
 ```
 
-### 8. Raw Data Integrity Verification
+##### 8. Raw Data Integrity Verification
 
 ```bash
 shasum -a 256 data/raw/*.pdf data/raw/*.csv data/raw/*.json
@@ -655,7 +655,7 @@ data/raw/eurostat_health_expenditure_pct_gdp.json: OK
 data/raw/eurostat_health_expenditure_per_capita.json: OK
 ```
 
-### 9. Country Identifier Harmonisation
+##### 9. Country Identifier Harmonisation
 
 ```bash
 mkdir -p data/reference
@@ -665,7 +665,7 @@ wc -l data/reference/country_codes.csv
 A reference CSV was created to match ECDC country names
 with Eurostat geographical codes.
 
-### 10. Data Coverage Analysis
+##### 10. Data Coverage Analysis
 
 ```bash
 python scripts/check_coverage.py
@@ -677,7 +677,7 @@ Results:
 - 2024: 22 complete country observations.
 - Preliminary selected analysis year: 2023.
 
-### 11. Configuration Validation
+##### 11. Configuration Validation
 
 ```bash
 python -m json.tool config.json
@@ -690,7 +690,7 @@ Result:
 Configuration valid
 ```
 
-### 12. Error Encountered and Troubleshooting
+##### 12. Error Encountered and Troubleshooting
 
 During final validation, several FileNotFoundError messages
 occurred because commands were executed from the parent
@@ -716,7 +716,7 @@ All validation commands subsequently completed successfully.
 This demonstrated the importance of relative paths and
 the current working directory when executing scripts.
 
-### 13. Git Validation
+##### 13. Git Validation
 
 ```bash
 git diff --check
@@ -728,7 +728,7 @@ No whitespace errors were reported by git diff --check.
 The Day 2 documentation was confirmed to be present in
 the personal project README.
 
-### 14. Source Code Snapshots
+##### 14. Source Code Snapshots
 
 The following sections preserve the Python scripts and
 configuration files as they existed at the end of Day 2.
@@ -738,7 +738,8 @@ files in the project directories remain the authoritative
 executable versions.
 
 
-#### `scripts/download_eurostat.py`
+<details>
+<summary>scripts/download_eurostat.py</summary>
 
 ```python
 from pathlib import Path
@@ -826,7 +827,10 @@ print("All Eurostat downloads completed.")
 
 ```
 
-#### `scripts/eurostat_utils.py`
+</details>
+
+<details>
+<summary>scripts/eurostat_utils.py</summary>
 
 ```python
 import json
@@ -879,7 +883,10 @@ def read_eurostat(path, value_name):
 
 ```
 
-#### `scripts/check_coverage.py`
+</details>
+
+<details>
+<summary>scripts/check_coverage.py</summary>
 
 ```python
 from pathlib import Path
@@ -987,7 +994,10 @@ for year in [2023, 2024]:
 
 ```
 
-#### config.json
+</details>
+
+<details>
+<summary>config.json</summary>
 
 ```json
 {
@@ -1012,7 +1022,10 @@ for year in [2023, 2024]:
 
 ```
 
-#### Country Code Reference Table
+</details>
+
+<details>
+<summary>Country Code Reference Table</summary>
 
 ```csv
 country,geo
@@ -1049,7 +1062,10 @@ Sweden,SE
 
 ```
 
-#### Transcribed ECDC Dataset
+</details>
+
+<details>
+<summary>Transcribed ECDC Dataset</summary>
 
 ```csv
 country,cases_2023,rate_2023,cases_2024,rate_2024
@@ -1086,7 +1102,10 @@ Sweden,32317,307.2,26331,249.5
 
 ```
 
-#### SHA-256 Checksums
+</details>
+
+<details>
+<summary>SHA-256 Checksums</summary>
 
 ```text
 9673da54ec9403c758cc231a33f7dac8fca3863448f4118f849ba10739f6b217  data/raw/ecdc_chlamydia_2024.pdf
@@ -1097,9 +1116,1537 @@ c1c369676783dd6899efae614b1ecb7357a414cbefaafd6f2daf2e6fb8e02e19  data/raw/euros
 
 ```
 
+</details>
+
 ---
 
-## Data Attribution and Reuse Conditions
+### Day 3 – Data Cleaning, Validation and Merging
+
+#### Objectives
+
+- Configure Visual Studio Code as the primary development environment.
+- Verify the existing Python environment and project files.
+- Validate the epidemiological data against the original ECDC publication.
+- Investigate missing healthcare expenditure observations.
+- Clean and standardise the source datasets.
+- Merge datasets using country identifiers and observation years.
+- Generate analytical datasets and document excluded observations.
+- Introduce automated data validation.
+
+#### 1. Development Environment
+
+Visual Studio Code was selected as the primary development environment for Python programming, file management, Markdown documentation and Git operations.
+
+##### Editor extensions
+
+- Python (Microsoft): https://marketplace.visualstudio.com/items?itemName=ms-python.python
+- Pylance (Microsoft): https://marketplace.visualstudio.com/items?itemName=ms-python.vscode-pylance
+- Rainbow CSV (mechatroner): https://marketplace.visualstudio.com/items?itemName=mechatroner.rainbow-csv
+
+These are development tools and are not runtime dependencies of the analysis.
+
+##### Opening the project
+
+```bash
+cd ~/2026_FF_Student_Projects/Pauli_Ahmetzeki
+code .
+```
+
+##### Python environment verification
+
+```bash
+pwd
+source .venv/bin/activate
+which python
+python --version
+python -c "import pandas, numpy, matplotlib, scipy, requests, pytest; print('All libraries work!')"
+```
+
+##### Initial repository and data validation
+
+```bash
+git status
+git log --oneline -3
+shasum -a 256 -c data/raw/SHA256SUMS.txt
+python -m json.tool config.json
+```
+
+#### 2. Documentation Convention
+
+Development progress is organised using sequential day numbers rather than exact development dates. Scientific observation years, publication years and relevant source metadata are retained.
+
+The README records the commands, Python code, data sources, references, methodological decisions, validation results and troubleshooting procedures used throughout the project.
+
+#### 3. README Formatting and Organisation
+
+The project documentation was reorganised to improve
+readability and maintain a consistent Markdown structure.
+
+Changes included:
+
+- Standardised heading hierarchy.
+- Grouped development activities by day number.
+- Introduced collapsible sections for lengthy code snapshots.
+- Updated the research question and project status.
+- Preserved existing code, data snapshots and source references.
+- Verified the corrected Markdown using Visual Studio Code preview.
+
+The README backup was created using:
+
+```bash
+cp README.md ~/README_day3_backup.md
+```
+
+#### 4. Initial Source Data Verification
+
+The working environment and raw data integrity were
+checked using:
+
+```bash
+pwd
+which python
+python --version
+git status --short
+shasum -a 256 -c data/raw/SHA256SUMS.txt
+```
+
+SHA-256 checksums establish file integrity but do not
+independently establish scientific data accuracy.
+
+##### ECDC Dataset Inspection
+
+Source files:
+
+- `data/raw/ecdc_chlamydia_2024.pdf`
+- `data/raw/ecdc_chlamydia_table1.csv`
+
+Original publication:
+
+https://www.ecdc.europa.eu/en/publications-data/chlamydia-annual-epidemiological-report-2024
+
+The manually transcribed CSV contains country-level case
+counts and notification rates for 2023 and 2024.
+
+The dataset was inspected using:
+
+```bash
+python -c "import pandas as pd; df = pd.read_csv('data/raw/ecdc_chlamydia_table1.csv'); print(df.to_string(index=False))"
+```
+
+The raw data directory was opened using:
+
+```bash
+open data/raw
+```
+
+Independent verification against the original publication
+is required before finalising the analytical dataset.
+
+##### ECDC Source Verification Results
+
+The original ECDC PDF and manually transcribed CSV
+were independently compared during Day 3.
+
+Reference:
+
+European Centre for Disease Prevention and Control.
+Chlamydia. In: ECDC. Annual Epidemiological Report
+for 2024. Stockholm: ECDC; 2026.
+
+Source publication:
+
+https://www.ecdc.europa.eu/en/publications-data/chlamydia-annual-epidemiological-report-2024
+
+Source location: Table 1, page 3.
+
+The PDF table was extracted as layout-preserving text
+using pdftotext and compared programmatically against
+the uploaded CSV using Python.
+
+| Validation criterion | Result |
+|---|---:|
+| Country names matched | 30/30 |
+| Observation fields compared | 120 |
+| Matching observation fields | 120 |
+| Transcription errors | 0 |
+| Transcription accuracy | 100% |
+| Uploaded source file checksums | Matched |
+
+| Variable | 2023 | 2024 |
+|---|---:|---:|
+| Countries reporting cases | 27 | 27 |
+| Available notification rates | 24 | 24 |
+| Missing notification rates | 6 | 6 |
+| Total reported cases | 230788 | 213443 |
+
+No modifications to the original ECDC source files
+or their SHA-256 checksums were required.
+
+##### Missing-Data Interpretation
+
+The original publication confirms:
+
+- NDR: No data reported.
+- NRC: No rate calculated.
+
+Austria, Czechia and Germany did not provide
+chlamydia surveillance data.
+
+Belgium, France and the Netherlands reported
+sentinel surveillance data, but national notification
+rates were not calculated because population
+denominators were unavailable.
+
+These reasons will be distinguished in the country
+exclusion documentation.
+
+Italy changed from sentinel surveillance to national
+coverage in 2023. Observations from 2023 onward
+should not be directly compared with earlier years.
+
+##### ECDC Reuse Conditions
+
+The copyright notice on page 1 states:
+
+"© European Centre for Disease Prevention and Control,
+2026. Reproduction is authorised, provided the source
+is acknowledged."
+
+The original publication and extracted data are
+attributed to ECDC. Applicable third-party restrictions
+remain respected.
+
+##### Repository Housekeeping
+
+An untracked README backup was identified in the
+parent course repository.
+
+The backup was moved outside the repository using:
+
+```bash
+mv ../README_day3_backup.md ~/README_day3_original_backup.md
+git status --short
+```
+
+##### Automated ECDC Validation
+
+A new Python script was prepared:
+
+`scripts/validate_ecdc.py`
+
+The script checks:
+
+- Expected dataset columns.
+- Number of countries.
+- Unique country identifiers.
+- Missing-data indicators.
+- Non-negative numerical observations.
+- Integer case counts.
+- Expected data coverage.
+- Agreement with published total case counts.
+
+Execution command:
+
+```bash
+python scripts/validate_ecdc.py
+```
+
+The script provides repeatable structural and aggregate
+validation of the saved ECDC dataset.
+
+##### Automated ECDC Validation Results
+
+The validation script was executed successfully using:
+
+```bash
+python scripts/validate_ecdc.py
+```
+
+Actual terminal output:
+
+```text
+ECDC SOURCE DATA VALIDATION
+==================================================
+
+Year: 2023
+Countries: 30
+Countries reporting cases: 27
+Available notification rates: 24
+Missing notification rates: 6
+Total reported cases: 230788
+Validation: PASSED
+
+Year: 2024
+Countries: 30
+Countries reporting cases: 27
+Available notification rates: 24
+Missing notification rates: 6
+Total reported cases: 213443
+Validation: PASSED
+
+All ECDC validation checks passed.
+```
+
+The automated validation confirmed that the saved
+epidemiological dataset satisfies the expected structural,
+numerical and aggregate validation criteria.
+
+No changes to the ECDC source dataset were required.
+<details>
+<summary>Day 3 source code: scripts/validate_ecdc.py</summary>
+
+```python
+
+from pathlib import Path
+
+import pandas as pd
+
+
+# Locate the project and source dataset
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "data/raw/ecdc_chlamydia_table1.csv"
+
+# Load the CSV while preserving missing-data indicators
+df = pd.read_csv(SOURCE, dtype=str, keep_default_na=False)
+
+# Expected structure of the source dataset
+expected_columns = [
+    "country",
+    "cases_2023",
+    "rate_2023",
+    "cases_2024",
+    "rate_2024"
+]
+
+assert df.columns.tolist() == expected_columns, (
+    "Unexpected dataset columns"
+)
+
+assert len(df) == 30, "Expected 30 countries"
+assert df["country"].nunique() == 30, (
+    "Duplicate country names detected"
+)
+
+assert df["country"].str.strip().ne("").all(), (
+    "Empty country name detected"
+)
+
+# Reference totals independently verified against
+# ECDC Annual Epidemiological Report for 2024,
+# Table 1, page 3.
+expected_totals = {
+    2023: 230788,
+    2024: 213443
+}
+
+print("ECDC SOURCE DATA VALIDATION")
+print("=" * 50)
+
+for year in [2023, 2024]:
+
+    raw_cases = df[f"cases_{year}"]
+    raw_rates = df[f"rate_{year}"]
+
+    # Convert numerical observations while preserving
+    # missing observations as NaN.
+    cases = pd.to_numeric(raw_cases, errors="coerce")
+    rates = pd.to_numeric(raw_rates, errors="coerce")
+
+    # Check that non-numerical values are recognised
+    # missing-data indicators.
+    assert raw_cases[cases.isna()].eq("NDR").all(), (
+        f"Unexpected case-count indicator in {year}"
+    )
+
+    assert raw_rates[rates.isna()].eq("NRC").all(), (
+        f"Unexpected rate indicator in {year}"
+    )
+
+    # Validate numerical observations
+    assert (cases.dropna() >= 0).all(), (
+        f"Negative case count in {year}"
+    )
+
+    assert (cases.dropna() % 1 == 0).all(), (
+        f"Non-integer case count in {year}"
+    )
+
+    assert (rates.dropna() >= 0).all(), (
+        f"Negative notification rate in {year}"
+    )
+
+    # Check expected coverage
+    assert cases.notna().sum() == 27
+    assert rates.notna().sum() == 24
+
+    # Compare total cases against the original report
+    assert cases.sum() == expected_totals[year], (
+        f"Case total does not match ECDC in {year}"
+    )
+
+    print(f"\nYear: {year}")
+    print("Countries:", len(df))
+    print("Countries reporting cases:", cases.notna().sum())
+    print("Available notification rates:", rates.notna().sum())
+    print("Missing notification rates:", rates.isna().sum())
+    print("Total reported cases:", int(cases.sum()))
+    print("Validation: PASSED")
+
+print("\nAll ECDC validation checks passed.")
+```
+
+</details>
+
+#### 5. Investigation of Missing Norwegian Healthcare Expenditure
+
+The preliminary coverage analysis identified missing
+Norwegian healthcare expenditure observations in the
+saved Eurostat tps00207 dataset.
+
+Norway has available chlamydia notification rates and
+GDP per capita observations. Its exclusion could affect
+the exploratory statistical analysis.
+
+An alternative Eurostat dataset was investigated:
+
+- Dataset code: `hlth_sha11_hc`
+- Dataset: Healthcare expenditure by function
+- Geographical identifier: NO
+- Candidate observation years: 2023 and 2024
+- Requested units: PC_GDP and EUR_HAB
+
+##### References
+
+Existing Eurostat dataset:
+
+https://ec.europa.eu/eurostat/databrowser/view/tps00207/default/table?lang=en
+
+Alternative Eurostat dataset:
+
+https://ec.europa.eu/eurostat/databrowser/view/hlth_sha11_hc/default/table?lang=en
+
+Eurostat API documentation:
+
+https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access
+
+##### Investigation Script
+
+A separate investigation script was prepared:
+
+`scripts/investigate_norway.py`
+
+Execution command:
+
+```bash
+python scripts/investigate_norway.py
+```
+
+The script requests Norwegian healthcare expenditure
+observations and inspects the dataset dimensions,
+available values and statistical status flags.
+
+The investigation response is saved separately as:
+
+`data/reference/eurostat_norway_investigation.json`
+
+The original Day 2 source datasets are not overwritten.
+
+##### Methodological Decision
+
+Alternative observations will only be incorporated
+if their definitions, measurement units, reference years
+and statistical methodology are sufficiently comparable.
+
+Increasing the analytical sample size is not sufficient
+justification for combining incompatible datasets.
+
+##### Investigation Results
+
+The alternative Eurostat dataset was successfully queried
+during Day 3.
+
+The API returned HTTP status 200, confirming that the
+request was successfully processed.
+
+Exact API request:
+
+https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_sha11_hc?lang=EN&freq=A&geo=NO&icha11_hc=TOT_HC&unit=PC_GDP&unit=EUR_HAB&time=2023&time=2024
+
+| Parameter | Result |
+|---|---|
+| Dataset | hlth_sha11_hc |
+| Dataset label | Health care expenditure by function |
+| Expenditure category | Current health care expenditure (CHE) |
+| Country | Norway |
+| Observation years | 2023 and 2024 |
+| Measurement units | EUR_HAB and PC_GDP |
+| HTTP status | 200 |
+| Potential observations | 4 |
+| Available observations | 0 |
+
+The response contained the following dimensions:
+
+```text
+['freq', 'unit', 'icha11_hc', 'geo', 'time']
+```
+
+Dimension sizes:
+
+```text
+[1, 2, 1, 1, 2]
+```
+
+Returned observations:
+
+```json
+{}
+```
+
+Returned observation status flags:
+
+```json
+{}
+```
+
+The original API response was preserved in:
+
+`data/reference/eurostat_norway_investigation.json`
+
+The absence of numerical observations was interpreted
+as missing data, not zero healthcare expenditure.
+
+##### Final Data Selection Decision
+
+The original Eurostat tps00207 dataset was retained.
+
+Norway was excluded from the primary complete-case
+analysis because healthcare expenditure observations
+were unavailable in both investigated Eurostat responses.
+
+Alternative statistical providers were not incorporated
+in order to maintain a consistent source and avoid
+introducing unverified methodological differences.
+
+This does not establish that Norwegian healthcare
+expenditure data are unavailable from all statistical
+providers.
+
+The decision was based on data availability before
+performing correlation analysis.
+
+##### Analytical Sample
+
+| Parameter | Value |
+|---|---:|
+| Target EU/EEA countries | 30 |
+| Included countries | 23 |
+| Excluded countries | 7 |
+| Complete-case coverage | 76.7% |
+| Primary analysis year | 2023 |
+
+Countries excluded because no chlamydia data were reported:
+
+- Austria
+- Czechia
+- Germany
+
+Countries excluded because notification rates were not calculated:
+
+- Belgium
+- France
+- Netherlands
+
+Country excluded because healthcare expenditure was missing:
+
+- Norway
+
+The original configuration and Day 2 raw datasets
+were retained without modification.
+
+<details>
+<summary>Day 3 source code: scripts/investigate_norway.py</summary>
+
+```python
+
+import json
+from pathlib import Path
+
+import requests
+
+
+# Project directories
+ROOT = Path(__file__).resolve().parents[1]
+REFERENCE = ROOT / "data" / "reference"
+
+REFERENCE.mkdir(parents=True, exist_ok=True)
+
+# Official Eurostat Statistics API
+BASE_URL = (
+    "https://ec.europa.eu/eurostat/api/"
+    "dissemination/statistics/1.0/data/"
+)
+
+# Detailed healthcare expenditure dataset
+DATASET = "hlth_sha11_hc"
+
+# Request Norwegian total healthcare expenditure
+params = {
+    "lang": "EN",
+    "freq": "A",
+    "geo": "NO",
+    "icha11_hc": "TOT_HC",
+    "unit": ["PC_GDP", "EUR_HAB"],
+    "time": ["2023", "2024"]
+}
+
+print("NORWEGIAN HEALTHCARE EXPENDITURE INVESTIGATION")
+print("=" * 50)
+
+response = requests.get(
+    BASE_URL + DATASET,
+    params=params,
+    timeout=120
+)
+
+print("Request URL:", response.url)
+print("HTTP status:", response.status_code)
+
+response.raise_for_status()
+
+data = response.json()
+
+# Preserve the original investigation response
+output_path = REFERENCE / "eurostat_norway_investigation.json"
+
+output_path.write_bytes(response.content)
+
+print("\nSaved response:", output_path.name)
+
+# Inspect dataset metadata
+print("\nDataset:", data.get("label"))
+print("Dimensions:", data.get("id"))
+print("Dimension sizes:", data.get("size"))
+
+print("\nDimension categories:")
+
+for dimension in data.get("id", []):
+
+    category = data["dimension"][dimension]["category"]
+
+    print(f"\n{dimension}:")
+    print(category.get("index"))
+    print(category.get("label"))
+
+# Inspect available numerical observations
+print("\nReported observations:")
+print(json.dumps(data.get("value", {}), indent=4))
+
+# Inspect statistical quality flags
+print("\nObservation status flags:")
+print(json.dumps(data.get("status", {}), indent=4))
+
+print("\nInvestigation completed.")
+```
+
+</details>
+
+#### 6. Data Cleaning and Merging
+
+A configuration-driven data-cleaning pipeline was
+implemented during Day 3.
+
+Script:
+
+`scripts/clean_data.py`
+
+##### Input Files
+
+| File | Purpose |
+|---|---|
+| config.json | Analysis configuration |
+| data/raw/ecdc_chlamydia_table1.csv | Chlamydia observations |
+| data/reference/country_codes.csv | Country code harmonisation |
+| data/raw/eurostat_health_expenditure_pct_gdp.json | Healthcare expenditure as percentage of GDP |
+| data/raw/eurostat_health_expenditure_per_capita.json | Healthcare expenditure per inhabitant |
+| data/raw/eurostat_gdp_per_capita.json | GDP per inhabitant |
+| scripts/eurostat_utils.py | Eurostat JSON-stat conversion |
+
+##### Processing Methodology
+
+The cleaning pipeline performs the following operations:
+
+1. Loads the project configuration.
+2. Selects the configured observation year.
+3. Loads the original ECDC CSV.
+4. Preserves original missing-data indicators.
+5. Converts numerical observations to numerical data types.
+6. Harmonises country names using Eurostat geographical codes.
+7. Loads the three Eurostat economic datasets.
+8. Merges observations by geographical code and year.
+9. Preserves all 30 target countries using left joins.
+10. Identifies and records missing-data reasons.
+11. Applies complete-case selection.
+12. Validates the resulting datasets.
+13. Sorts observations alphabetically by country.
+14. Exports three processed CSV files.
+
+The original raw datasets are not modified.
+
+##### Missing-Data Strategy
+
+Complete-case analysis was selected.
+
+Countries must have available observations for all
+four configured analytical variables:
+
+- chlamydia_rate
+- health_pct_gdp
+- health_eur_capita
+- gdp_eur_capita
+
+Missing observations are not replaced with zero,
+estimated or imputed.
+
+Original missing-data indicators are preserved in
+the full merged dataset and exclusion report.
+
+##### Execution Commands
+
+```bash
+python scripts/clean_data.py
+wc -l data/processed/*.csv
+git status --short
+```
+
+##### Actual Execution Results
+
+```text
+DATA CLEANING AND MERGING
+==================================================
+Analysis year: 2023
+ECDC countries loaded: 30
+Countries after merging: 30
+
+Available observations:
+chlamydia_rate       24
+health_pct_gdp       29
+health_eur_capita    29
+gdp_eur_capita       30
+dtype: int64
+
+Total countries: 30
+Included countries: 23
+Excluded countries: 7
+Complete-case coverage: 76.7%
+
+Excluded countries:
+    country                                                                  exclusion_reason
+    Austria                                                        No chlamydia data reported
+    Belgium                                        Chlamydia notification rate not calculated
+    Czechia                                                        No chlamydia data reported
+     France                                        Chlamydia notification rate not calculated
+    Germany                                                        No chlamydia data reported
+Netherlands                                        Chlamydia notification rate not calculated
+     Norway Missing healthcare expenditure (% GDP); Missing healthcare expenditure per capita
+
+Generated files:
+/Users/pauliahmetzeki/2026_FF_Student_Projects/Pauli_Ahmetzeki/data/processed/merged_all_countries.csv
+/Users/pauliahmetzeki/2026_FF_Student_Projects/Pauli_Ahmetzeki/data/processed/analysis_dataset.csv
+/Users/pauliahmetzeki/2026_FF_Student_Projects/Pauli_Ahmetzeki/data/processed/excluded_countries.csv
+
+Data cleaning completed successfully.
+```
+
+##### Generated Files
+
+| Output file | Countries | Description |
+|---|---:|---|
+| data/processed/merged_all_countries.csv | 30 | Full merged dataset |
+| data/processed/analysis_dataset.csv | 23 | Complete-case analytical dataset |
+| data/processed/excluded_countries.csv | 7 | Excluded observations and reasons |
+
+##### File Length Verification
+
+```text
+      24 data/processed/analysis_dataset.csv
+       8 data/processed/excluded_countries.csv
+      31 data/processed/merged_all_countries.csv
+      63 total
+```
+
+Each CSV contains one additional header line.
+
+The observed file lengths match the expected
+numbers of country-level observations.
+
+##### Git Working Tree Status
+
+```text
+ M README.md
+?? data/processed/analysis_dataset.csv
+?? data/processed/excluded_countries.csv
+?? data/processed/merged_all_countries.csv
+?? data/reference/eurostat_norway_investigation.json
+?? scripts/clean_data.py
+?? scripts/investigate_norway.py
+?? scripts/validate_ecdc.py
+```
+
+The data-cleaning pipeline was executed successfully.
+
+The generated analytical dataset is ready for
+additional automated testing before statistical analysis.
+
+<details>
+<summary>Day 3 source code: scripts/clean_data.py</summary>
+
+```python
+
+import json
+from pathlib import Path
+
+import pandas as pd
+
+from eurostat_utils import read_eurostat
+
+
+# --------------------------------------------------
+# 1. Locate project files and load configuration
+# --------------------------------------------------
+
+ROOT = Path(__file__).resolve().parents[1]
+
+with open(ROOT / "config.json", encoding="utf-8") as file:
+    config = json.load(file)
+
+YEAR = config["analysis_year"]
+
+RAW = ROOT / config["raw_data_directory"]
+REFERENCE = ROOT / config["reference_data_directory"]
+PROCESSED = ROOT / config["processed_data_directory"]
+
+PROCESSED.mkdir(parents=True, exist_ok=True)
+
+variables = [
+    config["outcome"],
+    config["primary_exposure"],
+    *config["secondary_exposures"]
+]
+
+print("DATA CLEANING AND MERGING")
+print("=" * 50)
+print("Analysis year:", YEAR)
+
+
+# --------------------------------------------------
+# 2. Load and clean ECDC data
+# --------------------------------------------------
+
+ecdc = pd.read_csv(
+    RAW / "ecdc_chlamydia_table1.csv",
+    dtype=str,
+    keep_default_na=False
+)
+
+countries = pd.read_csv(
+    REFERENCE / "country_codes.csv"
+)
+
+ecdc = ecdc[
+    ["country", f"cases_{YEAR}", f"rate_{YEAR}"]
+].copy()
+
+ecdc = ecdc.rename(
+    columns={
+        f"cases_{YEAR}": "chlamydia_cases_raw",
+        f"rate_{YEAR}": "chlamydia_rate_raw"
+    }
+)
+
+# Preserve original missing-data indicators
+# and create separate numerical columns.
+
+ecdc["chlamydia_cases"] = pd.to_numeric(
+    ecdc["chlamydia_cases_raw"],
+    errors="coerce"
+)
+
+ecdc["chlamydia_rate"] = pd.to_numeric(
+    ecdc["chlamydia_rate_raw"],
+    errors="coerce"
+)
+
+ecdc["year"] = YEAR
+
+# Match country names to Eurostat identifiers.
+
+ecdc = ecdc.merge(
+    countries,
+    on="country",
+    how="left",
+    validate="one_to_one"
+)
+
+assert len(ecdc) == 30
+assert ecdc["geo"].notna().all()
+assert ecdc["geo"].is_unique
+
+print("ECDC countries loaded:", len(ecdc))
+
+
+# --------------------------------------------------
+# 3. Load Eurostat economic datasets
+# --------------------------------------------------
+
+health_pct = read_eurostat(
+    RAW / "eurostat_health_expenditure_pct_gdp.json",
+    "health_pct_gdp"
+)
+
+health_capita = read_eurostat(
+    RAW / "eurostat_health_expenditure_per_capita.json",
+    "health_eur_capita"
+)
+
+gdp_capita = read_eurostat(
+    RAW / "eurostat_gdp_per_capita.json",
+    "gdp_eur_capita"
+)
+
+economic_datasets = [
+    health_pct,
+    health_capita,
+    gdp_capita
+]
+
+
+# --------------------------------------------------
+# 4. Merge epidemiological and economic data
+# --------------------------------------------------
+
+merged = ecdc.copy()
+
+for dataset in economic_datasets:
+
+    merged = merged.merge(
+        dataset,
+        on=["geo", "year"],
+        how="left",
+        validate="one_to_one"
+    )
+
+assert len(merged) == 30
+assert merged["geo"].is_unique
+assert merged["year"].eq(YEAR).all()
+
+print("Countries after merging:", len(merged))
+
+
+# --------------------------------------------------
+# 5. Document missing-data reasons
+# --------------------------------------------------
+
+def exclusion_reason(row):
+
+    reasons = []
+
+    if pd.isna(row["chlamydia_rate"]):
+
+        if row["chlamydia_cases_raw"] == "NDR":
+            reasons.append(
+                "No chlamydia data reported"
+            )
+
+        elif row["chlamydia_rate_raw"] == "NRC":
+            reasons.append(
+                "Chlamydia notification rate not calculated"
+            )
+
+        else:
+            reasons.append(
+                "Missing chlamydia notification rate"
+            )
+
+    if pd.isna(row["health_pct_gdp"]):
+        reasons.append(
+            "Missing healthcare expenditure (% GDP)"
+        )
+
+    if pd.isna(row["health_eur_capita"]):
+        reasons.append(
+            "Missing healthcare expenditure per capita"
+        )
+
+    if pd.isna(row["gdp_eur_capita"]):
+        reasons.append(
+            "Missing GDP per capita"
+        )
+
+    return "; ".join(reasons)
+
+
+merged["exclusion_reason"] = merged.apply(
+    exclusion_reason,
+    axis=1
+)
+
+
+# --------------------------------------------------
+# 6. Apply complete-case selection
+# --------------------------------------------------
+
+complete_mask = merged[variables].notna().all(axis=1)
+
+merged["included_in_analysis"] = complete_mask
+
+analysis = merged.loc[complete_mask].copy()
+
+excluded = merged.loc[~complete_mask].copy()
+
+# Retain relevant analytical variables.
+
+analysis = analysis[
+    [
+        "country",
+        "geo",
+        "year",
+        "chlamydia_cases",
+        *variables
+    ]
+]
+
+excluded = excluded[
+    [
+        "country",
+        "geo",
+        "year",
+        "chlamydia_cases_raw",
+        "chlamydia_rate_raw",
+        *variables,
+        "exclusion_reason"
+    ]
+]
+
+
+# --------------------------------------------------
+# 7. Validate processed datasets
+# --------------------------------------------------
+
+assert len(analysis) + len(excluded) == len(merged)
+
+assert analysis[variables].notna().all().all()
+
+assert not set(analysis["geo"]).intersection(
+    excluded["geo"]
+)
+
+assert excluded["exclusion_reason"].ne("").all()
+
+for variable in variables:
+
+    assert (analysis[variable] >= 0).all(), (
+        f"Negative observation in {variable}"
+    )
+
+
+# --------------------------------------------------
+# 8. Save processed datasets
+# --------------------------------------------------
+
+merged = merged.sort_values("country")
+analysis = analysis.sort_values("country")
+excluded = excluded.sort_values("country")
+
+merged.to_csv(
+    PROCESSED / "merged_all_countries.csv",
+    index=False
+)
+
+analysis.to_csv(
+    PROCESSED / "analysis_dataset.csv",
+    index=False
+)
+
+excluded.to_csv(
+    PROCESSED / "excluded_countries.csv",
+    index=False
+)
+
+
+# --------------------------------------------------
+# 9. Print processing summary
+# --------------------------------------------------
+
+print("\nAvailable observations:")
+print(merged[variables].notna().sum())
+
+print("\nTotal countries:", len(merged))
+print("Included countries:", len(analysis))
+print("Excluded countries:", len(excluded))
+
+coverage = len(analysis) / len(merged) * 100
+
+print(f"Complete-case coverage: {coverage:.1f}%")
+
+print("\nExcluded countries:")
+
+print(
+    excluded[
+        ["country", "exclusion_reason"]
+    ].to_string(index=False)
+)
+
+print("\nGenerated files:")
+
+for filename in [
+    "merged_all_countries.csv",
+    "analysis_dataset.csv",
+    "excluded_countries.csv"
+]:
+
+    print(PROCESSED / filename)
+
+print("\nData cleaning completed successfully.")
+```
+
+</details>
+
+#### 7. Automated Software Testing
+
+An automated testing framework was implemented using
+pytest to verify the functionality and outputs of the
+data-processing pipeline.
+
+Test file:
+
+`tests/test_data_pipeline.py`
+
+##### Testing Environment
+
+| Component | Version |
+|---|---|
+| Operating system | macOS (Darwin) |
+| Python | 3.14.7 |
+| pytest | 9.2.0 |
+| pluggy | 1.7.0 |
+| Python environment | .venv |
+
+##### Testing Methodology
+
+A session-scoped pytest fixture executes the ECDC
+validation script and data-cleaning pipeline before
+loading the regenerated processed datasets.
+
+The tests therefore evaluate newly generated outputs
+rather than relying exclusively on previously saved
+processed files.
+
+The current Python interpreter is identified using
+`sys.executable`, ensuring that subprocesses use the
+same Python environment as pytest.
+
+##### Automated Test Cases
+
+| Test | Purpose |
+|---|---|
+| test_country_counts | Verify expected country counts |
+| test_unique_country_codes | Detect duplicate or missing geographical identifiers |
+| test_analysis_year | Verify the configured observation year |
+| test_required_columns | Confirm required analytical variables |
+| test_complete_cases | Confirm absence of missing analytical observations |
+| test_non_negative_values | Validate numerical data types and non-negative values |
+| test_no_country_overlap | Prevent overlap between included and excluded countries |
+| test_all_countries_accounted_for | Ensure no countries are lost during processing |
+| test_exclusion_reasons | Verify documented exclusion reasons |
+| test_expected_excluded_countries | Verify the expected excluded countries |
+| test_lithuania_reference_values | Compare selected observations against reference values |
+| test_excluded_observations_are_incomplete | Verify that exclusions correspond to missing observations |
+
+##### Execution Commands
+
+```bash
+python -m pytest --version
+python -m pytest tests/ -v
+```
+
+##### Actual Execution Results
+
+```text
+pytest 9.2.0
+
+platform darwin -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
+
+collected 12 items
+
+tests/test_data_pipeline.py::test_country_counts PASSED           [  8%]
+tests/test_data_pipeline.py::test_unique_country_codes PASSED     [ 16%]
+tests/test_data_pipeline.py::test_analysis_year PASSED            [ 25%]
+tests/test_data_pipeline.py::test_required_columns PASSED         [ 33%]
+tests/test_data_pipeline.py::test_complete_cases PASSED           [ 41%]
+tests/test_data_pipeline.py::test_non_negative_values PASSED      [ 50%]
+tests/test_data_pipeline.py::test_no_country_overlap PASSED       [ 58%]
+tests/test_data_pipeline.py::test_all_countries_accounted_for PASSED [ 66%]
+tests/test_data_pipeline.py::test_exclusion_reasons PASSED        [ 75%]
+tests/test_data_pipeline.py::test_expected_excluded_countries PASSED [ 83%]
+tests/test_data_pipeline.py::test_lithuania_reference_values PASSED [ 91%]
+tests/test_data_pipeline.py::test_excluded_observations_are_incomplete PASSED [100%]
+
+========================== 12 passed in 0.84s ===========================
+```
+
+##### Testing Summary
+
+| Parameter | Result |
+|---|---:|
+| Tests collected | 12 |
+| Tests passed | 12 |
+| Tests failed | 0 |
+| Success rate | 100% |
+| Execution time | 0.84 seconds |
+
+All initial automated tests passed successfully.
+
+The tests establish that the current data-processing
+pipeline satisfies the specified structural and
+analytical requirements for the selected 2023 dataset.
+
+The 2024 test expectations have been defined but have
+not yet been independently executed.
+
+The current tests do not independently verify every
+economic observation against its original publication.
+
+<details>
+<summary>Day 3 source code: tests/test_data_pipeline.py</summary>
+
+```python
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+
+# Locate the project directory.
+ROOT = Path(__file__).resolve().parents[1]
+
+# Load the project configuration.
+with open(ROOT / "config.json", encoding="utf-8") as file:
+    CONFIG = json.load(file)
+
+PROCESSED = ROOT / CONFIG["processed_data_directory"]
+YEAR = CONFIG["analysis_year"]
+
+VARIABLES = [
+    CONFIG["outcome"],
+    CONFIG["primary_exposure"],
+    *CONFIG["secondary_exposures"]
+]
+
+
+# Run the cleaning pipeline once before testing.
+@pytest.fixture(scope="session")
+def datasets():
+
+    subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "validate_ecdc.py")
+        ],
+        cwd=ROOT,
+        check=True
+    )
+
+    subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "clean_data.py")
+        ],
+        cwd=ROOT,
+        check=True
+    )
+
+    return {
+        "merged": pd.read_csv(
+            PROCESSED / "merged_all_countries.csv"
+        ),
+        "analysis": pd.read_csv(
+            PROCESSED / "analysis_dataset.csv"
+        ),
+        "excluded": pd.read_csv(
+            PROCESSED / "excluded_countries.csv"
+        )
+    }
+
+
+# Test 1: Expected number of countries.
+def test_country_counts(datasets):
+
+    assert len(datasets["merged"]) == 30
+
+    expected_counts = {
+        2023: 23,
+        2024: 22
+    }
+
+    assert len(datasets["analysis"]) == expected_counts[YEAR]
+
+    assert len(datasets["excluded"]) == (
+        30 - expected_counts[YEAR]
+    )
+
+
+# Test 2: Country identifiers must be unique.
+def test_unique_country_codes(datasets):
+
+    for dataset in datasets.values():
+
+        assert dataset["geo"].is_unique
+        assert dataset["geo"].notna().all()
+
+
+# Test 3: Correct observation year.
+def test_analysis_year(datasets):
+
+    for dataset in datasets.values():
+
+        assert dataset["year"].eq(YEAR).all()
+
+
+# Test 4: Required analytical variables exist.
+def test_required_columns(datasets):
+
+    for variable in VARIABLES:
+
+        assert variable in datasets["analysis"].columns
+
+
+# Test 5: No missing analytical observations.
+def test_complete_cases(datasets):
+
+    analysis = datasets["analysis"]
+
+    assert analysis[VARIABLES].notna().all().all()
+
+
+# Test 6: Numerical variables are non-negative.
+def test_non_negative_values(datasets):
+
+    analysis = datasets["analysis"]
+
+    for variable in VARIABLES:
+
+        assert pd.api.types.is_numeric_dtype(
+            analysis[variable]
+        )
+
+        assert (analysis[variable] >= 0).all()
+
+
+# Test 7: Included and excluded countries do not overlap.
+def test_no_country_overlap(datasets):
+
+    included = set(datasets["analysis"]["geo"])
+    excluded = set(datasets["excluded"]["geo"])
+
+    assert included.isdisjoint(excluded)
+
+
+# Test 8: No countries are lost during processing.
+def test_all_countries_accounted_for(datasets):
+
+    merged = set(datasets["merged"]["geo"])
+    included = set(datasets["analysis"]["geo"])
+    excluded = set(datasets["excluded"]["geo"])
+
+    assert merged == included.union(excluded)
+
+
+# Test 9: Excluded countries have documented reasons.
+def test_exclusion_reasons(datasets):
+
+    reasons = datasets["excluded"]["exclusion_reason"]
+
+    assert reasons.notna().all()
+    assert reasons.str.strip().ne("").all()
+
+
+# Test 10: Expected excluded countries.
+def test_expected_excluded_countries(datasets):
+
+    expected = {
+        "Austria",
+        "Belgium",
+        "Czechia",
+        "France",
+        "Germany",
+        "Netherlands",
+        "Norway"
+    }
+
+    if YEAR == 2024:
+        expected.add("Liechtenstein")
+
+    actual = set(datasets["excluded"]["country"])
+
+    assert actual == expected
+
+
+# Test 11: Verify selected Lithuanian observations.
+def test_lithuania_reference_values(datasets):
+
+    analysis = datasets["analysis"]
+
+    lithuania = analysis.loc[
+        analysis["geo"] == "LT"
+    ].iloc[0]
+
+    reference = {
+        2023: {
+            "chlamydia_rate": 9.1,
+            "health_pct_gdp": 7.27,
+            "health_eur_capita": 1880.84,
+            "gdp_eur_capita": 26310
+        },
+        2024: {
+            "chlamydia_rate": 14.3,
+            "health_pct_gdp": 7.62,
+            "health_eur_capita": 2083.99,
+            "gdp_eur_capita": 27630
+        }
+    }
+
+    for variable, expected in reference[YEAR].items():
+
+        assert lithuania[variable] == pytest.approx(
+            expected
+        )
+
+
+# Test 12: Exclusions correspond to missing observations.
+def test_excluded_observations_are_incomplete(datasets):
+
+    excluded = datasets["excluded"]
+
+    assert excluded[VARIABLES].isna().any(axis=1).all()
+    
+```
+
+</details>
+
+#### 8. Final Analytical Dataset Inspection
+
+The processed analytical dataset was inspected using
+pandas following successful automated testing.
+
+##### Inspection Commands
+
+```bash
+python -c "import pandas as pd; df = pd.read_csv('data/processed/analysis_dataset.csv'); print(df.to_string(index=False)); df.info()"
+```
+
+##### Dataset Structure
+
+| Parameter | Result |
+|---|---:|
+| Analysis year | 2023 |
+| Target countries | 30 |
+| Included countries | 23 |
+| Excluded countries | 7 |
+| Complete-case coverage | 76.7% |
+| Dataset columns | 8 |
+| Missing analytical observations | 0 |
+| Reported DataFrame memory usage | 1.6 KB |
+
+##### Variable Definitions
+
+| Variable | Data type | Definition | Unit |
+|---|---|---|---|
+| country | str | Country name | Not applicable |
+| geo | str | Eurostat geographical identifier | Country code |
+| year | int64 | Observation year | Calendar year |
+| chlamydia_cases | float64 | Reported confirmed chlamydia cases | Cases |
+| chlamydia_rate | float64 | Chlamydia notification rate | Cases per 100,000 population |
+| health_pct_gdp | float64 | Current healthcare expenditure relative to GDP | Percentage |
+| health_eur_capita | float64 | Current healthcare expenditure per inhabitant | EUR |
+| gdp_eur_capita | float64 | Gross domestic product per inhabitant | EUR |
+
+All eight columns contain 23 non-null observations.
+
+Case counts are represented as floating-point numbers
+because of numerical conversion in the presence of
+missing source observations.
+
+The source validation script confirms that all
+available case counts are whole numbers.
+
+##### Complete Analytical Dataset
+
+<details>
+<summary>View all 23 country-level observations</summary>
+
+```csv
+country,geo,year,chlamydia_cases,chlamydia_rate,health_pct_gdp,health_eur_capita,gdp_eur_capita
+Bulgaria,BG,2023,40.0,0.6,7.93,1163.32,14750.0
+Croatia,HR,2023,147.0,3.8,6.96,1429.83,20700.0
+Cyprus,CY,2023,32.0,3.4,7.77,2630.33,34610.0
+Denmark,DK,2023,37111.0,625.5,9.61,6048.96,62760.0
+Estonia,EE,2023,989.0,72.4,7.44,2082.00,27940.0
+Finland,FI,2023,17542.0,315.3,10.49,5130.83,48900.0
+Greece,EL,2023,96.0,0.9,8.41,1819.48,21670.0
+Hungary,HU,2023,677.0,7.1,6.40,1314.72,20570.0
+Iceland,IS,2023,1933.0,498.5,8.64,6569.40,77170.0
+Ireland,IE,2023,12898.0,244.7,6.34,6264.06,98340.0
+Italy,IT,2023,873.0,1.5,8.37,3038.98,36310.0
+Latvia,LV,2023,1168.0,62.0,7.34,1540.01,20920.0
+Liechtenstein,LI,2023,38.0,95.8,5.52,10561.66,185840.0
+Lithuania,LT,2023,260.0,9.1,7.27,1880.84,26310.0
+Luxembourg,LU,2023,1636.0,247.6,5.59,6887.88,122970.0
+Malta,MT,2023,429.0,79.1,8.68,3286.28,37810.0
+Poland,PL,2023,909.0,2.5,7.14,1463.08,19980.0
+Portugal,PT,2023,1714.0,16.3,9.95,2548.75,25560.0
+Romania,RO,2023,24.0,0.1,5.76,971.51,16840.0
+Slovakia,SK,2023,1038.0,19.1,7.37,1677.80,22750.0
+Slovenia,SI,2023,464.0,21.9,9.32,2814.49,30240.0
+Spain,ES,2023,36967.0,78.8,9.22,2857.25,30950.0
+Sweden,SE,2023,32317.0,307.2,11.24,5710.29,50490.0
+```
+
+</details>
+
+The displayed dataset is a readable transcription of
+the inspected terminal output.
+
+The authoritative machine-readable analytical dataset
+remains:
+
+`data/processed/analysis_dataset.csv`
+
+##### Final Raw Data Integrity Verification
+
+```bash
+shasum -a 256 -c data/raw/SHA256SUMS.txt
+```
+
+Actual output:
+
+```text
+data/raw/ecdc_chlamydia_2024.pdf: OK
+data/raw/ecdc_chlamydia_table1.csv: OK
+data/raw/eurostat_gdp_per_capita.json: OK
+data/raw/eurostat_health_expenditure_pct_gdp.json: OK
+data/raw/eurostat_health_expenditure_per_capita.json: OK
+```
+
+All five original source files retained their original
+SHA-256 checksums following data processing and testing.
+
+The original Day 2 raw data snapshots were not modified.
+
+## 12. Data Attribution and Reuse Conditions
 
 ### ECDC
 
@@ -1112,7 +2659,7 @@ Data provided by ECDC based on data reported by EU/EEA Member States.
 Original publication:
 https://www.ecdc.europa.eu/en/publications-data/chlamydia-annual-epidemiological-report-2024
 
-Accessed: 4 December 2026.
+Accessed during Day 2 (see saved source snapshots).
 
 The original PDF is preserved without modification.
 Selected observations from Table 1 were manually
@@ -1157,3 +2704,52 @@ ECDC, Eurostat, CERN or Vilnius University.
 Third-party source materials remain subject to their
 respective copyright and reuse conditions.
 
+---
+
+## 13. Project Status
+
+### Completed
+
+- Project repository and directory structure established.
+- Python virtual environment configured.
+- Required Python dependencies installed.
+- Official epidemiological and economic datasets collected.
+- Original raw data snapshots preserved.
+- SHA-256 integrity verification implemented.
+- Country code reference table created.
+- Candidate observation years evaluated.
+- Primary analysis year selected: 2023.
+- ECDC source dataset validated.
+- Missing Norwegian healthcare expenditure investigated.
+- Configuration-driven data-cleaning pipeline implemented.
+- Complete-case analytical dataset generated.
+- Country exclusion report generated.
+- Initial automated software testing implemented.
+- All 12 automated tests passed.
+- Final raw data integrity verification completed.
+
+### Current Analytical Dataset
+
+- Target population: 30 EU/EEA countries.
+- Analytical sample: 23 countries.
+- Complete-case coverage: 76.7%.
+- Primary observation year: 2023.
+- Primary exposure: healthcare expenditure as percentage of GDP.
+- Outcome: reported chlamydia notification rate per 100,000 population.
+
+### Remaining Work
+
+- Descriptive statistical analysis.
+- Data visualisation.
+- Pearson and Spearman correlation analysis.
+- Sensitivity analysis.
+- Economic observation quality flag assessment.
+- Eurostat data reuse verification.
+- Automated rebuild pipeline.
+- Additional software testing.
+- Fresh-clone reproducibility verification.
+- Completion of historical development documentation.
+- One-page scientific report.
+- Project presentation.
+- Short project demonstration video.
+- Final GitHub submission.

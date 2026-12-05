@@ -168,7 +168,7 @@ for target_, reference_ in versus_:
             ax[1].cla()
             df_compared = compare_medium(target_df, reference_df, '_'+target_, '_'+reference_, direction=direction, tolerance=delta_time)
             shuffled_mean_E_pallet = []
-            N = 5 #monte carlo shuffles
+            N = 1000 #monte carlo shuffles
             for n in tqdm(range(N)):
                 target_copy = target_df.copy()
                 reference_copy = reference_df.copy()
@@ -213,7 +213,6 @@ for target_, reference_ in versus_:
             results_dic[direction].append({
                 'Comparison': f'{target_} vs {reference_}',
                 'Tolerance (days)': delta_time,
-                'Monte Carlo Shuffles': N,
                 r'$\Delta E$ mean': fr"{df_compared['Delta_Colour'].mean():2g} $\pm$ {sem_colour:2g}",
                 r'Shuffled $\Delta E$ mean':fr"{means_E_pal[0]:2g} $\pm$ {std_error[0]:2g}",
                 r'Delta_Pallete Spread mean': fr"{df_compared['Delta_Pallete_Spread'].mean():2g} $\pm$ {sem_pallete:2g}",

@@ -26,7 +26,16 @@ python scripts/run_all.py
 
 Each script can also be run on its own, for example `python scripts/analyse_cff.py`. Paths are relative, so it works from any computer.
 
-To see the results website, type `site/index.html` in the terminal to open it on a browser.
+### Opening the website
+
+The website is a normal file, so you open it in a browser. You do not need to start a server.
+
+- **Any computer:** open the folder `site`, then double-click `index.html`. Or drag `index.html` into an open browser window.
+- **Windows:** in the terminal, run `start site/index.html`.
+- **macOS:** in the terminal, run `open site/index.html`.
+- **Linux:** in the terminal, run `xdg-open site/index.html`.
+
+The page needs an internet connection only for the font. Everything else works offline.
 
 To add or change an animal photo: save it as `site/images/<species_id>.jpg`, add its credit to `site/images/CREDITS.md`, then run `python scripts/shrink_images.py`. This resizes every photo in place, so copy the `site/images` folder somewhere safe first. It is not part of `run_all.py` because it only needs to run when photos change.
 
@@ -71,6 +80,8 @@ Dog and cat acuity are approximate: the dog value is the middle of a published r
 To remake the pictures:
 
     python scripts/make_vision_images.py
+
+The first time it runs, the script also shrinks `scene.jpg` to 1000 pixels wide so the page loads fast. This replaces the file. To use a different meadow photo, save it as `site/vision/scene.jpg` and run the script again.
 
 The meadow photo is from Pexels; see `site/images/CREDITS.md` for the photographer.
 

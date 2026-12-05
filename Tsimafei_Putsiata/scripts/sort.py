@@ -12,8 +12,8 @@ df = pd.read_csv(root / 'data/raw/words.csv')
 
 # Dropping empty rows, duplicates, removing empty spaces and converting to lowercase
 df = df.dropna(subset=['word'])
-df = df.drop_duplicates(subset=['word'])
 df['word'] = df['word'].astype(str).str.strip().str.lower()
+df = df.drop_duplicates(subset=['word'])
 
 
 five = df[df['word'].str.fullmatch(r'[a-z]{5}')]

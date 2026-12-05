@@ -123,8 +123,9 @@ def render_deck(statistics, total_words):
     slides = [
         '<section class="slide cover-slide"><div class="cover-content">'
         '<h1>Every position<br><span>has a pattern.</span></h1>'
-        f'<p class="cover-intro">The five most frequent letters in each position'
+        f'<p class="cover-intro">Letter patterns across {total_words:,} five-letter candidates.</p>'
         f'<div class="overview">{overview}</div>'
+        '</div></section>'
     ]
     slides.extend(
         render_position_slide(position, rows, total_words)
@@ -156,7 +157,6 @@ h2 {{ margin: 6px 0 8px; font-size: clamp(2.4rem, 5vw, 4.5rem); letter-spacing: 
 .overview-position, .rank, .chart-heading p {{ color: var(--muted); font-size: .72rem; font-weight: 750; letter-spacing: .1em; }}
 .overview-item strong {{ color: var(--accent); font-size: 2.2rem; }}
 .overview-item span:last-child {{ color: var(--muted); font-size: .86rem; }}
-.method-note {{ max-width: 800px; color: var(--muted); font-size: .85rem; line-height: 1.5; }}
 .top-five {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 30px 0 28px; }}
 .top-card {{ position: relative; display: grid; gap: 5px; padding: 15px; background: rgba(27,32,48,.55); }}
 .rank {{ letter-spacing: 0; }}

@@ -21,6 +21,7 @@ From the project directory, run:
 ```bash
 python scripts/sort.py
 python scripts/letter_position_statistics.py
+python scripts/compare_opening_strategies.py
 python scripts/create_visual_deck.py
 ```
 
@@ -31,7 +32,9 @@ The sorting script reads `data/raw/words.csv` and keeps entries containing exact
 
 The statistics script reads `data/processed/possible_answers_by_position.csv`, counts each letter at each position, and writes counts and percentages to `data/processed/letter_position_statistics.csv`. It includes all letters from `a` to `z`, including letters with zero occurrences at a position.
 
-The visual-deck script turns those statistics into `results/letter_position_visual_deck.html`, a self-contained, interactive HTML presentation with top-five summaries and larger frequency charts of the top 10 letters for each position. Open it in a browser; use the arrow buttons or keyboard arrow keys to navigate, or print it to PDF.
+The strategy comparison script ranks each candidate word as an opening guess by expected distinct-letter hits and by expected same-position matches. It reports how many candidate answers contain at least one guessed letter, compares valid guesses with an independent best-letter-per-position baseline, and writes full rankings to `data/processed/opening_strategy_rankings.csv`. It uses this project's candidate list as both the possible-answer set and the allowed-guess set, so results are estimates for this list rather than official Wordle strategy scores.
+
+The visual-deck script turns the letter statistics into `results/letter_position_visual_deck.html`, a self-contained HTML presentation with top-five summaries and frequency charts of the top 10 letters for each position. Open it in a browser; use keyboard arrows or scroll to navigate, or print it to PDF.
 
 ## Project structure
 
@@ -39,6 +42,7 @@ The visual-deck script turns those statistics into `results/letter_position_visu
 data/
 ├── processed/
 │   ├── letter_position_statistics.csv
+│   ├── opening_strategy_rankings.csv
 │   ├── possible_answers.csv
 │   └── possible_answers_by_position.csv
 └── raw/
@@ -46,6 +50,7 @@ data/
 results/
 ├── letter_position_visual_deck.html
 scripts/
+├── compare_opening_strategies.py
 ├── create_visual_deck.py
 ├── letter_position_statistics.py
 └── sort.py

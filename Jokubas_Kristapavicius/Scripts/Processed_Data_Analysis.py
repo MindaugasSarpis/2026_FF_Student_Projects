@@ -176,6 +176,10 @@ for target_, reference_ in versus_:
             shuffled_mean_E_pallet = np.array(shuffled_mean_E_pallet, dtype=float)
             means_E_pal = np.nanmean(shuffled_mean_E_pallet,axis = 0)
             std_error = np.nanstd(np.array(shuffled_mean_E_pallet,dtype='float'), axis=0,ddof = 1)
+
+            sem_colour = df_compared['Delta_Colour'].std(ddof=1) / np.sqrt(df_compared['Delta_Colour'].notna().sum())
+            sem_pallete = df_compared['Delta_Pallete_Spread'].std(ddof=1) / np.sqrt(df_compared['Delta_Pallete_Spread'].notna().sum())
+
             ax[0].scatter(np.arange(N),shuffled_mean_E_pallet[:,0], label = 'mean value')
             ax[1].scatter(np.arange(N),shuffled_mean_E_pallet[:,1], label = 'mean value')
             ax[0].hlines(means_E_pal[0], xmin = 0, xmax = N, label = 'final shuffled mean', color= 'red', alpha = 0.8)
@@ -183,15 +187,15 @@ for target_, reference_ in versus_:
             ax[0].hlines(means_E_pal[0]- std_error[0] ,xmin = 0, xmax = N, color ='red', ls = '--',alpha = 0.8)
 
             ax[0].hlines(df_compared['Delta_Colour'].mean(),xmin = 0, xmax = N, label = 'original mean',color = 'blue')
-            ax[0].hlines(df_compared['Delta_Colour'].mean() + df_compared['Delta_Colour'].std(ddof=1) ,xmin = 0, xmax = N, color ='blue', ls = '--',alpha = 0.8)
-            ax[0].hlines(df_compared['Delta_Colour'].mean() - df_compared['Delta_Colour'].std(ddof=1) ,xmin = 0, xmax = N, color ='blue', ls = '--',alpha = 0.8)
+            ax[0].hlines(df_compared['Delta_Colour'].mean() + sem_colour ,xmin = 0, xmax = N, color ='blue', ls = '--',alpha = 0.8)
+            ax[0].hlines(df_compared['Delta_Colour'].mean() - sem_colour ,xmin = 0, xmax = N, color ='blue', ls = '--',alpha = 0.8)
 
             ax[1].hlines(means_E_pal[1], xmin = 0, xmax = N, label = 'final shuffled mean',color= 'red', alpha = 0.8)
             ax[1].hlines(means_E_pal[1]+ std_error[1] ,xmin = 0, xmax = N, color ='red', ls = '--',alpha = 0.8)
             ax[1].hlines(means_E_pal[1]- std_error[1] ,xmin = 0, xmax = N, color ='red', ls = '--',alpha = 0.8)
             ax[1].hlines(df_compared['Delta_Pallete_Spread'].mean(),xmin = 0, xmax = N, label = 'original mean',color = 'blue')
-            ax[1].hlines(df_compared['Delta_Pallete_Spread'].mean() + df_compared['Delta_Pallete_Spread'].std(ddof=1) ,xmin = 0, xmax = N, color ='blue', ls = '--',alpha = 0.8)
-            ax[1].hlines(df_compared['Delta_Pallete_Spread'].mean() - df_compared['Delta_Pallete_Spread'].std(ddof=1) ,xmin = 0, xmax = N, color ='blue', ls = '--',alpha = 0.8)
+            ax[1].hlines(df_compared['Delta_Pallete_Spread'].mean() + sem_pallete ,xmin = 0, xmax = N, color ='blue', ls = '--',alpha = 0.8)
+            ax[1].hlines(df_compared['Delta_Pallete_Spread'].mean() - sem_pallete ,xmin = 0, xmax = N, color ='blue', ls = '--',alpha = 0.8)
 
             ax[0].legend()
             ax[1].legend()
@@ -207,9 +211,9 @@ for target_, reference_ in versus_:
                 'Direction': direction,
                 'Tolerance (days)': delta_time,
                 r'$\Delta E$ mean': df_compared['Delta_Colour'].mean(),
-                r'$\Delta E$ standard error': df_compared['Delta_Colour'].std(ddof=1),
+                r'$\Delta E$ standard error': sem_colour,
                 r'Delta_Pallete Spread mean': df_compared['Delta_Pallete_Spread'].mean(),
-                r'Delta_Pallete Spread mean standard error': df_compared['Delta_Pallete_Spread'].std(ddof=1),
+                r'Delta_Pallete Spread mean standard error': sem_pallete,
                 'Monte Carlo Shuffles': N,
                 r'Shuffled $\Delta E$ mean':means_E_pal[0],
                 r'Shuffled $\Delta E$ standard error':std_error[0],

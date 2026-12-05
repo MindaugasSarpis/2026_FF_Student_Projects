@@ -147,13 +147,8 @@ def render_deck(statistics, total_words):
 :root {{ color-scheme: dark; --bg: #10131d; --panel: #1b2030; --text: #f5f4ed; --muted: #a5acc0; --accent: #c6f36a; --bar: #566079; }}
 * {{ box-sizing: border-box; }}
 body {{ margin: 0; background: var(--bg); color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }}
-.topbar {{ position: fixed; z-index: 2; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 18px 4vw; background: linear-gradient(180deg, rgba(16,19,29,.98), rgba(16,19,29,.72)); }}
-.brand {{ font-size: .78rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }}
-.controls {{ display: flex; align-items: center; gap: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }}
-button {{ border: 1px solid #444b60; border-radius: 999px; background: var(--panel); color: var(--text); padding: 9px 16px; font: inherit; cursor: pointer; }}
-button:hover, button:focus-visible {{ border-color: var(--accent); outline: none; }}
 .deck {{ scroll-snap-type: y mandatory; height: 100vh; overflow-y: auto; }}
-.slide {{ min-height: 100vh; scroll-snap-align: start; display: grid; align-items: center; padding: 90px max(5vw, 24px) 50px; }}
+.slide {{ min-height: 100vh; scroll-snap-align: start; display: grid; align-items: center; padding: 60px max(5vw, 24px) 50px; }}
 .slide-content, .cover-content {{ width: min(1180px, 100%); margin: 0 auto; }}
 .cover-slide {{ background: radial-gradient(ellipse at 82% 28%, #30394f 0, transparent 38%), var(--bg); }}
 .eyebrow {{ color: var(--accent); font-size: .76rem; font-weight: 800; letter-spacing: .16em; }}
@@ -185,8 +180,7 @@ h3 {{ margin: 0; font-size: 1.1rem; }}
 .count-label, .percent-label {{ fill: var(--text); font-size: 14px; font-variant-numeric: tabular-nums; }}
 .position-slide .slide-content {{ padding: 12px 0; }}
 @media (max-width: 700px) {{
-  .topbar {{ padding: 14px 18px; }} .brand {{ font-size: .62rem; }} .controls {{ gap: 6px; }}
-  .controls button {{ padding: 7px 11px; }} .slide {{ padding: 80px 20px 30px; }}
+  .slide {{ padding: 60px 20px 30px; }}
   .overview, .top-five {{ grid-template-columns: repeat(2, 1fr); }}
   .overview-item:last-child, .top-card:last-child {{ grid-column: span 2; }}
   .chart-heading {{ align-items: flex-start; flex-direction: column; gap: 4px; }}
@@ -200,33 +194,23 @@ h3 {{ margin: 0; font-size: 1.1rem; }}
   .position-slide .chart {{ max-height: 55vh; }}
 }}
 @media print {{
-  .topbar {{ display: none; }} .deck {{ height: auto; overflow: visible; }}
+  .deck {{ height: auto; overflow: visible; }}
   .slide {{ min-height: 100vh; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }}
 }}
 </style>
 </head>
 <body>
-<header class="topbar"><span class="brand">Wordle · Letter patterns</span>
-<nav class="controls" aria-label="Slide navigation">
-<button id="previous" type="button" aria-label="Previous slide">←</button>
-<span id="counter" aria-live="polite">1 / 6</span>
-<button id="next" type="button" aria-label="Next slide">→</button>
-</nav></header>
 <main class="deck" id="deck">
 {"".join(slides)}
 </main>
 <script>
 const deck = document.getElementById('deck');
 const slides = Array.from(document.querySelectorAll('.slide'));
-const counter = document.getElementById('counter');
 let current = 0;
 function goTo(index) {{
   current = Math.max(0, Math.min(index, slides.length - 1));
   slides[current].scrollIntoView({{ behavior: 'smooth' }});
-  counter.textContent = `${{current + 1}} / ${{slides.length}}`;
 }}
-document.getElementById('previous').addEventListener('click', () => goTo(current - 1));
-document.getElementById('next').addEventListener('click', () => goTo(current + 1));
 document.addEventListener('keydown', event => {{
   if (['ArrowRight', 'PageDown', ' '].includes(event.key)) {{ event.preventDefault(); goTo(current + 1); }}
   if (['ArrowLeft', 'PageUp'].includes(event.key)) {{ event.preventDefault(); goTo(current - 1); }}
@@ -238,7 +222,6 @@ deck.addEventListener('scroll', () => {{
     const nearest = slides.reduce((best, slide, index) =>
       Math.abs(slide.getBoundingClientRect().top) < Math.abs(slides[best].getBoundingClientRect().top) ? index : best, 0);
     current = nearest;
-    counter.textContent = `${{current + 1}} / ${{slides.length}}`;
   }}, 80);
 }});
 </script>

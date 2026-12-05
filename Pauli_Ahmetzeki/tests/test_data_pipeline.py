@@ -210,4 +210,3 @@ def test_excluded_observations_are_incomplete(datasets):
     excluded = datasets["excluded"]
 
     assert excluded[VARIABLES].isna().any(axis=1).all()
-    

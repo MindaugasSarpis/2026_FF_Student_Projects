@@ -2532,7 +2532,6 @@ def test_excluded_observations_are_incomplete(datasets):
     excluded = datasets["excluded"]
 
     assert excluded[VARIABLES].isna().any(axis=1).all()
-    
 ```
 
 </details>
@@ -2645,6 +2644,173 @@ All five original source files retained their original
 SHA-256 checksums following data processing and testing.
 
 The original Day 2 raw data snapshots were not modified.
+
+#### 9. Final Integrity Verification and Version Control
+
+##### Supporting Investigation Checksum
+
+The Norwegian healthcare expenditure investigation
+response was preserved separately from the original
+raw analytical datasets.
+
+Commands:
+
+```bash
+shasum -a 256 data/reference/eurostat_norway_investigation.json > data/reference/SHA256SUMS.txt
+
+shasum -a 256 -c data/reference/SHA256SUMS.txt
+```
+
+Actual verification result:
+
+```text
+data/reference/eurostat_norway_investigation.json: OK
+```
+
+##### Git Ignore Configuration
+
+The following rule was added to `.gitignore`:
+
+```gitignore
+# Automated testing cache
+.pytest_cache/
+```
+
+This prevents temporary pytest cache files from being
+included in version control.
+
+##### Final Pre-Commit Verification
+
+Commands:
+
+```bash
+git diff --check
+git status --short
+python -m pytest tests/ -q
+shasum -a 256 -c data/raw/SHA256SUMS.txt
+shasum -a 256 -c data/reference/SHA256SUMS.txt
+```
+
+Automated testing result:
+
+```text
+12 passed in 0.94s
+```
+
+All five original raw data files and the additional
+Norwegian investigation response passed their
+SHA-256 integrity checks.
+
+##### Git Staging
+
+The following commands were executed:
+
+```bash
+git add README.md .gitignore
+git add scripts/validate_ecdc.py
+git add scripts/investigate_norway.py
+git add scripts/clean_data.py
+git add tests/test_data_pipeline.py
+git add data/processed/
+git add data/reference/eurostat_norway_investigation.json
+git add data/reference/SHA256SUMS.txt
+```
+
+Staged changes were inspected using:
+
+```bash
+git diff --cached --stat
+git diff --cached --check
+git status --short
+```
+
+##### Day 3 Commit
+
+Command:
+
+```bash
+git commit -m "Day 3: Validate source data, build cleaning pipeline and add automated tests"
+```
+
+Actual result:
+
+```text
+[main 1087bee] Day 3: Validate source data, build cleaning pipeline and add automated tests
+11 files changed, 2452 insertions(+), 94 deletions(-)
+```
+
+##### GitHub Synchronisation
+
+Commands:
+
+```bash
+git pull --rebase origin main
+git push origin main
+git status
+git log --oneline -4
+```
+
+The local branch was already up to date before pushing.
+
+The Day 3 commit was successfully pushed to GitHub.
+
+Final repository status:
+
+```text
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+```
+
+Commit history:
+
+```text
+1087bee Day 3: Validate source data, build cleaning pipeline and add automated tests
+c94c7b4 Day 2: Collect official datasets and document data acquisition and coverage
+87d33f1 Update README by removing project year and start date
+9461322 Initialize project structure, environment and documentation
+```
+
+##### Repository Relocation Notice
+
+During the GitHub push, the remote server reported
+that the repository had moved to:
+
+https://github.com/paulipalipeh/2026_FF_Student_Projects.git
+
+The push nevertheless completed successfully through
+the existing repository redirect.
+
+The local origin URL required updating to the new
+repository location.
+
+##### Formatting Warnings
+
+Git identified trailing whitespace in README.md and
+tests/test_data_pipeline.py, together with an extra
+blank line at the end of the testing script.
+
+These warnings did not prevent the commit or affect
+the successful execution of the automated tests.
+
+##### Post-Commit Maintenance
+
+The local Git origin URL was updated using:
+
+```bash
+git remote set-url origin https://github.com/paulipalipeh/2026_FF_Student_Projects.git
+git remote -v
+git fetch origin
+git status
+```
+
+The identified whitespace warnings were corrected
+using Visual Studio Code.
+
+These maintenance operations did not change the
+scientific methodology, analytical dataset or
+statistical observations.
 
 ## 12. Data Attribution and Reuse Conditions
 

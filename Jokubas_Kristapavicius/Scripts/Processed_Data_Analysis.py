@@ -21,10 +21,14 @@ def shuffler(df : pd.DataFrame):
     df[['Dominant_Colour_CIELAB', 'Pallete_Spread']] = shuffled
     return df
 
-def update_readme(readme_file: Path, results: pd.DataFrame):
+def update_readme(readme_file: Path, results: dict[str,list[dict]]):
     start_marker = "<!-- RESULTS_START -->"
     end_marker = "<!-- RESULTS_END -->"
-    markdown_content = results.to_markdown(index = False)
+    sections =[]
+    for direction, rows in results_dic.items():
+        df = pd.DataFrame(rows)
+        sections.append(f"### Method: `{direction}`\n\n{df.to_markdown(index=False)}")
+    markdown_content = "\n\n".join(sections)
     block = f"\n{start_marker}\n{markdown_content}\n{end_marker}"
 
 
@@ -108,7 +112,6 @@ versus_ = [
     ("Collage", "Digital"),
     ("Collage", "Film"),
     ]
-results_dic = []
 for target_, reference_ in versus_:
 
     target_df = data[data["Medium"] == target_].dropna(subset=["Date"]).sort_values('Date').copy()
@@ -154,6 +157,7 @@ plt.close(fig)
 fig, (ax_back,ax_near) = plt.subplots(ncols=2,nrows=2,layout ='tight',
                                       figsize = (12,8))
 
+results_dic = {direction: [] for direction in directions}
 for target_, reference_ in versus_:
 
     target_df = data[data["Medium"] == target_].dropna(subset=["Date"]).sort_values('Date').copy()
@@ -164,7 +168,7 @@ for target_, reference_ in versus_:
             ax[1].cla()
             df_compared = compare_medium(target_df, reference_df, '_'+target_, '_'+reference_, direction=direction, tolerance=delta_time)
             shuffled_mean_E_pallet = []
-            N = 1000 #monte carlo shuffles
+            N = 5 #monte carlo shuffles
             for n in tqdm(range(N)):
                 target_copy = target_df.copy()
                 reference_copy = reference_df.copy()
@@ -180,9 +184,9 @@ for target_, reference_ in versus_:
             sem_colour = df_compared['Delta_Colour'].std(ddof=1) / np.sqrt(df_compared['Delta_Colour'].notna().sum())
             sem_pallete = df_compared['Delta_Pallete_Spread'].std(ddof=1) / np.sqrt(df_compared['Delta_Pallete_Spread'].notna().sum())
 
-            ax[0].scatter(np.arange(N),shuffled_mean_E_pallet[:,0], label = 'mean value')
-            ax[1].scatter(np.arange(N),shuffled_mean_E_pallet[:,1], label = 'mean value')
-            ax[0].hlines(means_E_pal[0], xmin = 0, xmax = N, label = 'final shuffled mean', color= 'red', alpha = 0.8)
+            ax[0].scatter(np.arange(N),shuffled_mean_E_pallet[:,0], label = 'mean value', color = 'green', alpha = 0.8)
+            ax[1].scatter(np.arange(N),shuffled_mean_E_pallet[:,1], label = 'mean value', color = 'green', alpha = 0.8)
+            ax[0].hlines(means_E_pal[0], xmin = 0, xmax = N, label = 'final shuffled mean', color= 'red', )
             ax[0].hlines(means_E_pal[0]+ std_error[0] ,xmin = 0, xmax = N, color ='red', ls = '--',alpha = 0.8)
             ax[0].hlines(means_E_pal[0]- std_error[0] ,xmin = 0, xmax = N, color ='red', ls = '--',alpha = 0.8)
 
@@ -190,7 +194,7 @@ for target_, reference_ in versus_:
             ax[0].hlines(df_compared['Delta_Colour'].mean() + sem_colour ,xmin = 0, xmax = N, color ='blue', ls = '--',alpha = 0.8)
             ax[0].hlines(df_compared['Delta_Colour'].mean() - sem_colour ,xmin = 0, xmax = N, color ='blue', ls = '--',alpha = 0.8)
 
-            ax[1].hlines(means_E_pal[1], xmin = 0, xmax = N, label = 'final shuffled mean',color= 'red', alpha = 0.8)
+            ax[1].hlines(means_E_pal[1], xmin = 0, xmax = N, label = 'final shuffled mean',color= 'red', )
             ax[1].hlines(means_E_pal[1]+ std_error[1] ,xmin = 0, xmax = N, color ='red', ls = '--',alpha = 0.8)
             ax[1].hlines(means_E_pal[1]- std_error[1] ,xmin = 0, xmax = N, color ='red', ls = '--',alpha = 0.8)
             ax[1].hlines(df_compared['Delta_Pallete_Spread'].mean(),xmin = 0, xmax = N, label = 'original mean',color = 'blue')
@@ -202,30 +206,26 @@ for target_, reference_ in versus_:
             ax[0].set_title(f'{direction}')
             ax[0].set_xlabel(r'$\mathrm{n^{th}}$ Monte Carlo sim.')
             ax[1].set_xlabel(r'$\mathrm{n^{th}}$ Monte Carlo sim.')
-            ax[0].set_ylabel(r'$\mathrm{\Delta E}$')
-            ax[1].set_ylabel(r'$\mathrm{\Delta Pallete Spread}$ ')
+            ax[0].set_ylabel(r'$\mathrm{\bar{\Delta E}}$')
+            ax[1].set_ylabel(r'$\mathrm{\bar{\Delta Pallete Spread}}$ ')
             ax[0].grid(True, alpha = 0.8)
             ax[1].grid(True, alpha = 0.8)
-            results_dic.append({
+            results_dic[direction].append({
                 'Comparison': f'{target_} vs {reference_}',
-                'Direction': direction,
                 'Tolerance (days)': delta_time,
-                r'$\Delta E$ mean': df_compared['Delta_Colour'].mean(),
-                r'$\Delta E$ standard error': sem_colour,
-                r'Delta_Pallete Spread mean': df_compared['Delta_Pallete_Spread'].mean(),
-                r'Delta_Pallete Spread mean standard error': sem_pallete,
                 'Monte Carlo Shuffles': N,
-                r'Shuffled $\Delta E$ mean':means_E_pal[0],
-                r'Shuffled $\Delta E$ standard error':std_error[0],
-                r'Shuffled pallete variance mean':means_E_pal[1],
-                r'Shuffled pallete variance standard error':std_error[1],
+                r'$\Delta E$ mean': fr"{df_compared['Delta_Colour'].mean():2g} $\pm$ {sem_colour:2g}",
+                r'Shuffled $\Delta E$ mean':fr"{means_E_pal[0]:2g} $\pm$ {std_error[0]:2g}",
+                r'Delta_Pallete Spread mean': fr"{df_compared['Delta_Pallete_Spread'].mean():2g} $\pm$ {sem_pallete:2g}",
+                r'Shuffled pallete variance mean':fr"{means_E_pal[1]:2g} $\pm$ {std_error[1]:2g}",
             })
         fig.suptitle(f'{target_} vs {reference_}\ntolerance: {delta_time} days')
         fig.savefig(output_graph_dir / f"Monte_Carlo_{target_}_vs_{reference_}_tolerance_{delta_time}_days.png")
-results = pd.DataFrame(results_dic)
-update_readme(readme_file=read_me_path,results=results)
-update_readme(readme_file=presentation_path,results=results)
+
+update_readme(readme_file=read_me_path,results=     results_dic)
+update_readme(readme_file=presentation_path,results=results_dic)
 #UMAP PERSPECTIVE
+fig.clear()
 exif_data_frame = data.copy()
 LAB = np.array([np.array(x).flatten() for x in exif_data_frame["Dominant_Colour_CIELAB"]])
 LAB_scaled = MinMaxScaler().fit_transform(LAB)

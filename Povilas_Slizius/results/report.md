@@ -1,6 +1,6 @@
 # Does my training show up in my body?
 
-*One-page report. Swimmer, Oura Ring data 2025-11-29 to 2026-12-05. Written by `scripts/report.py` from the results of the last rebuild.*
+Swimmer, Oura Ring data 2025-11-29 to 2026-12-05. Written by `scripts/report.py` from the results of the last rebuild.*
 
 **Question.** Do hard swim sessions and early morning practices show up in my HRV, heart rate and sleep at night? And can the same data spot illness?
 

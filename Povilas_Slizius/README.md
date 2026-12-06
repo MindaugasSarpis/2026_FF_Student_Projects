@@ -124,15 +124,56 @@ python3 -m unittest discover tests
 
 ## Folder layout
 
-```text
-data/raw/            Oura files as downloaded + meets.csv (never edited)
-data/processed/      made by clean.py
-scripts/             oura_script.py (download), clean, analyse, model, naps, plots, report, daylight helper, rebuild.sh
-results/             figures/, tables/, numbers*.md, summary JSON files, report.md
-tests/               automatic checks with fake data
-config.json          dates, schedule, holiday, thresholds, seed
-requirements.txt / environment.yml   packages and versions
-project_video.mp4    the 25-second video
+```
+Povilas_Slizius/
+├── README.md                  project description, how to run, results
+├── config.json                all settings: dates, training week, thresholds, seed
+├── requirements.txt           packages for pip (pandas, numpy, matplotlib)
+├── environment.yml            the same for conda
+├── .gitignore                 what git never uploads (.env, data/processed/, …)
+├── .env.example               blank template for the Oura app keys
+│
+├── data/
+│   ├── raw/                   input data, never edited
+│   │   ├── meets.csv              13 competitions
+│   │   └── oura/
+│   │       ├── sleep.json         every night + naps (HRV, heart rate, sleep…)
+│   │       ├── workout.json       swims Oura detected
+│   │       ├── rest_mode_period.json   ill / rest days
+│   │       └── manifest.json      row counts + checksums of the download
+│   │
+│   └── processed/             made by clean.py (not on GitHub)
+│       ├── nights.csv             one row per night
+│       ├── days.csv               one row per day, night before + after
+│       ├── naps.csv               one row per nap
+│       └── night_hr_profiles.csv  heart-rate curve of each night
+│
+├── scripts/
+│   ├── rebuild.sh             runs steps 1–6 with one command
+│   ├── clean.py           1   raw → processed tables
+│   ├── analyse.py         2   training, morning practice, illness
+│   ├── model.py           3   daylight + prediction model
+│   ├── naps.py            4   do naps disturb the night?
+│   ├── plots.py           5   draws the 23 figures
+│   ├── report.py          6   writes the one-page report
+│   ├── daylight.py            helper: day length in Vilnius
+│   └── oura_script.py         downloads the Oura data (separate step)
+│
+├── results/
+│   ├── report.md              one-page report
+│   ├── numbers.md             all numbers from analyse.py
+│   ├── numbers_model.md       all numbers from model.py
+│   ├── numbers_naps.md        all numbers from naps.py
+│   ├── summary.json           ┐
+│   ├── model_summary.json     ├ the same numbers, machine-readable
+│   ├── naps_summary.json      ┘
+│   ├── tables/                19 CSV tables
+│   └── figures/               23 figures, fig01 … fig23
+│
+└── tests/
+    ├── make_fake_data.py      fake Oura data with known effects
+    ├── test_pipeline.py       10 checks: does the analysis find them?
+    └── test_oura_script.py    2 checks: downloader vs a fake Oura server
 ```
 
 ## Getting the Oura data again (optional)

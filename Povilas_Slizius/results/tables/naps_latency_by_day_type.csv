@@ -1,9 +1,0 @@
-day_type,nap,n,mean,lo,hi
-double,False,39,21.85,18.15,26.1
-double,True,89,22.06,19.28,25.09
-hard,False,58,19.46,17.05,22.11
-hard,True,70,23.6,20.79,26.58
-meet,False,11,24.59,20.05,28.91
-meet,True,11,25.41,17.14,34.09
-rest,False,22,21.05,17.57,24.73
-rest,True,21,22.71,19.6,25.91

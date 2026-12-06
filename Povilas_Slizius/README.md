@@ -132,6 +132,7 @@ Povilas_Slizius/
 ├── environment.yml            the same for conda
 ├── .gitignore                 what git never uploads (.env, data/processed/, …)
 ├── .env.example               blank template for the Oura app keys
+├── project_video.mp4          the 25-second video
 │
 ├── data/
 │   ├── raw/                   input data, never edited

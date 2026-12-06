@@ -137,4 +137,4 @@ project_video.mp4    the 25-second video
 
 ## Getting the Oura data again (optional)
 
-Needs an active Oura Membership and an Oura API application (<https://cloud.ouraring.com/oauth/applications>, redirect URI `http://localhost:8765/callback`). Copy `.env.example` to `.env`, fill in the Client ID and Secret, then run `python3 scripts/oura_script.py`. The first run opens a browser to log in. `.env` and `.secrets/` are never committed.
+Needs an active Oura Membership and an Oura API application (<https://developer.ouraring.com/applications>, redirect URI `http://localhost:8765/callback`). Copy `.env.example` to `.env`, fill in the Client ID and Secret, then run `python3 scripts/oura_script.py`. The first run opens a browser to log in. `.env` and `.secrets/` are never committed.

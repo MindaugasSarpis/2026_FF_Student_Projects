@@ -1,5 +1,5 @@
-"""Checks of clean.py and analyse.py on fake data with known effects
-(see make_fake_data.py). Run from the project folder:
+"""Checks of the whole pipeline (clean, analyse, model, naps, plots, report) on
+fake data with known effects (see make_fake_data.py). Run from the project folder:
 
     python3 -m unittest discover tests
 """
@@ -27,7 +27,7 @@ class PipelineTest(unittest.TestCase):
         shutil.copytree(PROJECT / "scripts", cls.tmp / "scripts")
         shutil.copy(PROJECT / "config.json", cls.tmp / "config.json")
         make_fake_data.write(cls.tmp / "data/raw/oura")
-        for script in ["clean.py", "analyse.py", "model.py", "naps.py", "plots.py"]:
+        for script in ["clean.py", "analyse.py", "model.py", "naps.py", "plots.py", "report.py"]:
             subprocess.run([sys.executable, str(cls.tmp / "scripts" / script)], check=True,
                            capture_output=True)
         cls.summary = json.loads((cls.tmp / "results/summary.json").read_text())
@@ -116,3 +116,32 @@ class PipelineTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class NoHolidayTest(unittest.TestCase):
+    """Someone else's data: a different week, no period without training and no meets.
+    Every script must still run, and the report must say there is no control."""
+
+    def test_runs_without_control_period(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            shutil.copytree(PROJECT / "scripts", tmp / "scripts")
+            cfg = json.loads((PROJECT / "config.json").read_text())
+            cfg["training"]["no_training"] = []
+            cfg["training"]["meets_file"] = "data/raw/no_meets.csv"
+            cfg["training"]["usual_week"] = {"Mon": "hard", "Tue": "double", "Wed": "rest", "Thu": "hard",
+                                             "Fri": "double", "Sat": "hard", "Sun": "rest"}
+            cfg["training"]["morning_practice"]["late_days"] = ["Thu"]
+            (tmp / "config.json").write_text(json.dumps(cfg))
+            make_fake_data.write(tmp / "data/raw/oura")
+            for script in ["clean.py", "analyse.py", "model.py", "naps.py", "plots.py", "report.py"]:
+                r = subprocess.run([sys.executable, str(tmp / "scripts" / script)], capture_output=True, text=True)
+                self.assertEqual(r.returncode, 0, f"{script} failed:\n{r.stderr[-1500:]}")
+            report = (tmp / "results/report.md").read_text()
+            self.assertIn("no control for weekday effects", report)
+            self.assertIn("rest Wed/Sun", report)
+            self.assertNotIn("meets", report.split("## Findings")[0])
+            numbers = (tmp / "results/numbers.md").read_text()
+            self.assertIn("early (Tue/Fri 06:00)", (tmp / "results/tables/night_before_morning_practice.csv").read_text())
+            self.assertIn("Mon/Tue/Thu/Fri/Sat minus Wed/Sun", numbers)
+        finally:
+            shutil.rmtree(tmp)

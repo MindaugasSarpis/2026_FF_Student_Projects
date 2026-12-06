@@ -33,7 +33,13 @@
     "meets_file": "data/raw/meets.csv",
     "swim_activity": "swimming",
     "morning_before_hour": 12,
-    "evening_from_hour": 15
+    "evening_from_hour": 15,
+    "morning_practice": {
+      "early_time": "06:00",
+      "late_days": ["Sat"],
+      "late_time": "08-09",
+      "note": "Double days have an early morning practice at early_time. Hard days on late_days have a later morning practice (late_time). Other days have no morning practice."
+    }
   },
   "location": {
     "place": "Vilnius",

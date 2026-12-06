@@ -42,6 +42,8 @@ import pandas as pd  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm  # noqa: E402
 from matplotlib.patches import Rectangle  # noqa: E402
 
+from week import Week  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "results"
 FIG = RES / "figures"
@@ -53,7 +55,8 @@ TYPE_C = {"hard": BLUE, "double": ORANGE, "rest": AQUA}
 TYPE_N = {"hard": "hard (Tue/Thu/Sat)", "double": "double (Mon/Wed/Fri)", "rest": "rest (Sun)"}
 ORDER = ["hard", "double", "rest"]
 WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-WEEK_LAB = ["Mon double", "Tue hard", "Wed double", "Thu hard", "Fri double", "Sat hard", "Sun rest"]
+WEEK_LAB = [f"{d} ?" for d in WEEK]   # "Mon double", ...: set from config.json in main()
+W = None                               # the training week (week.Week), set in main()
 DIV = LinearSegmentedColormap.from_list("blue_red", [RED, "#efefef", BLUE])   # below / normal / above
 
 plt.rcParams.update({
@@ -165,9 +168,12 @@ def fig_weekday_month(ok):
 
 def morning_groups(tr):
     seen = tr["swim_morning"]
-    return [("Before a 06:00 practice\n(Mon / Wed / Fri)", tr["planned"].eq("double") & seen, ORANGE),
-            ("Before a Saturday\nmorning practice (08-09)", tr["planned"].eq("hard") & tr["weekday"].eq("Sat") & seen, BLUE),
-            ("No morning practice\n(Tue / Thu / Sun)", tr["weekday"].isin(["Tue", "Thu", "Sun"]) & tr["planned"].ne("meet"), AQUA)]
+    late = W.name(W.late) if W.late else "late"
+    return [(f"Before a {W.early_time} practice\n({W.short(W.early, ' / ')})", tr["planned"].eq("double") & seen, ORANGE),
+            (f"Before a {late}\nmorning practice ({W.late_time})",
+             tr["planned"].eq("hard") & tr["weekday"].isin(W.late) & seen, BLUE),
+            (f"No morning practice\n({W.short(W.no_morning, ' / ')})",
+             tr["weekday"].isin(W.no_morning) & tr["planned"].ne("meet"), AQUA)]
 
 
 def fig_sleep_diary(tr):
@@ -204,13 +210,13 @@ def fig_week_dumbbell(tr):
     fig, ax = plt.subplots(figsize=(12, 4.6))
     for i, wd in enumerate(WEEK):
         g = tr[(tr["weekday"] == wd) & tr["planned"].ne("meet")]
-        if wd in ("Mon", "Wed", "Fri", "Sat"):
+        if wd in W.early or wd in W.late:
             g = g[g["swim_morning"]]
         g = g.dropna(subset=["before_bed_clock", "before_wake_clock"])
         if g.empty:
             continue
         b, w = g["before_bed_clock"].median() + 12, g["before_wake_clock"].median() + 24
-        c = ORANGE if wd in ("Mon", "Wed", "Fri") else (BLUE if wd == "Sat" else AQUA)
+        c = ORANGE if wd in W.early else (BLUE if wd in W.late else AQUA)
         y = 6 - i
         ax.plot([b, w], [y, y], color=c, lw=5, solid_capstyle="round")
         ax.plot([b, w], [y, y], "o", color=c, ms=11, mec="white", mew=2)
@@ -219,7 +225,8 @@ def fig_week_dumbbell(tr):
     clock_axis(ax, 22, 34)
     ax.grid(axis="y", visible=False)
     ax.set_title("The night before each weekday: median bedtime, wake-up and hours slept")
-    save(fig, "fig06_week_dumbbell", "Orange: 06:00 practice mornings, blue: Saturday practice, green: no morning practice. "
+    late = f"blue: {W.name(W.late)} practice, " if W.late else ""
+    save(fig, "fig06_week_dumbbell", f"Orange: {W.early_time} practice mornings, {late}green: no morning practice. "
          "Practice mornings: only days Oura saw the swim.")
 
 
@@ -602,7 +609,10 @@ def fig_nap_latency(train, rng):
 
 
 def main():
+    global W, WEEK_LAB
     cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+    W = Week(cfg)
+    WEEK_LAB = [f"{d} {W.usual[d]}" for d in WEEK]
     rng = np.random.default_rng(cfg["analysis"]["seed"])     # same jitter on every run
     FIG.mkdir(parents=True, exist_ok=True)
     days = pd.read_csv(ROOT / "data/processed/days.csv", parse_dates=["date"], index_col="date")

@@ -25,6 +25,7 @@ import numpy as np
 import pandas as pd
 
 from daylight import day_length_hours
+from week import Week
 
 ROOT = Path(__file__).resolve().parent.parent
 WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -254,7 +255,7 @@ def build_days(cfg, nights, swims, rest_mode, naps):
         days[c] = days[c].astype("boolean").fillna(False).astype(bool)
 
     # Did Oura see the practice the plan says happened?
-    expect_morning = days["planned"].eq("double") | (days["planned"].eq("hard") & days["weekday"].eq("Sat"))
+    expect_morning = days["planned"].eq("double") | (days["planned"].eq("hard") & days["weekday"].isin(Week(cfg).late))
     days["confirmed"] = np.select(
         [days["planned"].isin(["rest", "break"]),
          expect_morning & days["swim_morning"],

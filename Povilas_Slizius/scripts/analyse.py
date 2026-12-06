@@ -25,10 +25,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from week import Week
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "results"
-WOULD_BE = {"Mon": "double", "Wed": "double", "Fri": "double",
-            "Tue": "hard", "Thu": "hard", "Sat": "hard", "Sun": "rest"}
 LABELS = {"hrv_dev": "HRV vs baseline (ms)", "rhr_dev": "RHR vs baseline (bpm)",
           "hrv_dev_pct": "HRV vs baseline (%)", "sleep_h": "sleep (h)",
           "bed_clock": "bed time (h after noon)", "wake_clock": "wake time (h)"}
@@ -102,7 +102,8 @@ def main():
     usable = with_ill[~with_ill["after_ill"] & ~with_ill["before_ill"]]
     train = usable[usable["period"] == "training"].copy()
     brk = usable[(usable["period"] == "break") & (usable["planned"] == "break")].copy()
-    brk["would_be"] = brk["weekday"].map(WOULD_BE)
+    week = Week(cfg)
+    brk["would_be"] = brk["weekday"].map(week.usual)   # what the day would have been in the usual week
     summary = {"n_nights": int(nights["hrv"].notna().sum()),
                "n_days_training": int(len(train)), "n_days_break": int(len(brk)),
                "baseline_hrv_median": float(nights["hrv"].median()),
@@ -195,12 +196,14 @@ def main():
     # 06:00 days with no swim seen I usually woke around 08:00, so I probably skipped.
     seen = train["swim_morning"].astype("boolean").fillna(False).astype(bool)
     is_early = train["planned"].eq("double")
-    is_sat = train["planned"].eq("hard") & train["weekday"].eq("Sat")
+    is_late = train["planned"].eq("hard") & train["weekday"].isin(week.late)
+    early_lbl = f"early ({week.short(week.early)} {week.early_time})"
+    late_lbl = f"late ({week.short(week.late)} {week.late_time})"
+    none_lbl = f"none ({week.short(week.no_morning)})"
     train["morning_group"] = np.select(
-        [is_early & seen, is_sat & seen, is_early | is_sat],
-        ["early (Mon/Wed/Fri 06:00)", "late (Sat 08-09)", "planned but not seen"], default="none (Tue/Thu/Sun)")
-    train["morning_group_plan"] = np.select([is_early, is_sat], ["early (Mon/Wed/Fri 06:00)", "late (Sat 08-09)"],
-                                            default="none (Tue/Thu/Sun)")
+        [is_early & seen, is_late & seen, is_early | is_late],
+        [early_lbl, late_lbl, "planned but not seen"], default=none_lbl)
+    train["morning_group_plan"] = np.select([is_early, is_late], [early_lbl, late_lbl], default=none_lbl)
     m2 = ["wake_clock", "sleep_h", "bed_clock", "hrv_dev", "rhr_dev"]
     t_before = group_table(st, train, "morning_group", m2, "before_")
     t_before_plan = group_table(st, train, "morning_group_plan", m2, "before_")
@@ -242,12 +245,12 @@ def main():
               f"- when the lowest heart rate came (0 = start of night, 1 = end): training minus rest "
               f"{fmt(q1['low_hr_frac']['training_minus_rest'], '', 2)}, hard minus double {fmt(q1['low_hr_frac']['hard_minus_double'], '', 2)}",
               "", "Control, same weekdays in the holiday break (should be near 0 if the effect is training):", "",
-              f"- Mon-Sat minus Sun: HRV {fmt(q1['hrv_dev']['break_mon_to_sat_minus_sun'], ' ms')}, "
+              f"- {week.short(week.training)} minus {week.short(week.rest)}: HRV {fmt(q1['hrv_dev']['break_mon_to_sat_minus_sun'], ' ms')}, "
               f"RHR {fmt(q1['rhr_dev']['break_mon_to_sat_minus_sun'], ' bpm')} "
-              f"(only {int(brk['would_be'].eq('rest').sum())} holiday Sundays)",
+              f"(only {int(brk['would_be'].eq('rest').sum())} holiday {week.plural(week.rest, 'rest days')})",
               f"- training effect vs rest, weekday effect removed: HRV {fmt(q1['hrv_dev']['did_training_vs_rest'], ' ms')}, "
               f"RHR {fmt(q1['rhr_dev']['did_training_vs_rest'], ' bpm')}",
-              f"- Tue/Thu/Sat minus Mon/Wed/Fri: HRV {fmt(q1['hrv_dev']['break_tue_thu_sat_minus_mon_wed_fri'], ' ms')}, "
+              f"- {week.short(week.hard)} minus {week.short(week.double)}: HRV {fmt(q1['hrv_dev']['break_tue_thu_sat_minus_mon_wed_fri'], ' ms')}, "
               f"RHR {fmt(q1['rhr_dev']['break_tue_thu_sat_minus_mon_wed_fri'], ' bpm')}",
               f"- training effect hard vs double, weekday effect removed: HRV {fmt(q1['hrv_dev']['did_hard_vs_double'], ' ms')}, "
               f"RHR {fmt(q1['rhr_dev']['did_hard_vs_double'], ' bpm')}",

@@ -20,20 +20,29 @@ Hard swim sessions, morning practices, HRV and heart rate during sleep, from one
 - **Oura Ring** (`data/raw/oura/`, as downloaded, never edited). Used: `sleep.json` (each night's average HRV, lowest and average heart rate, the heart rate every 5 minutes through the night, breathing rate, skin temperature, bed and wake time, sleep length, time to fall asleep, and daytime naps), `workout.json` (swims Oura detected, with start times), `rest_mode_period.json` (days I was ill or resting, left out). Downloaded with `scripts/oura_script.py`, which fetches only these three data types (set in `config.json`); `manifest.json` lists row counts and checksums.
 - **Meets** (`data/raw/meets.csv`): the 13 meets I swam since November 2025 (dates from my Swimcloud profile). Meet days are their own day type, not hard/double/rest.
 - **Day length** in Vilnius, calculated for every date from the sun's position (`scripts/daylight.py`, no download; checked against published values: 7 h 13 min on 21 December, 17 h 18 min on 21 June).
-- **Training schedule** (`config.json`): Tue/Thu/Sat **hard** (hardest sets; Tue/Thu evening, Sat morning), Mon/Wed/Fri **double** (06:00 and 17:00, easier), Sun **rest**. No training 13 July to 16 August 2026 (holiday): the control period. Days that differ from the usual week can be listed in `data/raw/training_exceptions.csv` (`date,day_type,note`).
+- **Training schedule** (`config.json`): Tue/Thu/Sat **hard** (hardest sets; Tue/Thu evening, Sat morning), Mon/Wed/Fri **double** (06:00 and 17:00, easier), Sun **rest** (`usual_week`). Which days have a morning practice is set in `morning_practice`: every double day at 06:00, and the hard Saturday at 08-09. No training 13 July to 16 August 2026 (holiday): the control period (`no_training`). Days that differ from the usual week can be listed in `data/raw/training_exceptions.csv` (`date,day_type,note`).
 
 ## How to run
 
 The raw data is included in `data/raw/`, so nothing needs downloading. Needs **Python 3.12 or 3.13** (the pinned package versions have no builds for 3.14 yet).
 
 ```bash
-git clone https://github.com/<your-username>/2026_FF_Student_Projects.git
+git clone https://github.com/slizius/2026_FF_Student_Projects.git
 cd 2026_FF_Student_Projects/Povilas_Slizius
-python3 -m venv .venv && source .venv/bin/activate   # optional: a clean environment
-python3 -m pip install -r requirements.txt           # pandas, numpy, matplotlib (pinned)
-bash scripts/rebuild.sh                              # rebuilds data/processed/ and results/
-python3 -m unittest discover tests                   # optional: 12 checks, about 15 s
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+bash scripts/rebuild.sh
+python3 -m unittest discover tests
 ```
+
+What each line does:
+
+1. `git clone` and `cd`: download the repository and go into this project's folder.
+2. `python3 -m venv .venv` and `source .venv/bin/activate`: a clean Python environment (optional, but it shows that nothing outside `requirements.txt` is needed).
+3. `pip install -r requirements.txt`: installs pandas, numpy and matplotlib in the exact versions used.
+4. `bash scripts/rebuild.sh`: rebuilds `data/processed/` and everything in `results/`. It ends with `Report written to results/report.md`.
+5. `python3 -m unittest discover tests`: optional, 13 checks, about 20 s. It ends with `OK`.
 
 With conda instead: `conda env create -f environment.yml && conda activate training-recovery`.
 
@@ -120,11 +129,11 @@ All numbers below come from `results/numbers*.md`; the [one-page report](results
 python3 -m unittest discover tests
 ```
 
-`test_pipeline.py` writes fake Oura files with known built-in effects (hard day: HRV −8 ms, RHR +2 bpm; waking about 2 h earlier before 06:00 practice; a Saturday-only weekday effect; a 4-night fever with faster breathing and the lowest heart rate late in the night; naps that make falling asleep 10 min slower, and dozing before bed that must not count as a nap) and checks that the analysis finds them. It also runs the full pipeline and checks that every figure listed in `plots.py` is drawn. `test_oura_script.py` runs the downloader against a fake Oura server. Neither needs real data or a network.
+`test_pipeline.py` writes fake Oura files with known built-in effects (hard day: HRV −8 ms, RHR +2 bpm; waking about 2 h earlier before 06:00 practice; a Saturday-only weekday effect; a 4-night fever with faster breathing and the lowest heart rate late in the night; naps that make falling asleep 10 min slower, and dozing before bed that must not count as a nap) and checks that the analysis finds them. It also runs the full pipeline, report included, and checks that every figure listed in `plots.py` is drawn. A second run uses a different week with no holiday and no meets, as for someone else's data, and checks that every script still runs and the report says there is no control. `test_oura_script.py` runs the downloader against a fake Oura server. Neither needs real data or a network.
 
 ## Folder layout
 
-```
+```text
 Povilas_Slizius/
 ├── README.md                  project description, how to run, results
 ├── config.json                all settings: dates, training week, thresholds, seed
@@ -158,6 +167,7 @@ Povilas_Slizius/
 │   ├── plots.py           5   draws the 23 figures
 │   ├── report.py          6   writes the one-page report
 │   ├── daylight.py            helper: day length in Vilnius
+│   ├── week.py                helper: the training week from config.json
 │   └── oura_script.py         downloads the Oura data (separate step)
 │
 ├── results/
@@ -173,9 +183,21 @@ Povilas_Slizius/
 │
 └── tests/
     ├── make_fake_data.py      fake Oura data with known effects
-    ├── test_pipeline.py       10 checks: does the analysis find them?
+    ├── test_pipeline.py       11 checks: does the analysis find them?
     └── test_oura_script.py    2 checks: downloader vs a fake Oura server
 ```
+
+## Running it on someone else's Oura data
+
+Work in a copy of the folder, because a run overwrites `data/raw/oura/` and `results/`.
+
+1. Get Oura access for that person (see the next section) and put their Client ID and Secret into `.env`.
+2. In `config.json`, set their dates (`oura.start_date`, `end_date`), their week (`training.usual_week`: `hard`, `double` or `rest` for each day), their morning practices (`morning_practice`), a period without training if there was one (`no_training`, or `[]`), their sport as Oura names it (`swim_activity`, e.g. `running`), their city's `latitude`, and `model.test_from` (about two thirds into their date range).
+3. Replace `data/raw/meets.csv` with their competitions, or keep only the header line.
+4. `python3 scripts/oura_script.py --login` downloads their data. `--login` makes them log in, instead of reusing the saved login in `.secrets/`.
+5. `bash scripts/rebuild.sh`.
+
+Without a period free of training the analysis still runs, but there is no control for weekday effects, and the report says so. It needs at least a few months of data: the baseline needs 14 earlier nights, and the model needs nights on both sides of `test_from`. Some figure titles and the report's wording (swimming, the Saturday-Sunday-Monday weekend in `fig03`) are written for my week.
 
 ## Getting the Oura data again (optional)
 

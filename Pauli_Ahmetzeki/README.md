@@ -1,5 +1,17 @@
 # Chlamydia Notification Rates and Healthcare Expenditure Across EU/EEA Countries
 
+## Contents
+
+- [Project information](#1-project-information)
+- [Research questions](#3-research-questions)
+- [Data sources](#4-data-sources)
+- [Project structure](#7-project-structure)
+- [Environment setup](#8-environment-setup)
+- [Reproducibility and automation](#9-reproducibility-and-automation)
+- [Development log](#11-development-log)
+- [Data attribution and reuse conditions](#12-data-attribution-and-reuse-conditions)
+- [Project status](#13-project-status)
+
 ## 1. Project information
 
 - Author: Pauli Ahmetzeki
@@ -29,17 +41,17 @@ Is there an association between healthcare expenditure as a percentage of GDP an
 - Is GDP per capita associated with reported chlamydia notification rates?
 - What limitations should be considered when interpreting international differences in reported notification rates?
 
-## 4. Planned data sources
+## 4. Data sources
 
 | Data | Source | Status |
 |---|---|---|
-| Chlamydia notification rates | European Centre for Disease Prevention and Control (ECDC) | Collected; verification ongoing |
-| Healthcare expenditure | Eurostat | Collected; verification ongoing |
-| GDP per capita | Eurostat | Collected; verification ongoing |
+| Chlamydia notification rates | European Centre for Disease Prevention and Control (ECDC) | Collected; transcription validated |
+| Healthcare expenditure | Eurostat | Collected; integrity and coverage checked; quality flags pending |
+| GDP per capita | Eurostat | Collected; integrity and coverage checked; quality flags pending |
 
-The provisional analysis year is 2023, selected after comparing coverage for 2023 and 2024.
+The selected primary analysis year is 2023, following coverage comparison with 2024. The supplementary 2024 analysis remains pending.
 
-## 5. Planned methodology
+## 5. Analysis methodology and workflow
 
 1. Obtain publicly available datasets.
 2. Examine their structure and variables.
@@ -77,6 +89,7 @@ These tools were selected because they are widely used, openly available and sui
 Pauli_Ahmetzeki/
 ├── data/
 │   ├── raw/
+│   ├── reference/
 │   └── processed/
 ├── scripts/
 ├── results/
@@ -91,6 +104,7 @@ Pauli_Ahmetzeki/
 ```
 
 - `data/raw/`: Original, unmodified datasets.
+- `data/reference/`: Country code mapping and Norwegian investigation snapshot.
 - `data/processed/`: Cleaned and merged datasets.
 - `scripts/`: Python analysis scripts.
 - `results/`: Generated analytical outputs.
@@ -190,7 +204,7 @@ Completed activities:
 **Decisions:**
 
 - Python was selected as the primary analysis language.
-- Healthcare expenditure per capita was selected as the primary explanatory variable.
+- Healthcare expenditure per capita was selected as the preliminary primary explanatory variable (superseded on Day 2 by expenditure as a percentage of GDP).
 - GDP per capita will be considered as a secondary explanatory variable.
 - The analysis year remains undecided until the datasets are examined.
 - Raw datasets will be preserved without modification.
@@ -2812,6 +2826,8 @@ These maintenance operations did not change the
 scientific methodology, analytical dataset or
 statistical observations.
 
+The maintenance commit `27d1834` (Day 3: Complete documentation and resolve formatting warnings) was pushed successfully. The remote URL and clean working tree were confirmed.
+
 ### Day 4 — Descriptive Statistical Analysis
 
 #### 1. Objectives
@@ -4007,8 +4023,1437 @@ git push origin main
 git status
 ```
 
-Actual commit and synchronisation results:
-Pending verification.
+##### Actual Commit and Synchronisation Results
+
+Day 4 was successfully committed and pushed to
+the remote GitHub repository.
+
+Commit identifier:
+
+`4bd5e24`
+
+Commit message:
+
+`Day 4: Implement descriptive statistics and automated statistical tests`
+
+Verification command:
+
+```bash
+git log --oneline -3
+```
+
+Actual output:
+
+```text
+4bd5e24 (HEAD -> main, origin/main, origin/HEAD) Day 4: Implement descriptive statistics and automated statistical tests
+27d1834 Day 3: Complete documentation and resolve formatting warnings
+1087bee Day 3: Validate source data, build cleaning pipeline and add automated tests
+```
+
+The local and remote branch references pointed to
+the same Day 4 commit.
+
+Day 4 was therefore successfully completed.
+
+### Day 5 — Data Visualisation
+
+#### 1. Objectives
+
+The objective of Day 5 was to develop reproducible
+scientific visualisations of the validated 2023
+country-level analytical dataset.
+
+Visualisations were designed to examine variable
+distributions, country-level variability, potential
+outliers and preliminary associations between
+healthcare expenditure and reported chlamydia
+notification rates.
+
+#### 2. Visualisation Methodology
+
+Matplotlib was selected as the visualisation library.
+
+The non-interactive Agg backend was used to allow
+figure generation without requiring a graphical
+display.
+
+Seven figure designs were implemented:
+
+| Figure | Purpose |
+|---|---|
+| 01_distributions | Examine distributions of all four analytical variables |
+| 02_boxplots | Examine variability, quartiles and potential outliers |
+| 03_chlamydia_country_ranking | Compare reported chlamydia notification rates |
+| 04_health_expenditure_country_ranking | Compare healthcare expenditure as percentage of GDP |
+| 05_exposure_scatterplots | Explore all three explanatory variables |
+| 06_primary_scatterplot | Visualise the primary research question |
+| 07_primary_scatterplot_log | Supplementary logarithmic-scale visualisation |
+
+Histograms were generated using seven bins for
+each analytical variable.
+
+Mean and median reference lines were included.
+
+Box plots used the conventional 1.5 × IQR rule.
+
+Country rankings were displayed as horizontal
+bar charts.
+
+Lithuania was highlighted for local context without
+changing the analytical weighting of observations.
+
+The primary scatter plot retained the original
+linear measurement scales.
+
+A supplementary logarithmic vertical axis was
+included because chlamydia notification rates
+demonstrated substantial positive skewness.
+
+Logarithmic visualisation was permitted only when
+all outcome observations were strictly positive.
+
+No observations were removed or modified to
+produce the visualisations.
+
+Formal correlation coefficients and regression
+analysis were reserved for subsequent analysis.
+
+#### 3. Figure Export and Reproducibility
+
+Each figure was designed to be exported in:
+
+- PNG format at 300 DPI
+- PDF vector format
+
+Figure titles, axis labels, units, observation year,
+analytical sample size and source attribution were
+included.
+
+Reusable Python functions were implemented to
+maintain consistent formatting and reduce
+duplicated code.
+
+#### 4. Implementation
+
+Script:
+
+`scripts/create_visualisations.py`
+
+Input files:
+
+- `config.json`
+- `data/processed/analysis_dataset.csv`
+
+Output directory:
+
+`results/figures/`
+
+Execution commands:
+
+```bash
+python scripts/create_visualisations.py
+ls -lh results/figures/
+find results/figures -name '*.png' | wc -l
+find results/figures -name '*.pdf' | wc -l
+open results/figures/
+```
+
+#### 5. Source Code
+
+<details>
+<summary>Day 5 source code: scripts/create_visualisations.py</summary>
+
+```python
+
+import json
+from pathlib import Path
+
+import matplotlib
+
+# Use a non-interactive backend for reproducible
+# figure generation, including automated rebuilds.
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+
+# --------------------------------------------------
+# 1. Load configuration and analytical dataset
+# --------------------------------------------------
+
+ROOT = Path(__file__).resolve().parents[1]
+
+with open(ROOT / "config.json", encoding="utf-8") as file:
+    config = json.load(file)
+
+YEAR = config["analysis_year"]
+
+PROCESSED = ROOT / config["processed_data_directory"]
+FIGURES = ROOT / config["figures_directory"]
+
+FIGURES.mkdir(parents=True, exist_ok=True)
+
+df = pd.read_csv(
+    PROCESSED / "analysis_dataset.csv"
+)
+
+OUTCOME = config["outcome"]
+PRIMARY = config["primary_exposure"]
+
+EXPOSURES = [
+    PRIMARY,
+    *config["secondary_exposures"]
+]
+
+VARIABLES = [
+    OUTCOME,
+    *EXPOSURES
+]
+
+N = len(df)
+
+assert df["year"].eq(YEAR).all()
+assert df["geo"].is_unique
+assert df[VARIABLES].notna().all().all()
+
+
+# --------------------------------------------------
+# 2. Figure labels and styling
+# --------------------------------------------------
+
+LABELS = {
+    "chlamydia_rate":
+        "Chlamydia notification rate",
+    "health_pct_gdp":
+        "Healthcare expenditure (% GDP)",
+    "health_eur_capita":
+        "Healthcare expenditure per capita",
+    "gdp_eur_capita":
+        "GDP per capita"
+}
+
+AXIS_LABELS = {
+    "chlamydia_rate":
+        "Notifications per 100,000 population",
+    "health_pct_gdp":
+        "Healthcare expenditure (% GDP)",
+    "health_eur_capita":
+        "Healthcare expenditure (EUR per inhabitant)",
+    "gdp_eur_capita":
+        "GDP (EUR per inhabitant)"
+}
+
+SOURCE = (
+    "Sources: ECDC Annual Epidemiological Report "
+    "2024, Table 1; Eurostat tps00207 and nama_10_pc."
+)
+
+SUBTITLE = (
+    f"EU/EEA complete-case dataset | "
+    f"{YEAR} | n = {N} countries"
+)
+
+plt.rcParams.update({
+    "font.size": 10,
+    "axes.titlesize": 12,
+    "axes.labelsize": 10,
+    "figure.titlesize": 15,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "savefig.dpi": 300
+})
+
+generated_files = []
+
+
+# --------------------------------------------------
+# 3. Reusable figure-saving function
+# --------------------------------------------------
+
+def save_figure(fig, filename, title):
+
+    fig.suptitle(
+        title,
+        fontweight="bold",
+        y=0.99
+    )
+
+    fig.text(
+        0.5,
+        0.915,
+        SUBTITLE,
+        ha="center",
+        fontsize=9
+    )
+
+    fig.text(
+        0.02,
+        0.015,
+        SOURCE,
+        fontsize=8,
+        ha="left",
+        wrap=True
+    )
+
+    fig.tight_layout(
+        rect=[0, 0.055, 1, 0.87]
+    )
+
+    for extension in ["png", "pdf"]:
+
+        path = FIGURES / (
+            f"{filename}.{extension}"
+        )
+
+        fig.savefig(
+            path,
+            dpi=300,
+            bbox_inches="tight",
+            facecolor="white"
+        )
+
+        generated_files.append(path)
+
+        print("Generated:", path.name)
+
+    plt.close(fig)
+
+
+# --------------------------------------------------
+# 4. Figure 1: Histograms
+# --------------------------------------------------
+
+fig, axes = plt.subplots(
+    2,
+    2,
+    figsize=(12, 9)
+)
+
+for ax, variable in zip(
+    axes.flat,
+    VARIABLES
+):
+
+    values = df[variable]
+
+    ax.hist(
+        values,
+        bins=7,
+        edgecolor="white",
+        alpha=0.85
+    )
+
+    ax.axvline(
+        values.mean(),
+        color="#B45309",
+        linestyle="--",
+        linewidth=1.8,
+        label=f"Mean: {values.mean():,.2f}"
+    )
+
+    ax.axvline(
+        values.median(),
+        color="#1F2937",
+        linestyle=":",
+        linewidth=2,
+        label=f"Median: {values.median():,.2f}"
+    )
+
+    ax.set_title(LABELS[variable])
+
+    ax.set_xlabel(AXIS_LABELS[variable])
+    ax.set_ylabel("Number of countries")
+
+    ax.legend(fontsize=8)
+
+    ax.grid(
+        axis="y",
+        alpha=0.2
+    )
+
+save_figure(
+    fig,
+    "01_distributions",
+    "Distributions of analytical variables"
+)
+
+
+# --------------------------------------------------
+# 5. Figure 2: Box plots
+# --------------------------------------------------
+
+fig, axes = plt.subplots(
+    2,
+    2,
+    figsize=(12, 8)
+)
+
+for ax, variable in zip(
+    axes.flat,
+    VARIABLES
+):
+
+    values = df[variable]
+
+    ax.boxplot(
+        values,
+        orientation="horizontal",
+        whis=1.5,
+        showmeans=True,
+        patch_artist=True,
+        widths=0.4
+    )
+
+    ax.set_title(LABELS[variable])
+
+    ax.set_xlabel(AXIS_LABELS[variable])
+
+    ax.set_yticks([])
+
+    ax.grid(
+        axis="x",
+        alpha=0.2
+    )
+fig.text(
+    0.5,
+    0.875,
+    "Orange line: median | Green triangle: mean | "
+    "Circles: potential outliers",
+    ha="center",
+    fontsize=9
+)
+save_figure(
+    fig,
+    "02_boxplots",
+    "Variability and potential outliers"
+)
+
+
+# --------------------------------------------------
+# 6. Reusable country-ranking function
+# --------------------------------------------------
+
+def country_ranking(
+    variable,
+    filename,
+    title
+):
+
+    ranked = df.sort_values(
+        variable,
+        ascending=True
+    )
+
+    fig, ax = plt.subplots(
+        figsize=(11, 10)
+    )
+
+    bars = ax.barh(
+        ranked["country"],
+        ranked[variable]
+    )
+
+    # Highlight Lithuania for local context.
+    for bar, geo in zip(
+        bars,
+        ranked["geo"]
+    ):
+
+        if geo == "LT":
+
+            bar.set_hatch("///")
+            bar.set_edgecolor("black")
+
+    numberformat = (
+        "%.2f" if variable == PRIMARY else "%.1f"
+    )
+    ax.bar_label(
+        bars,
+        fmt=numberformat,
+        padding=3,
+        fontsize=8
+    )
+
+    ax.set_xlabel(
+        AXIS_LABELS[variable]
+    )
+
+    ax.set_xlim(
+        0,
+        ranked[variable].max() * 1.18
+    )
+
+    ax.grid(
+        axis="x",
+        alpha=0.2
+    )
+
+    ax.set_axisbelow(True)
+
+    save_figure(
+        fig,
+        filename,
+        title
+    )
+
+
+# --------------------------------------------------
+# 7. Figure 3: Chlamydia country ranking
+# --------------------------------------------------
+
+country_ranking(
+    OUTCOME,
+    "03_chlamydia_country_ranking",
+    "Reported chlamydia notifications rates by country"
+)
+
+
+# --------------------------------------------------
+# 8. Figure 4: Healthcare expenditure ranking
+# --------------------------------------------------
+
+country_ranking(
+    PRIMARY,
+    "04_health_expenditure_country_ranking",
+    "Healthcare expenditure as a percentage of GDP"
+)
+
+
+# --------------------------------------------------
+# 9. Reusable scatter plot function
+# --------------------------------------------------
+
+def draw_scatter(
+    ax,
+    exposure,
+    label_countries=False
+):
+    other_countries = df.loc[
+        df["geo"] != "LT"
+    ]
+    ax.scatter(
+        other_countries[exposure],
+        other_countries[OUTCOME],
+        s=45,
+        alpha=0.75
+    )
+
+    lithuania = df.loc[
+        df["geo"] == "LT"
+    ]
+
+    ax.scatter(
+        lithuania[exposure],
+        lithuania[OUTCOME],
+        marker="D",
+        s=75,
+        edgecolor="black",
+        label="Lithuania"
+    )
+
+    ax.set_xlabel(
+        AXIS_LABELS[exposure]
+    )
+
+    ax.set_ylabel(
+        AXIS_LABELS[OUTCOME]
+    )
+
+    ax.grid(alpha=0.2)
+
+    ax.set_axisbelow(True)
+
+
+    if label_countries:
+
+        selected = [
+            "DK",
+            "IS",
+            "LT",
+            "RO",
+            "LI",
+            "LU",
+            "IE",
+            "FI",
+            "SE"
+        ]
+
+        for _, row in df.iterrows():
+
+            if row["geo"] in selected:
+
+                ax.annotate(
+                    row["geo"],
+                    (
+                        row[exposure],
+                        row[OUTCOME]
+                    ),
+                    xytext=(
+                        (-16, -14)
+                        if row["geo"] == "LT"
+                        else (5, 5)
+                    ),
+                    textcoords="offset points",
+                    fontsize=8
+                )
+
+
+
+# --------------------------------------------------
+# 10. Figure 5: All explanatory variables
+# --------------------------------------------------
+
+fig, axes = plt.subplots(
+    1,
+    3,
+    figsize=(16, 6)
+)
+
+for ax, exposure in zip(
+    axes,
+    EXPOSURES
+):
+
+    draw_scatter(
+        ax,
+        exposure
+    )
+
+    ax.set_title(
+        LABELS[exposure]
+    )
+
+save_figure(
+    fig,
+    "05_exposure_scatterplots",
+    "Exploratory associations with chlamydia notifications"
+)
+
+
+# --------------------------------------------------
+# 11. Figure 6: Primary research question
+# --------------------------------------------------
+
+fig, ax = plt.subplots(
+    figsize=(10, 7)
+)
+
+draw_scatter(
+    ax,
+    PRIMARY,
+    label_countries=True
+)
+
+save_figure(
+    fig,
+    "06_primary_scatterplot",
+    "Healthcare expenditure and chlamydia notifications"
+)
+
+
+# --------------------------------------------------
+# 12. Figure 7: Supplementary logarithmic scale
+# --------------------------------------------------
+
+if (df[OUTCOME] > 0).all():
+
+    fig, ax = plt.subplots(
+        figsize=(10, 7)
+    )
+
+    draw_scatter(
+        ax,
+        PRIMARY,
+        label_countries=True
+    )
+
+    ax.set_yscale("log")
+
+    ax.set_ylabel(
+        "Notifications per 100,000 population "
+        "(logarithmic scale)"
+    )
+
+    save_figure(
+        fig,
+        "07_primary_scatterplot_log",
+        "Healthcare expenditure and chlamydia notifications"
+    )
+
+else:
+
+    print(
+        "Logarithmic figure skipped: "
+        "non-positive notification rates detected."
+    )
+
+
+# --------------------------------------------------
+# 13. Validate generated figures
+# --------------------------------------------------
+
+for path in generated_files:
+
+    assert path.is_file()
+    assert path.stat().st_size > 0
+
+print()
+print("=" * 60)
+print("VISUALISATION SUMMARY")
+print("=" * 60)
+print("Analysis year:", YEAR)
+print("Countries included:", N)
+print("Files generated:", len(generated_files))
+print("Output directory:", FIGURES)
+print("Visualisation generation completed.")
+```
+
+</details>
+
+#### 6. Generated Figures
+
+The visualisation script was executed successfully
+using:
+
+```bash
+python scripts/create_visualisations.py
+```
+
+Actual initial execution output:
+
+```text
+Generated: 01_distributions.png
+Generated: 01_distributions.pdf
+Generated: 02_boxplots.png
+Generated: 02_boxplots.pdf
+Generated: 03_chlamydia_country_ranking.png
+Generated: 03_chlamydia_country_ranking.pdf
+Generated: 04_health_expenditure_country_ranking.png
+Generated: 04_health_expenditure_country_ranking.pdf
+Generated: 05_exposure_scatterplots.png
+Generated: 05_exposure_scatterplots.pdf
+Generated: 06_primary_scatterplot.png
+Generated: 06_primary_scatterplot.pdf
+Generated: 07_primary_scatterplot_log.png
+Generated: 07_primary_scatterplot_log.pdf
+
+============================================================
+VISUALISATION SUMMARY
+============================================================
+Analysis year: 2023
+Countries included: 23
+Files generated: 14
+Output directory: /Users/pauliahmetzeki/2026_FF_Student_Projects/Pauli_Ahmetzeki/results/figures
+Visualisation generation completed.
+```
+
+The output directory above reflects the original
+local execution environment. The script constructs
+paths dynamically and does not require this
+specific absolute path.
+
+##### Output File Verification
+
+Commands:
+
+```bash
+ls -lh results/figures/
+find results/figures -name '*.png' | wc -l
+find results/figures -name '*.pdf' | wc -l
+```
+
+Actual file counts:
+
+```text
+7
+7
+```
+
+Initial generated file sizes:
+
+| Figure | PNG | PDF |
+|---|---:|---:|
+| 01_distributions | 303 KB | 31 KB |
+| 02_boxplots | 185 KB | 29 KB |
+| 03_chlamydia_country_ranking | 218 KB | 32 KB |
+| 04_health_expenditure_country_ranking | 218 KB | 31 KB |
+| 05_exposure_scatterplots | 233 KB | 32 KB |
+| 06_primary_scatterplot | 154 KB | 31 KB |
+| 07_primary_scatterplot_log | 165 KB | 31 KB |
+
+These are approximate file sizes reported by
+the terminal before visual formatting revisions.
+
+All seven figure designs were visually inspected.
+
+The output directory was opened using:
+
+```bash
+open results/figures/
+```
+
+##### Figure Gallery
+
+<details>
+<summary>Figure 1 — Distributions</summary>
+
+![Distributions](results/figures/01_distributions.png)
+
+</details>
+
+<details>
+<summary>Figure 2 — Box plots</summary>
+
+![Box plots](results/figures/02_boxplots.png)
+
+</details>
+
+<details>
+<summary>Figure 3 — Chlamydia notification rates</summary>
+
+![Chlamydia notification rates](results/figures/03_chlamydia_country_ranking.png)
+
+</details>
+
+<details>
+<summary>Figure 4 — Healthcare expenditure</summary>
+
+![Healthcare expenditure](results/figures/04_health_expenditure_country_ranking.png)
+
+</details>
+
+<details>
+<summary>Figure 5 — Exploratory scatter plots</summary>
+
+![Exploratory scatter plots](results/figures/05_exposure_scatterplots.png)
+
+</details>
+
+<details>
+<summary>Figure 6 — Primary scatter plot</summary>
+
+![Primary scatter plot](results/figures/06_primary_scatterplot.png)
+
+</details>
+
+<details>
+<summary>Figure 7 — Logarithmic scatter plot</summary>
+
+![Logarithmic scatter plot](results/figures/07_primary_scatterplot_log.png)
+
+</details>
+
+#### 7. Interpretation of Visual Findings
+
+##### Distribution of Analytical Variables
+
+The chlamydia notification rate demonstrated
+substantial positive skewness, with a mean of
+117.97 and a median of 21.90 notifications per
+100,000 population.
+
+Healthcare expenditure as a percentage of GDP
+demonstrated considerably less skewness.
+
+Healthcare expenditure per capita and GDP per
+capita exhibited positively skewed distributions.
+
+These observations support the inclusion of
+Spearman's rank correlation alongside Pearson's
+correlation in the subsequent statistical analysis.
+
+##### Potential Outliers
+
+The box plots reproduced the five potential
+outliers identified during Day 4.
+
+Denmark and Iceland were identified as potential
+outliers for chlamydia notification rates.
+
+Ireland, Luxembourg and Liechtenstein were
+identified as potential outliers for GDP per capita.
+
+No observations were excluded on the basis of
+the visualisation findings.
+
+##### Country-Level Comparisons
+
+Denmark demonstrated the highest reported
+chlamydia notification rate among the 23
+included countries, at 625.5 notifications per
+100,000 population.
+
+Romania demonstrated the lowest reported rate,
+at 0.1 notifications per 100,000 population.
+
+Lithuania ranked 15th for reported chlamydia
+notification rates and 16th for healthcare
+expenditure as a percentage of GDP.
+
+Sweden demonstrated the highest healthcare
+expenditure share, at 11.24% of GDP.
+
+Liechtenstein demonstrated the lowest healthcare
+expenditure share, at 5.52% of GDP.
+
+##### Exploratory Associations
+
+The scatter plots demonstrated substantial
+variation in reported notification rates among
+countries with comparable healthcare expenditure
+as a percentage of GDP.
+
+Healthcare expenditure per capita and GDP per
+capita appeared to exhibit clearer positive
+patterns with notification rates.
+
+These observations remain preliminary and
+require formal statistical evaluation.
+
+##### Logarithmic Visualisation
+
+The supplementary logarithmic vertical axis
+improved the visual separation of countries
+with relatively low notification rates.
+
+All 23 outcome observations were strictly
+positive, permitting logarithmic visualisation
+without excluding observations.
+
+The logarithmic axis did not modify the
+underlying analytical dataset.
+
+##### Epidemiological Interpretation
+
+Reported chlamydia notification rates do not
+directly measure true disease prevalence or
+incidence.
+
+Differences in diagnostic access, testing
+policies, screening practices and surveillance
+systems may contribute to differences in
+reported notification rates.
+
+Greater healthcare expenditure could potentially
+be associated with improved case detection
+and reporting.
+
+This mechanism remains a hypothesis and cannot
+be established through the present visualisations.
+
+The ecological, cross-sectional study design
+does not permit causal conclusions.
+
+#### 8. Automated Visualisation Testing
+
+A dedicated automated testing module was
+implemented:
+
+`tests/test_visualisations.py`
+
+The purpose was to verify that the visualisation
+pipeline generates the expected output files
+from the validated analytical dataset.
+
+The test fixture executes source validation,
+data cleaning and visualisation generation.
+
+Previously generated files at known output
+paths are removed before regeneration to prevent
+stale outputs from producing false-positive tests.
+
+Eight automated tests were implemented.
+
+| Test | Purpose |
+|---|---|
+| test_expected_png_count | Verify PNG output count |
+| test_expected_pdf_count | Verify PDF output count |
+| test_expected_figure_names | Verify expected filenames |
+| test_nonempty_figure_files | Detect empty files |
+| test_png_file_format | Verify PNG binary signature |
+| test_pdf_file_format | Verify PDF binary signature |
+| test_png_readability_and_dimensions | Verify PNG decoding and dimensions |
+| test_visualisation_dataset | Verify analytical dataset properties |
+
+Testing commands:
+
+```bash
+python -m pytest tests/test_visualisations.py -v
+python -m pytest tests/ -v
+```
+
+Expected total number of automated tests: 31.
+
+##### Testing Source Code
+
+<details>
+<summary>Day 5 source code: tests/test_visualisations.py</summary>
+
+```python
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.image as mpimg
+import pandas as pd
+import pytest
+
+
+# --------------------------------------------------
+# 1. Load configuration
+# --------------------------------------------------
+
+ROOT = Path(__file__).resolve().parents[1]
+
+with open(ROOT / "config.json", encoding="utf-8") as file:
+    CONFIG = json.load(file)
+
+FIGURES = ROOT / CONFIG["figures_directory"]
+
+PROCESSED = ROOT / CONFIG["processed_data_directory"]
+
+YEAR = CONFIG["analysis_year"]
+
+OUTCOME = CONFIG["outcome"]
+
+
+# --------------------------------------------------
+# 2. Generate figures before testing
+# --------------------------------------------------
+
+@pytest.fixture(scope="session")
+def figure_outputs():
+
+    subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "validate_ecdc.py")
+        ],
+        cwd=ROOT,
+        check=True
+    )
+
+    subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "clean_data.py")
+        ],
+        cwd=ROOT,
+        check=True
+    )
+
+    dataset = pd.read_csv(
+        PROCESSED / "analysis_dataset.csv"
+    )
+
+    expected_stems = [
+        "01_distributions",
+        "02_boxplots",
+        "03_chlamydia_country_ranking",
+        "04_health_expenditure_country_ranking",
+        "05_exposure_scatterplots",
+        "06_primary_scatterplot"
+    ]
+
+    if (dataset[OUTCOME] > 0).all():
+
+        expected_stems.append(
+            "07_primary_scatterplot_log"
+        )
+
+    # Remove only known generated figure files
+    # to prevent old files from passing the tests.
+
+    known_stems = [
+        "01_distributions",
+        "02_boxplots",
+        "03_chlamydia_country_ranking",
+        "04_health_expenditure_country_ranking",
+        "05_exposure_scatterplots",
+        "06_primary_scatterplot",
+        "07_primary_scatterplot_log"
+    ]
+
+    for stem in known_stems:
+
+        for extension in ["png", "pdf"]:
+
+            path = FIGURES / f"{stem}.{extension}"
+
+            path.unlink(missing_ok=True)
+
+    subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "create_visualisations.py")
+        ],
+        cwd=ROOT,
+        check=True
+    )
+
+    return {
+        "dataset": dataset,
+        "expected_stems": expected_stems,
+        "png": sorted(FIGURES.glob("*.png")),
+        "pdf": sorted(FIGURES.glob("*.pdf"))
+    }
+
+
+# --------------------------------------------------
+# 3. Automated tests
+# --------------------------------------------------
+
+def test_expected_png_count(figure_outputs):
+
+    assert len(figure_outputs["png"]) == len(
+        figure_outputs["expected_stems"]
+    )
+
+
+def test_expected_pdf_count(figure_outputs):
+
+    assert len(figure_outputs["pdf"]) == len(
+        figure_outputs["expected_stems"]
+    )
+
+
+def test_expected_figure_names(figure_outputs):
+
+    expected = set(
+        figure_outputs["expected_stems"]
+    )
+
+    png_names = {
+        path.stem
+        for path in figure_outputs["png"]
+    }
+
+    pdf_names = {
+        path.stem
+        for path in figure_outputs["pdf"]
+    }
+
+    assert png_names == expected
+    assert pdf_names == expected
+
+
+def test_nonempty_figure_files(figure_outputs):
+
+    files = (
+        figure_outputs["png"]
+        + figure_outputs["pdf"]
+    )
+
+    for path in files:
+
+        assert path.stat().st_size > 0
+
+
+def test_png_file_format(figure_outputs):
+
+    signature = b"\x89PNG\r\n\x1a\n"
+
+    for path in figure_outputs["png"]:
+
+        with path.open("rb") as file:
+
+            assert file.read(8) == signature
+
+
+def test_pdf_file_format(figure_outputs):
+
+    for path in figure_outputs["pdf"]:
+
+        with path.open("rb") as file:
+
+            assert file.read(5) == b"%PDF-"
+
+
+def test_png_readability_and_dimensions(figure_outputs):
+
+    for path in figure_outputs["png"]:
+
+        image = mpimg.imread(path)
+
+        height, width = image.shape[:2]
+
+        assert width >= 1000
+        assert height >= 1000
+
+
+def test_visualisation_dataset(figure_outputs):
+
+    dataset = figure_outputs["dataset"]
+
+    assert dataset["year"].eq(YEAR).all()
+
+    assert dataset["geo"].is_unique
+
+    variables = [
+        CONFIG["outcome"],
+        CONFIG["primary_exposure"],
+        *CONFIG["secondary_exposures"]
+    ]
+
+    assert dataset[variables].notna().all().all()
+
+    if YEAR == 2023:
+
+        assert len(dataset) == 23
+
+```
+
+</details>
+
+##### Actual Testing Results
+
+The complete automated test suite was executed
+using the following command:
+
+```bash
+python -m pytest tests/ -q
+```
+
+Actual terminal output:
+
+```text
+...............................                                     [100%]
+31 passed in 6.70s
+```
+
+The complete project test suite passed
+successfully.
+
+| Testing category | Passed | Total |
+|---|---:|---:|
+| Data validation, cleaning and merging | 12 | 12 |
+| Descriptive statistical analysis | 11 | 11 |
+| Scientific visualisation | 8 | 8 |
+| Total | 31 | 31 |
+
+No automated test failures were reported.
+
+The visualisation tests regenerated the expected
+figure files from the validated analytical
+dataset.
+
+The increased execution time compared with Day 4
+reflects the additional computational work
+required for generating and verifying the
+visualisation files.
+
+##### Testing Limitations
+
+Automated tests verify output generation,
+expected filenames, basic file format signatures,
+PNG readability and selected dataset properties.
+
+They do not independently establish the scientific
+accuracy of every plotted observation or verify
+the absence of overlapping labels.
+
+Visual inspection remains necessary.
+
+#### 9. Troubleshooting and Technical Maintenance
+
+##### Initial Visual Quality Assessment
+
+All seven figure designs were generated
+successfully and visually inspected.
+
+No major scientific inconsistencies were
+identified during the initial visual review.
+
+Several presentation improvements were identified.
+
+| Issue | Proposed correction |
+|---|---|
+| Insufficient title and subtitle separation | Adjust figure layout coordinates |
+| Histogram reference line contrast | Use contrasting colours |
+| Unexplained box plot symbols | Add explanatory text |
+| Rounded expenditure values | Display two decimal places |
+| Ambiguous notification ranking title | Explicitly identify notification rates |
+| Lithuania annotation near another observation | Adjust annotation offset |
+| Lithuania plotted twice at the same coordinates | Separate Lithuania from other observations |
+| Selected Nordic observations unlabelled | Add Finland and Sweden country codes |
+
+These changes were designed to improve readability
+and scientific communication without modifying
+the underlying analytical dataset.
+
+##### Regeneration
+
+Command:
+
+```bash
+python scripts/create_visualisations.py
+```
+
+The existing generated figures are overwritten
+when the visualisation script is executed again.
+
+Final visual verification:
+Pending review. The documented ranking script contains the title typo "notifications rates"; correct it in the executable script and update the source snapshot after regeneration.
+
+##### README Formatting Warnings
+
+The following command was executed to detect
+whitespace-related formatting issues:
+
+```bash
+git diff --check
+```
+
+Two trailing whitespace warnings were reported
+in README.md.
+
+- Line 4518: trailing whitespace after a closing
+  square bracket.
+- Line 4551: unnecessary whitespace on an
+  otherwise empty line.
+
+These warnings were unrelated to Python execution,
+statistical calculations or data integrity.
+
+The affected lines were identified for manual
+correction using Visual Studio Code.
+
+The verification command was executed again
+following correction:
+
+```bash
+git diff --check
+```
+
+Final verification: No whitespace warnings reported.
+
+#### 10. Final Data Integrity and Output Verification
+
+Following the implementation of the visualisation
+pipeline and automated tests, the integrity of
+the original data snapshots was verified again.
+
+##### Raw Data Integrity
+
+Command:
+
+```bash
+shasum -a 256 -c data/raw/SHA256SUMS.txt
+```
+
+Actual output:
+
+```text
+data/raw/ecdc_chlamydia_2024.pdf: OK
+data/raw/ecdc_chlamydia_table1.csv: OK
+data/raw/eurostat_gdp_per_capita.json: OK
+data/raw/eurostat_health_expenditure_pct_gdp.json: OK
+data/raw/eurostat_health_expenditure_per_capita.json: OK
+```
+
+All five original raw data files retained their
+recorded SHA-256 checksums.
+
+##### Reference Data Integrity
+
+Command:
+
+```bash
+shasum -a 256 -c data/reference/SHA256SUMS.txt
+```
+
+Actual output:
+
+```text
+data/reference/eurostat_norway_investigation.json: OK
+```
+
+The Norwegian healthcare expenditure investigation
+snapshot also retained its recorded checksum.
+
+No modifications to the checked source data
+snapshots were detected.
+
+##### Final Generated Figure Files
+
+Command:
+
+```bash
+ls -lh results/figures/
+```
+
+The following files were present after the
+visualisation revisions and automated testing.
+
+| Filename | Approximate size |
+|---|---:|
+| 01_distributions.pdf | 31 KB |
+| 01_distributions.png | 304 KB |
+| 02_boxplots.pdf | 29 KB |
+| 02_boxplots.png | 198 KB |
+| 03_chlamydia_country_ranking.pdf | 32 KB |
+| 03_chlamydia_country_ranking.png | 220 KB |
+| 04_health_expenditure_country_ranking.pdf | 31 KB |
+| 04_health_expenditure_country_ranking.png | 226 KB |
+| 05_exposure_scatterplots.pdf | 31 KB |
+| 05_exposure_scatterplots.png | 228 KB |
+| 06_primary_scatterplot.pdf | 31 KB |
+| 06_primary_scatterplot.png | 152 KB |
+| 07_primary_scatterplot_log.pdf | 31 KB |
+| 07_primary_scatterplot_log.png | 162 KB |
+
+Total figure designs: 7.
+
+Total PNG files: 7.
+
+Total PDF files: 7.
+
+Total generated figure files: 14.
+
+All figures were generated programmatically
+from the analytical dataset.
+
+The PNG format provides convenient viewing
+and presentation compatibility.
+
+The PDF format provides scalable figures
+suitable for scientific reporting.
+
+The original dataset, analytical year and
+complete-case sample size remained unchanged.
+
+#### 11. Version Control
+
+Planned staging and verification commands (Step 5.23; not yet executed):
+
+```bash
+git add README.md
+git add scripts/create_visualisations.py
+git add tests/test_visualisations.py
+git add results/figures/
+git diff --cached --check
+git diff --cached --stat
+git status --short
+```
+
+Expected: 17 changed or newly added files, subject to verification.
+
+Planned commit and synchronisation (Step 5.24):
+
+```bash
+git commit -m "Day 5: Implement scientific visualisations and automated visualisation tests"
+git pull --rebase origin main
+git push origin main
+git status
+git log --oneline -6
+```
+
+Actual staging, commit and push results: Pending.
+
+---
 
 ## 12. Data Attribution and Reuse Conditions
 
@@ -4089,7 +5534,13 @@ respective copyright and reuse conditions.
 - Complete-case analytical dataset generated.
 - Country exclusion report generated.
 - Initial automated software testing implemented.
-- All 12 automated tests passed.
+- All 12 Day 3 automated tests passed.
+- Descriptive statistical analysis and country rankings generated.
+- Five potential outliers identified and retained.
+- All 23 Day 4 tests passed; commit `4bd5e24` pushed.
+- Seven visualisation designs exported as 14 files.
+- All 31 Day 5 automated tests passed in 6.70 seconds.
+- Final visual review and Day 5 commit remain pending.
 - Final raw data integrity verification completed.
 
 ### Current Analytical Dataset
@@ -4103,8 +5554,8 @@ respective copyright and reuse conditions.
 
 ### Remaining Work
 
-- Descriptive statistical analysis.
-- Data visualisation.
+- Final visual inspection and Day 5 version control.
+- Supplementary 2024 analysis (if feasible).
 - Pearson and Spearman correlation analysis.
 - Sensitivity analysis.
 - Economic observation quality flag assessment.

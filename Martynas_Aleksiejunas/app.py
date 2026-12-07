@@ -1,6 +1,11 @@
 import pandas as pd
 import streamlit as st
+import matplotlib.pyplot as plt
 from data_loader import get_sheet_names, load_data
+from io import BytesIO
+from plotting import papieskim
+
+
 
 st.title("Laboratory data analyzer")
 
@@ -42,6 +47,36 @@ if len(columns) >= 2:
             selected_data[column] = pd.to_numeric(selected_data[column], errors='coerce')
 
         selected_data = selected_data.dropna(subset=[x_column, y_column])
+
+        if selected_data.empty:
+            st.warning("No valid data points to plot after cleaning.")
+        else:
+            st.subheader("Graph")
+
+            plot_type = st.radio("Select plot type", ("scatter", "line"), horizontal=True)
+
+            fig = papieskim(selected_data, x_column, y_column, plot_type)
+            st.pyplot(fig)
+            png_buffer = BytesIO()
+            fig.savefig(png_buffer, format='png', dpi=300, bbox_inches='tight')
+            png_buffer = BytesIO()
+
+            fig.savefig(png_buffer, format='pdf', dpi=300, bbox_inches='tight')
+
+            st.download_button(
+                label="Download plot as PNG",
+                data=png_buffer.getvalue(),
+                file_name=f"{y_column}_vs_{x_column}.png",
+                mime="application/png"
+            )
+
+            st.download_button(
+                label="Download plot as PDF",
+                data=png_buffer.getvalue(),
+                file_name=f"{y_column}_vs_{x_column}.pdf",
+                mime="application/pdf"
+            )
+            plt.close(fig)
 
         st.subheader("Selected data")
         st.dataframe(selected_data)

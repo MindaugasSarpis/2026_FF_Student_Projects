@@ -139,12 +139,18 @@ def save_figure(fig, filename, title):
         path = FIGURES / (
             f"{filename}.{extension}"
         )
-
+        metadata = (
+            {
+            "CreationDate": None,
+            "ModDate": None,
+            }
+        )
         fig.savefig(
             path,
             dpi=300,
             bbox_inches="tight",
-            facecolor="white"
+            facecolor="white",
+            metadata=metadata,
         )
 
         generated_files.append(path)

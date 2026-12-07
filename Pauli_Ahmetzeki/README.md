@@ -4305,12 +4305,18 @@ def save_figure(fig, filename, title):
         path = FIGURES / (
             f"{filename}.{extension}"
         )
-
+        metadata = (
+            {
+            "CreationDate": None,
+            "ModDate": None,
+            }
+        )
         fig.savefig(
             path,
             dpi=300,
             bbox_inches="tight",
-            facecolor="white"
+            facecolor="white",
+            metadata=metadata,
         )
 
         generated_files.append(path)
@@ -4505,7 +4511,7 @@ def country_ranking(
 country_ranking(
     OUTCOME,
     "03_chlamydia_country_ranking",
-    "Reported chlamydia notifications rates by country"
+    "Reported chlamydia notification rates by country"
 )
 
 
@@ -4531,7 +4537,7 @@ def draw_scatter(
 ):
     other_countries = df.loc[
         df["geo"] != "LT"
-    ]
+    ] 
     ax.scatter(
         other_countries[exposure],
         other_countries[OUTCOME],
@@ -4564,7 +4570,7 @@ def draw_scatter(
 
     ax.set_axisbelow(True)
 
-
+    
     if label_countries:
 
         selected = [
@@ -4707,7 +4713,7 @@ print("Countries included:", N)
 print("Files generated:", len(generated_files))
 print("Output directory:", FIGURES)
 print("Visualisation generation completed.")
-```
+
 
 </details>
 
@@ -5295,8 +5301,51 @@ python scripts/create_visualisations.py
 The existing generated figures are overwritten
 when the visualisation script is executed again.
 
-Final visual verification:
-Pending review. The documented ranking script contains the title typo "notifications rates"; correct it in the executable script and update the source snapshot after regeneration.
+##### Final Visual Quality Verification
+
+All seven revised PNG figures were manually
+reviewed following the implementation of the
+visualisation improvements.
+
+The revised figures were compared with their
+original versions.
+
+| Verification criterion | Result |
+|---|---|
+| Distinguishable histogram mean and median lines | Passed |
+| Explanatory boxplot caption | Passed |
+| Correct chlamydia notification rate title | Passed |
+| Healthcare expenditure displayed to two decimal places | Passed |
+| Separation of figure titles and subtitles | Passed |
+| Readable Lithuanian country annotation | Passed |
+| Finland and Sweden annotations | Passed |
+| No visible clipping of labels or source references | Passed |
+| Consistent analytical year and sample size | Passed |
+| Consistent source attribution | Passed |
+
+All seven revised figure designs passed the
+manual visual quality assessment.
+
+Minor remaining cosmetic limitations included
+additional white space between figure titles
+and plotting areas, and closely positioned
+observations in the linear scatterplots.
+
+These limitations were considered acceptable
+and did not affect the analytical results.
+
+The revised visualisations were accepted as
+the final Day 5 figure designs.
+
+The visualisation modifications did not change
+the analytical dataset, variable definitions,
+country inclusion criteria or statistical
+calculations.
+
+Manual visual verification complements the
+automated tests because file-generation tests
+cannot independently establish the readability
+of scientific figures.
 
 ##### README Formatting Warnings
 
@@ -5425,33 +5474,310 @@ suitable for scientific reporting.
 The original dataset, analytical year and
 complete-case sample size remained unchanged.
 
-#### 11. Version Control
+#### 11. Final Post-Revision Verification
 
-Planned staging and verification commands (Step 5.23; not yet executed):
+Following the final visual quality assessment,
+the repository status, automated tests and
+source data integrity were checked again.
 
-```bash
-git add README.md
-git add scripts/create_visualisations.py
-git add tests/test_visualisations.py
-git add results/figures/
-git diff --cached --check
-git diff --cached --stat
-git status --short
-```
+##### Repository Verification
 
-Expected: 17 changed or newly added files, subject to verification.
-
-Planned commit and synchronisation (Step 5.24):
+The following commands were executed:
 
 ```bash
-git commit -m "Day 5: Implement scientific visualisations and automated visualisation tests"
-git pull --rebase origin main
-git push origin main
+pwd
 git status
 git log --oneline -6
+git remote -v
+git ls-files results/figures/
+git ls-files scripts/create_visualisations.py
+git ls-files tests/test_visualisations.py
+git log -1 --oneline -- README.md
 ```
 
-Actual staging, commit and push results: Pending.
+The Day 5 implementation commit was confirmed:
+
+```text
+79afd41 Day 5: Implement scientific visualisations and automated visualisation tests
+```
+
+The local main branch was aligned with origin/main.
+
+The working tree was clean before the final
+verification procedure.
+
+All 14 generated figure files, the visualisation
+script and the automated visualisation test script
+were confirmed to be tracked by Git.
+
+##### Final Automated Testing
+
+The following commands were executed:
+
+```bash
+python -m pytest tests/ -q
+shasum -a 256 -c data/raw/SHA256SUMS.txt
+shasum -a 256 -c data/reference/SHA256SUMS.txt
+git diff --check
+git status --short --untracked-files=all
+```
+
+The automated testing result was:
+
+```text
+31 passed in 6.26s
+```
+
+| Test category | Passed |
+|---|---:|
+| Data pipeline tests | 12 |
+| Descriptive statistics tests | 11 |
+| Visualisation tests | 8 |
+| Total | 31 |
+
+All automated tests passed successfully.
+
+##### Final Data Integrity Verification
+
+```text
+data/raw/ecdc_chlamydia_2024.pdf: OK
+data/raw/ecdc_chlamydia_table1.csv: OK
+data/raw/eurostat_gdp_per_capita.json: OK
+data/raw/eurostat_health_expenditure_pct_gdp.json: OK
+data/raw/eurostat_health_expenditure_per_capita.json: OK
+data/reference/eurostat_norway_investigation.json: OK
+```
+
+All six recorded SHA-256 checksum
+verifications passed successfully.
+
+No whitespace warnings were reported.
+
+##### PDF Reproducibility Investigation
+
+Following automated testing, Git reported modifications
+to README.md and all seven generated PDF figures.
+
+No modifications were reported for the corresponding
+seven PNG figures.
+
+Automatically generated PDF metadata, particularly
+creation timestamps, was identified as a possible
+explanation.
+
+###### Metadata Inspection
+
+The following command was executed:
+
+```bash
+python - <<'PY'
+import re
+from pathlib import Path
+
+path = Path("results/figures/01_distributions.pdf")
+content = path.read_bytes()
+
+for field in [b"CreationDate", b"ModDate", b"Creator", b"Producer"]:
+    match = re.search(
+        rb"/" + field + rb"\s*\((.*?)\)",
+        content
+    )
+
+    if match:
+        print(field.decode(), ":", match.group(1).decode(errors="replace"))
+    else:
+        print(field.decode(), ": Not found")
+PY
+```
+
+The metadata inspection produced the following results:
+
+| Metadata field | Result |
+|---|---|
+| CreationDate | Automatically generated timestamp present |
+| ModDate | Not found |
+| Creator | Matplotlib v3.11.2 |
+| Producer | Matplotlib PDF backend v3.11.2 |
+
+The presence of an automatically generated creation
+timestamp was confirmed.
+
+The exact timestamp is omitted from this development
+record to maintain the Day-based documentation format.
+
+###### Implementation of Deterministic PDF Metadata
+
+The following file was modified:
+
+`scripts/create_visualisations.py`
+
+The `save_figure()` function was updated to suppress
+automatically generated PDF creation and modification
+timestamps.
+
+The following code was implemented within the figure
+export loop:
+
+```python
+metadata = (
+    {
+        "CreationDate": None,
+        "ModDate": None,
+    }
+    if extension == "pdf"
+    else None
+)
+
+fig.savefig(
+    path,
+    dpi=300,
+    bbox_inches="tight",
+    facecolor="white",
+    metadata=metadata,
+)
+```
+
+The metadata modification was applied exclusively
+to PDF exports.
+
+PNG export behaviour remained unchanged.
+
+The modification did not alter the analytical dataset,
+statistical calculations or intended visual appearance
+of the generated figures.
+
+###### Troubleshooting: Python Syntax Error
+
+During the initial execution following the metadata
+modification, the following error occurred:
+
+```text
+File "scripts/create_visualisations.py", line 152
+    facecolor="white"
+              ^^^^^^^
+SyntaxError: invalid syntax. Perhaps you forgot a comma?
+```
+
+The error was caused by a missing comma between
+keyword arguments in the `fig.savefig()` function.
+
+The incorrect code was:
+
+```python
+facecolor="white"
+metadata=metadata,
+```
+
+The corrected code was:
+
+```python
+facecolor="white",
+metadata=metadata,
+```
+
+The script was saved and executed again successfully.
+
+The initial checksum comparison was not considered
+valid because both script executions failed before
+generating new figure files.
+
+Identical checksums from previously existing files
+cannot establish successful reproducibility.
+
+###### Repeated Execution and Checksum Comparison
+
+Following correction of the syntax error, the
+following commands were executed successfully:
+
+```bash
+python scripts/create_visualisations.py
+
+shasum -a 256 results/figures/*.png results/figures/*.pdf \
+> /tmp/cern_figures_first_run.txt
+
+python scripts/create_visualisations.py
+
+shasum -a 256 results/figures/*.png results/figures/*.pdf \
+> /tmp/cern_figures_second_run.txt
+
+diff /tmp/cern_figures_first_run.txt \
+/tmp/cern_figures_second_run.txt
+```
+
+Both executions successfully generated all seven
+figure designs in PNG and PDF formats.
+
+The checksum comparison returned no differences.
+
+| Verification criterion | Result |
+|---|---|
+| First successful execution | 14 files generated |
+| Second successful execution | 14 files generated |
+| PNG checksum comparison | Identical |
+| PDF checksum comparison | Identical |
+| Total reproducible figure files | 14 of 14 |
+
+Byte-for-byte reproducibility was demonstrated across
+two successful executions within the current local
+software environment.
+
+Temporary checksum records were stored in `/tmp`
+rather than within the project repository.
+
+###### Post-Correction Automated Testing
+
+The following commands were executed:
+
+```bash
+python -m pytest tests/ -q
+git diff --check
+git status --short --untracked-files=all
+```
+
+The automated testing result was:
+
+```text
+31 passed in 7.40s
+```
+
+All automated tests passed successfully.
+
+No whitespace warnings were reported by
+`git diff --check`.
+
+The following modified files were reported:
+
+```text
+ M README.md
+ M results/figures/01_distributions.pdf
+ M results/figures/02_boxplots.pdf
+ M results/figures/03_chlamydia_country_ranking.pdf
+ M results/figures/04_health_expenditure_country_ranking.pdf
+ M results/figures/05_exposure_scatterplots.pdf
+ M results/figures/06_primary_scatterplot.pdf
+ M results/figures/07_primary_scatterplot_log.pdf
+ M scripts/create_visualisations.py
+```
+
+The PDF modifications were expected because their
+metadata differed from the previously committed
+versions.
+
+No PNG modifications were reported.
+
+###### Reproducibility Limitations
+
+Identical checksums demonstrate reproducibility
+across repeated successful executions within the
+current local environment.
+
+This does not independently establish identical
+outputs across different operating systems,
+Python versions, Matplotlib versions or font
+configurations.
+
+Broader reproducibility verification will be
+performed during fresh-clone testing.
 
 ---
 

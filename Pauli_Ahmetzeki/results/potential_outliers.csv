@@ -1,0 +1,6 @@
+variable,country,geo,year,value,lower_fence,upper_fence,direction
+chlamydia_rate,Denmark,DK,2023,625.5,-246.37500000000003,420.225,High
+chlamydia_rate,Iceland,IS,2023,498.5,-246.37500000000003,420.225,High
+gdp_eur_capita,Ireland,IE,2023,98340.0,-21305.0,92295.0,High
+gdp_eur_capita,Liechtenstein,LI,2023,185840.0,-21305.0,92295.0,High
+gdp_eur_capita,Luxembourg,LU,2023,122970.0,-21305.0,92295.0,High

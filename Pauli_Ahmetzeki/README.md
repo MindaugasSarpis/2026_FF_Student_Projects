@@ -2812,6 +2812,1204 @@ These maintenance operations did not change the
 scientific methodology, analytical dataset or
 statistical observations.
 
+### Day 4 — Descriptive Statistical Analysis
+
+#### 1. Objectives
+
+The objective of Day 4 was to transform the cleaned
+country-level analytical dataset into interpretable
+descriptive statistical results.
+
+The analysis was conducted using the previously
+validated complete-case dataset containing 23 EU/EEA
+countries for the observation year 2023.
+
+#### 2. Environment Verification
+
+Commands:
+
+```bash
+cd ~/2026_FF_Student_Projects/Pauli_Ahmetzeki
+source .venv/bin/activate
+pwd
+which python
+python --version
+git status
+git log --oneline -3
+python -m pytest tests/ -q
+shasum -a 256 -c data/raw/SHA256SUMS.txt
+shasum -a 256 -c data/reference/SHA256SUMS.txt
+```
+
+#### 3. Descriptive Statistical Methodology
+
+The following analytical variables were selected:
+
+| Variable | Analytical role |
+|---|---|
+| chlamydia_rate | Outcome |
+| health_pct_gdp | Primary explanatory variable |
+| health_eur_capita | Secondary explanatory variable |
+| gdp_eur_capita | Additional exploratory explanatory variable |
+
+The following descriptive statistics were calculated:
+
+- Number of observations
+- Arithmetic mean
+- Median
+- Sample standard deviation
+- Minimum
+- Maximum
+- Range
+- First quartile
+- Third quartile
+- Interquartile range
+- Sample skewness
+- Lower and upper outlier fences
+
+All descriptive statistics were calculated at the
+country level without population weighting.
+
+Sample standard deviation was calculated using
+n-1 degrees of freedom (ddof=1).
+
+Quartiles were calculated using the default linear
+interpolation method in pandas.
+
+Potential outliers were identified using the
+1.5 × interquartile range rule.
+
+Lower fence = Q1 - 1.5 × IQR
+
+Upper fence = Q3 + 1.5 × IQR
+
+Potential outliers were flagged but not automatically
+excluded from the analytical dataset.
+
+Country rankings were calculated in descending order.
+Tied observations received the same minimum rank.
+
+Numerical precision was retained in machine-readable
+CSV files. Human-readable reports displayed rounded
+values for readability.
+
+#### 4. Descriptive Statistics Implementation
+
+Script:
+
+`scripts/descriptive_statistics.py`
+
+Input files:
+
+- `config.json`
+- `data/processed/analysis_dataset.csv`
+
+Generated output files:
+
+- `results/descriptive_statistics.csv`
+- `results/country_rankings.csv`
+- `results/potential_outliers.csv`
+- `results/descriptive_summary.txt`
+
+Execution commands:
+
+```bash
+python scripts/descriptive_statistics.py
+wc -l results/*.csv
+cat results/descriptive_summary.txt
+git status --short
+```
+
+#### 5. Source Code
+
+<details>
+<summary>Day 4 source code: scripts/descriptive_statistics.py</summary>
+
+```python
+
+import json
+from pathlib import Path
+
+import pandas as pd
+
+
+# --------------------------------------------------
+# 1. Locate project files and load configuration
+# --------------------------------------------------
+
+ROOT = Path(__file__).resolve().parents[1]
+
+with open(ROOT / "config.json", encoding="utf-8") as file:
+    config = json.load(file)
+
+YEAR = config["analysis_year"]
+
+PROCESSED = ROOT / config["processed_data_directory"]
+RESULTS = ROOT / config["results_directory"]
+
+RESULTS.mkdir(parents=True, exist_ok=True)
+
+VARIABLES = [
+    config["outcome"],
+    config["primary_exposure"],
+    *config["secondary_exposures"]
+]
+
+LABELS = {
+    "chlamydia_rate": "Chlamydia notification rate",
+    "health_pct_gdp": "Healthcare expenditure (% GDP)",
+    "health_eur_capita": "Healthcare expenditure per capita",
+    "gdp_eur_capita": "GDP per capita"
+}
+
+UNITS = {
+    "chlamydia_rate": "Notifications per 100,000 population",
+    "health_pct_gdp": "% GDP",
+    "health_eur_capita": "EUR per inhabitant",
+    "gdp_eur_capita": "EUR per inhabitant"
+}
+
+
+# --------------------------------------------------
+# 2. Load the analytical dataset
+# --------------------------------------------------
+
+df = pd.read_csv(
+    PROCESSED / "analysis_dataset.csv"
+)
+
+assert df["year"].eq(YEAR).all()
+assert df["geo"].is_unique
+assert df[VARIABLES].notna().all().all()
+
+print("DESCRIPTIVE STATISTICAL ANALYSIS")
+print("=" * 60)
+print("Analysis year:", YEAR)
+print("Countries included:", len(df))
+
+
+# --------------------------------------------------
+# 3. Calculate descriptive statistics
+# --------------------------------------------------
+
+summary_rows = []
+
+for variable in VARIABLES:
+
+    values = df[variable]
+
+    q1 = values.quantile(0.25)
+    q3 = values.quantile(0.75)
+
+    iqr = q3 - q1
+
+    lower_fence = q1 - 1.5 * iqr
+    upper_fence = q3 + 1.5 * iqr
+
+    summary_rows.append({
+        "variable": variable,
+        "label": LABELS[variable],
+        "unit": UNITS[variable],
+        "n": values.count(),
+        "mean": values.mean(),
+        "median": values.median(),
+        "standard_deviation": values.std(ddof=1),
+        "minimum": values.min(),
+        "q1": q1,
+        "q3": q3,
+        "maximum": values.max(),
+        "range": values.max() - values.min(),
+        "iqr": iqr,
+        "skewness": values.skew(),
+        "lower_fence": lower_fence,
+        "upper_fence": upper_fence
+    })
+
+summary = pd.DataFrame(summary_rows)
+
+summary.to_csv(
+    RESULTS / "descriptive_statistics.csv",
+    index=False
+)
+
+
+# --------------------------------------------------
+# 4. Generate country rankings
+# --------------------------------------------------
+
+ranking_tables = []
+
+for variable in VARIABLES:
+
+    ranking = df[
+        ["country", "geo", "year", variable]
+    ].copy()
+
+    ranking = ranking.rename(
+        columns={variable: "value"}
+    )
+
+    ranking["variable"] = variable
+    ranking["unit"] = UNITS[variable]
+
+    ranking["rank"] = ranking["value"].rank(
+        method="min",
+        ascending=False
+    ).astype(int)
+
+    ranking = ranking.sort_values(
+        ["rank", "country"]
+    )
+
+    ranking = ranking[
+        [
+            "variable",
+            "rank",
+            "country",
+            "geo",
+            "year",
+            "value",
+            "unit"
+        ]
+    ]
+
+    ranking_tables.append(ranking)
+
+rankings = pd.concat(
+    ranking_tables,
+    ignore_index=True
+)
+
+rankings.to_csv(
+    RESULTS / "country_rankings.csv",
+    index=False
+)
+
+
+# --------------------------------------------------
+# 5. Identify potential outliers
+# --------------------------------------------------
+
+outlier_rows = []
+
+for variable in VARIABLES:
+
+    statistics = summary.loc[
+        summary["variable"] == variable
+    ].iloc[0]
+
+    lower = statistics["lower_fence"]
+    upper = statistics["upper_fence"]
+
+    mask = (
+        (df[variable] < lower)
+        | (df[variable] > upper)
+    )
+
+    for _, row in df.loc[mask].iterrows():
+
+        direction = (
+            "Low" if row[variable] < lower else "High"
+        )
+
+        outlier_rows.append({
+            "variable": variable,
+            "country": row["country"],
+            "geo": row["geo"],
+            "year": YEAR,
+            "value": row[variable],
+            "lower_fence": lower,
+            "upper_fence": upper,
+            "direction": direction
+        })
+
+outliers = pd.DataFrame(
+    outlier_rows,
+    columns=[
+        "variable",
+        "country",
+        "geo",
+        "year",
+        "value",
+        "lower_fence",
+        "upper_fence",
+        "direction"
+    ]
+)
+
+outliers.to_csv(
+    RESULTS / "potential_outliers.csv",
+    index=False
+)
+
+
+# --------------------------------------------------
+# 6. Generate a readable statistical report
+# --------------------------------------------------
+
+report_lines = [
+    "DESCRIPTIVE STATISTICAL ANALYSIS",
+    "=" * 60,
+    f"Analysis year: {YEAR}",
+    f"Countries included: {len(df)}",
+    "",
+    "Unit of analysis: country",
+    "Statistics are unweighted across countries.",
+    "Standard deviation uses n-1 (ddof=1).",
+    "Potential outliers use the 1.5 x IQR rule.",
+    "Potential outliers are retained in the dataset.",
+    ""
+]
+
+for _, row in summary.iterrows():
+
+    report_lines.extend([
+        row["label"],
+        "-" * 60,
+        f"Unit: {row['unit']}",
+        f"Count: {row['n']}",
+        f"Mean: {row['mean']:.2f}",
+        f"Median: {row['median']:.2f}",
+        f"Standard deviation: {row['standard_deviation']:.2f}",
+        f"Minimum: {row['minimum']:.2f}",
+        f"Q1: {row['q1']:.2f}",
+        f"Q3: {row['q3']:.2f}",
+        f"Maximum: {row['maximum']:.2f}",
+        f"Range: {row['range']:.2f}",
+        f"IQR: {row['iqr']:.2f}",
+        f"Skewness: {row['skewness']:.3f}",
+        f"Lower fence: {row['lower_fence']:.2f}",
+        f"Upper fence: {row['upper_fence']:.2f}",
+        ""
+    ])
+
+report_lines.extend([
+    "POTENTIAL OUTLIERS",
+    "=" * 60
+])
+
+if outliers.empty:
+
+    report_lines.append(
+        "No potential outliers identified."
+    )
+
+else:
+
+    report_lines.append(
+        outliers.to_string(index=False)
+    )
+
+report_lines.extend([
+    "",
+    "INTERPRETATION NOTES",
+    "=" * 60,
+    "Country-level averages are not population-weighted.",
+    "Notification rates do not measure true prevalence.",
+    "Potential outliers are not necessarily data errors.",
+    "Descriptive statistics do not establish causality."
+])
+
+report = "\n".join(report_lines) + "\n"
+
+(RESULTS / "descriptive_summary.txt").write_text(
+    report,
+    encoding="utf-8"
+)
+
+print()
+print(report)
+
+
+# --------------------------------------------------
+# 7. Validate generated results
+# --------------------------------------------------
+
+assert len(summary) == len(VARIABLES)
+
+assert summary["n"].eq(len(df)).all()
+
+assert len(rankings) == len(df) * len(VARIABLES)
+
+assert (summary["iqr"] >= 0).all()
+
+assert (summary["standard_deviation"] >= 0).all()
+
+print("Generated files:")
+
+for filename in [
+    "descriptive_statistics.csv",
+    "country_rankings.csv",
+    "potential_outliers.csv",
+    "descriptive_summary.txt"
+]:
+
+    print(RESULTS / filename)
+
+print("\nDescriptive statistical analysis completed.")
+
+```
+
+</details>
+
+#### 6. Execution Results
+
+The descriptive statistical analysis was executed
+successfully using the validated 2023 analytical
+dataset.
+
+The existing 12 automated data pipeline tests passed
+in 0.92 seconds.
+
+All five original raw data files and the additional
+Norwegian investigation response passed their
+SHA-256 integrity checks.
+
+##### Actual Execution Commands
+
+```bash
+python -m pytest tests/ -q
+shasum -a 256 -c data/raw/SHA256SUMS.txt
+shasum -a 256 -c data/reference/SHA256SUMS.txt
+python scripts/descriptive_statistics.py
+wc -l results/*.csv
+git status --short
+```
+
+##### Descriptive Statistical Results
+
+| Statistic | Chlamydia rate | Healthcare expenditure (% GDP) | Healthcare expenditure per capita (EUR) | GDP per capita (EUR) |
+|---|---:|---:|---:|---:|
+| Count | 23 | 23 | 23 | 23 |
+| Mean | 117.97 | 7.95 | 3464.86 | 45842.61 |
+| Median | 21.90 | 7.77 | 2630.33 | 30240.00 |
+| Standard deviation | 174.08 | 1.56 | 2476.29 | 40981.70 |
+| Minimum | 0.10 | 5.52 | 971.51 | 14750.00 |
+| Q1 | 3.60 | 7.05 | 1608.90 | 21295.00 |
+| Q3 | 170.25 | 8.95 | 5420.56 | 49695.00 |
+| Maximum | 625.50 | 11.24 | 10561.66 | 185840.00 |
+| Range | 625.40 | 5.72 | 9590.15 | 171090.00 |
+| IQR | 166.65 | 1.90 | 3811.65 | 28400.00 |
+| Skewness | 1.770 | 0.296 | 1.320 | 2.319 |
+| Lower fence | -246.38 | 4.20 | -4108.58 | -21305.00 |
+| Upper fence | 420.23 | 11.80 | 11138.04 | 92295.00 |
+
+Chlamydia notification rates are expressed as
+reported notifications per 100,000 population.
+
+##### Potential Outliers
+
+| Variable | Country | Country code | Value | Lower fence | Upper fence | Direction |
+|---|---|---|---:|---:|---:|---|
+| chlamydia_rate | Denmark | DK | 625.5 | -246.375 | 420.225 | High |
+| chlamydia_rate | Iceland | IS | 498.5 | -246.375 | 420.225 | High |
+| gdp_eur_capita | Ireland | IE | 98340.0 | -21305.000 | 92295.000 | High |
+| gdp_eur_capita | Liechtenstein | LI | 185840.0 | -21305.000 | 92295.000 | High |
+| gdp_eur_capita | Luxembourg | LU | 122970.0 | -21305.000 | 92295.000 | High |
+
+No potential outliers were identified for healthcare
+expenditure as a percentage of GDP or healthcare
+expenditure per capita.
+
+All observations were retained in the primary
+analytical dataset.
+
+##### Generated Output Verification
+
+Actual terminal output:
+
+```text
+93 results/country_rankings.csv
+5 results/descriptive_statistics.csv
+6 results/potential_outliers.csv
+104 total
+```
+
+The line counts include the CSV header rows.
+
+| File | Data rows |
+|---|---:|
+| country_rankings.csv | 92 |
+| descriptive_statistics.csv | 4 |
+| potential_outliers.csv | 5 |
+
+The 92 country ranking observations correspond to
+23 countries multiplied by four analytical variables.
+
+##### Complete Generated Report
+
+See:
+
+[Descriptive statistical report](results/descriptive_summary.txt)
+
+[Descriptive statistics dataset](results/descriptive_statistics.csv)
+
+[Country rankings](results/country_rankings.csv)
+
+[Potential outliers](results/potential_outliers.csv)
+
+The machine-readable CSV files retain greater
+numerical precision than the rounded report.
+
+#### 7. Interpretation of Descriptive Findings
+
+##### Chlamydia Notification Rates
+
+The mean country-level chlamydia notification rate
+was 117.97 per 100,000 population, while the median
+was considerably lower at 21.90 per 100,000.
+
+The standard deviation was 174.08, indicating
+substantial variation between included countries.
+
+The positive skewness coefficient of 1.770 indicates
+a strongly right-skewed distribution.
+
+Denmark and Iceland exceeded the upper IQR fence
+and were identified as potential high outliers.
+
+The observed differences may reflect variation in
+underlying infection occurrence, testing availability,
+screening policies, diagnostic capacity and national
+surveillance practices.
+
+Reported notification rates must not be interpreted
+as direct measurements of true disease prevalence.
+
+##### Healthcare Expenditure as Percentage of GDP
+
+Mean healthcare expenditure was 7.95% of GDP,
+with a median of 7.77% and standard deviation of
+1.56 percentage points.
+
+The skewness coefficient of 0.296 indicates a
+relatively symmetric distribution.
+
+No observations exceeded the IQR outlier fences.
+
+These findings describe the distribution but do not
+establish statistical normality.
+
+##### Healthcare Expenditure per Capita
+
+Mean healthcare expenditure per capita was
+EUR 3464.86, compared with a median of EUR 2630.33.
+
+The positive skewness coefficient of 1.320 indicates
+a right-skewed distribution.
+
+No potential IQR outliers were identified.
+
+##### GDP per Capita
+
+Mean GDP per capita was EUR 45842.61, while the
+median was EUR 30240.00.
+
+GDP per capita demonstrated the highest positive
+skewness coefficient among the four analytical
+variables (2.319).
+
+Ireland, Liechtenstein and Luxembourg exceeded
+the upper IQR fence.
+
+##### Implications for Subsequent Analysis
+
+The substantial positive skewness observed in
+several variables supports the use of both Pearson
+and Spearman correlation coefficients in the
+subsequent exploratory association analysis.
+
+Potential outliers will remain in the primary
+analysis. Their influence may be investigated
+through additional sensitivity analyses.
+
+All descriptive statistics are unweighted across
+countries. Therefore, the mean country-level
+notification rate must not be interpreted as a
+population-weighted EU/EEA notification rate.
+
+The ecological and cross-sectional study design
+does not support individual-level or causal
+inferences.
+
+#### 8. Automated Statistical Testing
+
+A separate automated testing module was created
+to verify the descriptive statistical analysis.
+
+Test file:
+
+`tests/test_descriptive_statistics.py`
+
+The testing fixture regenerates the source validation,
+data-cleaning and descriptive analysis outputs before
+loading the statistical results.
+
+Eleven additional tests were implemented.
+
+| Test | Purpose |
+|---|---|
+| test_descriptive_variables | Verify expected analytical variables |
+| test_descriptive_counts | Verify observation counts |
+| test_statistical_ordering | Verify logical ordering of descriptive statistics |
+| test_range_and_iqr | Verify range and IQR calculations |
+| test_outlier_fences | Verify IQR outlier thresholds |
+| test_ranking_completeness | Verify country ranking completeness |
+| test_ranking_order | Verify descending ranking order and ties |
+| test_outlier_identification | Verify identification of potential outliers |
+| test_reference_statistics_2023 | Verify reproduction of current reference statistics |
+| test_expected_outliers_2023 | Verify expected 2023 outlier observations |
+| test_descriptive_output_files | Verify required output files |
+
+The reference statistical tests use an absolute
+tolerance of 0.005 to accommodate rounding to two
+decimal places in the readable statistical report.
+
+Year-specific regression tests are skipped when the
+configured analysis year differs from 2023.
+
+These regression tests verify the reproducibility of
+the current analytical results rather than independently
+validating all original source observations.
+
+##### Testing Commands
+
+```bash
+python -m pytest tests/test_descriptive_statistics.py -v
+python -m pytest tests/ -v
+```
+
+##### Source Code
+
+<details>
+<summary>Day 4 source code: tests/test_descriptive_statistics.py</summary>
+
+```python
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+
+# --------------------------------------------------
+# 1. Load project configuration
+# --------------------------------------------------
+
+ROOT = Path(__file__).resolve().parents[1]
+
+with open(ROOT / "config.json", encoding="utf-8") as file:
+    CONFIG = json.load(file)
+
+RESULTS = ROOT / CONFIG["results_directory"]
+PROCESSED = ROOT / CONFIG["processed_data_directory"]
+YEAR = CONFIG["analysis_year"]
+
+VARIABLES = [
+    CONFIG["outcome"],
+    CONFIG["primary_exposure"],
+    *CONFIG["secondary_exposures"]
+]
+
+
+# --------------------------------------------------
+# 2. Generate fresh statistical results
+# --------------------------------------------------
+
+@pytest.fixture(scope="session")
+def statistical_results():
+
+    for script in [
+        "validate_ecdc.py",
+        "clean_data.py",
+        "descriptive_statistics.py"
+    ]:
+
+        subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "scripts" / script)
+            ],
+            cwd=ROOT,
+            check=True
+        )
+
+    return {
+        "data": pd.read_csv(
+            PROCESSED / "analysis_dataset.csv"
+        ),
+        "summary": pd.read_csv(
+            RESULTS / "descriptive_statistics.csv"
+        ),
+        "rankings": pd.read_csv(
+            RESULTS / "country_rankings.csv"
+        ),
+        "outliers": pd.read_csv(
+            RESULTS / "potential_outliers.csv"
+        )
+    }
+
+
+# --------------------------------------------------
+# Test 1: Expected analytical variables
+# --------------------------------------------------
+
+def test_descriptive_variables(statistical_results):
+
+    summary = statistical_results["summary"]
+
+    assert len(summary) == len(VARIABLES)
+
+    assert summary["variable"].is_unique
+
+    assert set(summary["variable"]) == set(VARIABLES)
+
+
+# --------------------------------------------------
+# Test 2: Correct observation counts
+# --------------------------------------------------
+
+def test_descriptive_counts(statistical_results):
+
+    data = statistical_results["data"]
+    summary = statistical_results["summary"]
+
+    assert summary["n"].eq(len(data)).all()
+
+
+# --------------------------------------------------
+# Test 3: Logical ordering of statistics
+# --------------------------------------------------
+
+def test_statistical_ordering(statistical_results):
+
+    summary = statistical_results["summary"]
+
+    assert (summary["minimum"] <= summary["q1"]).all()
+
+    assert (summary["q1"] <= summary["median"]).all()
+
+    assert (summary["median"] <= summary["q3"]).all()
+
+    assert (summary["q3"] <= summary["maximum"]).all()
+
+    assert (
+        summary["minimum"] <= summary["mean"]
+    ).all()
+
+    assert (
+        summary["mean"] <= summary["maximum"]
+    ).all()
+
+
+# --------------------------------------------------
+# Test 4: Range and IQR calculations
+# --------------------------------------------------
+
+def test_range_and_iqr(statistical_results):
+
+    summary = statistical_results["summary"]
+
+    for _, row in summary.iterrows():
+
+        assert row["range"] == pytest.approx(
+            row["maximum"] - row["minimum"]
+        )
+
+        assert row["iqr"] == pytest.approx(
+            row["q3"] - row["q1"]
+        )
+
+        assert row["standard_deviation"] >= 0
+
+
+# --------------------------------------------------
+# Test 5: Outlier fence calculations
+# --------------------------------------------------
+
+def test_outlier_fences(statistical_results):
+
+    summary = statistical_results["summary"]
+
+    for _, row in summary.iterrows():
+
+        assert row["lower_fence"] == pytest.approx(
+            row["q1"] - 1.5 * row["iqr"]
+        )
+
+        assert row["upper_fence"] == pytest.approx(
+            row["q3"] + 1.5 * row["iqr"]
+        )
+
+
+# --------------------------------------------------
+# Test 6: Country ranking completeness
+# --------------------------------------------------
+
+def test_ranking_completeness(statistical_results):
+
+    data = statistical_results["data"]
+    rankings = statistical_results["rankings"]
+
+    assert len(rankings) == len(data) * len(VARIABLES)
+
+    assert not rankings.duplicated(
+        subset=["variable", "geo"]
+    ).any()
+
+    for variable in VARIABLES:
+
+        subset = rankings.loc[
+            rankings["variable"] == variable
+        ]
+
+        assert len(subset) == len(data)
+
+        assert set(subset["geo"]) == set(data["geo"])
+
+
+# --------------------------------------------------
+# Test 7: Descending ranking order
+# --------------------------------------------------
+
+def test_ranking_order(statistical_results):
+
+    rankings = statistical_results["rankings"]
+
+    for variable in VARIABLES:
+
+        subset = rankings.loc[
+            rankings["variable"] == variable
+        ]
+
+        assert subset["value"].is_monotonic_decreasing
+
+        assert subset["rank"].is_monotonic_increasing
+
+        assert subset["rank"].min() == 1
+
+        expected_ranks = subset["value"].rank(
+            method="min",
+            ascending=False
+        ).astype(int)
+
+        assert subset["rank"].eq(expected_ranks).all()
+
+
+# --------------------------------------------------
+# Test 8: Correct outlier identification
+# --------------------------------------------------
+
+def test_outlier_identification(statistical_results):
+
+    data = statistical_results["data"]
+    summary = statistical_results["summary"]
+    outliers = statistical_results["outliers"]
+
+    expected = set()
+
+    for _, row in summary.iterrows():
+
+        variable = row["variable"]
+
+        mask = (
+            (data[variable] < row["lower_fence"])
+            | (data[variable] > row["upper_fence"])
+        )
+
+        for geo in data.loc[mask, "geo"]:
+
+            expected.add((variable, geo))
+
+    actual = set(
+        zip(outliers["variable"], outliers["geo"])
+    )
+
+    assert actual == expected
+
+    assert not outliers.duplicated(
+        subset=["variable", "geo"]
+    ).any()
+
+
+# --------------------------------------------------
+# Test 9: Reference statistical results for 2023
+# --------------------------------------------------
+
+@pytest.mark.skipif(
+    YEAR != 2023,
+    reason="Reference statistics verified for 2023 only"
+)
+def test_reference_statistics_2023(statistical_results):
+
+    summary = statistical_results["summary"]
+
+    references = {
+        "chlamydia_rate": {
+            "mean": 117.97,
+            "median": 21.90,
+            "minimum": 0.10,
+            "maximum": 625.50
+        },
+        "health_pct_gdp": {
+            "mean": 7.95,
+            "median": 7.77,
+            "minimum": 5.52,
+            "maximum": 11.24
+        },
+        "health_eur_capita": {
+            "mean": 3464.86,
+            "median": 2630.33,
+            "minimum": 971.51,
+            "maximum": 10561.66
+        },
+        "gdp_eur_capita": {
+            "mean": 45842.61,
+            "median": 30240.00,
+            "minimum": 14750.00,
+            "maximum": 185840.00
+        }
+    }
+
+    for variable, statistics in references.items():
+
+        row = summary.loc[
+            summary["variable"] == variable
+        ].iloc[0]
+
+        for statistic, expected in statistics.items():
+
+            assert row[statistic] == pytest.approx(
+                expected,
+                abs=0.005,
+                rel=0
+            )
+
+
+# --------------------------------------------------
+# Test 10: Expected 2023 potential outliers
+# --------------------------------------------------
+
+@pytest.mark.skipif(
+    YEAR != 2023,
+    reason="Reference outliers verified for 2023 only"
+)
+def test_expected_outliers_2023(statistical_results):
+
+    outliers = statistical_results["outliers"]
+
+    expected = {
+        ("chlamydia_rate", "DK"),
+        ("chlamydia_rate", "IS"),
+        ("gdp_eur_capita", "IE"),
+        ("gdp_eur_capita", "LI"),
+        ("gdp_eur_capita", "LU")
+    }
+
+    actual = set(
+        zip(outliers["variable"], outliers["geo"])
+    )
+
+    assert actual == expected
+
+
+# --------------------------------------------------
+# Test 11: Required output files
+# --------------------------------------------------
+
+def test_descriptive_output_files(statistical_results):
+
+    filenames = [
+        "descriptive_statistics.csv",
+        "country_rankings.csv",
+        "potential_outliers.csv",
+        "descriptive_summary.txt"
+    ]
+
+    for filename in filenames:
+
+        path = RESULTS / filename
+
+        assert path.is_file()
+
+        assert path.stat().st_size > 0
+
+```
+
+</details>
+
+##### Actual Testing Results
+
+The complete automated test suite was executed using:
+
+```bash
+python -m pytest tests/ -v
+```
+
+Testing environment:
+
+- Operating system: macOS (Darwin)
+- Python: 3.14.7
+- pytest: 9.2.0
+
+Actual result:
+
+```text
+collected 23 items
+
+tests/test_data_pipeline.py::test_country_counts PASSED
+tests/test_data_pipeline.py::test_unique_country_codes PASSED
+tests/test_data_pipeline.py::test_analysis_year PASSED
+tests/test_data_pipeline.py::test_required_columns PASSED
+tests/test_data_pipeline.py::test_complete_cases PASSED
+tests/test_data_pipeline.py::test_non_negative_values PASSED
+tests/test_data_pipeline.py::test_no_country_overlap PASSED
+tests/test_data_pipeline.py::test_all_countries_accounted_for PASSED
+tests/test_data_pipeline.py::test_exclusion_reasons PASSED
+tests/test_data_pipeline.py::test_expected_excluded_countries PASSED
+tests/test_data_pipeline.py::test_lithuania_reference_values PASSED
+tests/test_data_pipeline.py::test_excluded_observations_are_incomplete PASSED
+tests/test_descriptive_statistics.py::test_descriptive_variables PASSED
+tests/test_descriptive_statistics.py::test_descriptive_counts PASSED
+tests/test_descriptive_statistics.py::test_statistical_ordering PASSED
+tests/test_descriptive_statistics.py::test_range_and_iqr PASSED
+tests/test_descriptive_statistics.py::test_outlier_fences PASSED
+tests/test_descriptive_statistics.py::test_ranking_completeness PASSED
+tests/test_descriptive_statistics.py::test_ranking_order PASSED
+tests/test_descriptive_statistics.py::test_outlier_identification PASSED
+tests/test_descriptive_statistics.py::test_reference_statistics_2023 PASSED
+tests/test_descriptive_statistics.py::test_expected_outliers_2023 PASSED
+tests/test_descriptive_statistics.py::test_descriptive_output_files PASSED
+
+23 passed in 1.36s
+```
+
+All 12 previously implemented data pipeline tests
+and all 11 newly implemented descriptive statistical
+tests passed.
+
+No tests failed or were skipped.
+
+The statistical results and five potential outliers
+were reproduced successfully.
+
+The test output above preserves the test names and
+results, with terminal progress percentages omitted
+for readability.
+
+#### 9. Troubleshooting and Technical Maintenance
+
+##### Duplicate Console Heading
+
+The initial descriptive analysis execution displayed
+the report heading twice.
+
+This occurred because the script printed an initial
+heading before subsequently printing the complete
+generated report.
+
+The redundant initial print statements were removed.
+
+This correction affects console presentation only
+and does not change statistical calculations or
+generated analytical results.
+
+##### Git Tracking Investigation
+
+The following diagnostic commands were executed:
+
+```bash
+ls -l scripts/descriptive_statistics.py
+git ls-files scripts/descriptive_statistics.py
+git check-ignore -v scripts/descriptive_statistics.py
+git status --short --untracked-files=all
+```
+
+The descriptive statistics script existed and had
+a file size of 7070 bytes.
+
+The git ls-files command returned no matching
+tracked file.
+
+The git check-ignore command returned no matching
+ignore rule.
+
+The final Git status correctly identified both
+new Python scripts as untracked files.
+
+No modification of .gitignore was required.
+
+The reason for the script's absence from the
+earlier Git status output could not be established
+conclusively.
+
+##### Final Formatting Verification
+
+Command:
+
+```bash
+git diff --check
+```
+
+No whitespace warnings were reported.
+
+The duplicate console heading was successfully
+removed, and the statistical results remained
+unchanged.
+
+#### 10. Version Control
+
+The following files were prepared for version control:
+
+- README.md
+- scripts/descriptive_statistics.py
+- tests/test_descriptive_statistics.py
+- results/descriptive_statistics.csv
+- results/country_rankings.csv
+- results/potential_outliers.csv
+- results/descriptive_summary.txt
+
+Final pre-commit Git status:
+
+```text
+ M README.md
+?? results/country_rankings.csv
+?? results/descriptive_statistics.csv
+?? results/descriptive_summary.txt
+?? results/potential_outliers.csv
+?? scripts/descriptive_statistics.py
+?? tests/test_descriptive_statistics.py
+```
+
+Staging and verification commands:
+
+```bash
+git add README.md
+git add scripts/descriptive_statistics.py
+git add tests/test_descriptive_statistics.py
+git add results/descriptive_statistics.csv
+git add results/country_rankings.csv
+git add results/potential_outliers.csv
+git add results/descriptive_summary.txt
+git diff --cached --check
+git diff --cached --stat
+```
+
+Commit and synchronisation commands:
+
+```bash
+git commit -m "Day 4: Implement descriptive statistics and automated statistical tests"
+git pull --rebase origin main
+git push origin main
+git status
+```
+
+Actual commit and synchronisation results:
+Pending verification.
+
 ## 12. Data Attribution and Reuse Conditions
 
 ### ECDC

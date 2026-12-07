@@ -1,0 +1,251 @@
+{
+  "sample": {
+    "employees": 43163,
+    "local_units": 4446,
+    "weighted_mean_hours": 166.585,
+    "share_part_time": 0.1478,
+    "share_at_183_hours": 0.3995,
+    "weighted_share_at_183_hours": 0.3925
+  },
+  "by_group": {
+    "sex": [
+      {
+        "sex": "F",
+        "n": 20687,
+        "weighted_mean_hours": 162.33169892410692,
+        "mean_hours": 164.26277372262774,
+        "median_hours": 183.0,
+        "sd_hours": 45.36657313211249,
+        "part_time_share": 0.18741238458935564
+      },
+      {
+        "sex": "M",
+        "n": 22476,
+        "weighted_mean_hours": 171.152721998499,
+        "mean_hours": 172.6163018330664,
+        "median_hours": 183.0,
+        "sd_hours": 38.59727608698813,
+        "part_time_share": 0.11131873998932194
+      }
+    ],
+    "age_group": [
+      {
+        "age_group": "14-29",
+        "n": 9368,
+        "weighted_mean_hours": 167.83289690783377,
+        "mean_hours": 169.80849701110162,
+        "median_hours": 183.0,
+        "sd_hours": 38.88613874436251,
+        "part_time_share": 0.14538855678906917
+      },
+      {
+        "age_group": "30-39",
+        "n": 9282,
+        "weighted_mean_hours": 168.13213268136514,
+        "mean_hours": 170.46153846153845,
+        "median_hours": 183.0,
+        "sd_hours": 40.89898990439682,
+        "part_time_share": 0.12648136177547942
+      },
+      {
+        "age_group": "40-49",
+        "n": 9421,
+        "weighted_mean_hours": 168.99896755512268,
+        "mean_hours": 169.93036832608004,
+        "median_hours": 183.0,
+        "sd_hours": 41.51241126361514,
+        "part_time_share": 0.1297102218448148
+      },
+      {
+        "age_group": "50-59",
+        "n": 10055,
+        "weighted_mean_hours": 166.98647827494875,
+        "mean_hours": 169.148682247638,
+        "median_hours": 183.0,
+        "sd_hours": 42.33484828549014,
+        "part_time_share": 0.14341123818995524
+      },
+      {
+        "age_group": "60+",
+        "n": 5037,
+        "weighted_mean_hours": 156.29437183885676,
+        "mean_hours": 159.44689299186024,
+        "median_hours": 183.0,
+        "sd_hours": 49.58021766083062,
+        "part_time_share": 0.23406789755807028
+      }
+    ],
+    "education": [
+      {
+        "education": "G1",
+        "n": 1394,
+        "weighted_mean_hours": 167.2804967012816,
+        "mean_hours": 168.82926829268294,
+        "median_hours": 183.0,
+        "sd_hours": 40.93023993544091,
+        "part_time_share": 0.15710186513629842
+      },
+      {
+        "education": "G2",
+        "n": 21879,
+        "weighted_mean_hours": 172.90178154049804,
+        "mean_hours": 173.3288084464555,
+        "median_hours": 183.0,
+        "sd_hours": 36.080261764124494,
+        "part_time_share": 0.11467617349970291
+      },
+      {
+        "education": "G3",
+        "n": 11069,
+        "weighted_mean_hours": 166.72235957579665,
+        "mean_hours": 169.22983105971633,
+        "median_hours": 183.0,
+        "sd_hours": 41.08232511354592,
+        "part_time_share": 0.13641702050772428
+      },
+      {
+        "education": "G4",
+        "n": 8821,
+        "weighted_mean_hours": 152.21395377635102,
+        "mean_hours": 156.106337149983,
+        "median_hours": 183.0,
+        "sd_hours": 53.70976662828231,
+        "part_time_share": 0.24271624532365946
+      }
+    ],
+    "firm_size": [
+      {
+        "firm_size": "1_49",
+        "n": 12750,
+        "weighted_mean_hours": 157.03919015730017,
+        "mean_hours": 152.1123137254902,
+        "median_hours": 183.0,
+        "sd_hours": 55.658487388268796,
+        "part_time_share": 0.27105882352941174
+      },
+      {
+        "firm_size": "50_249",
+        "n": 12890,
+        "weighted_mean_hours": 169.16888567207906,
+        "mean_hours": 174.14499612102404,
+        "median_hours": 183.0,
+        "sd_hours": 33.40475370655354,
+        "part_time_share": 0.10589604344453064
+      },
+      {
+        "firm_size": "GT_250",
+        "n": 17523,
+        "weighted_mean_hours": 176.21036264418004,
+        "mean_hours": 176.5489356845289,
+        "median_hours": 183.0,
+        "sd_hours": 32.01685364346316,
+        "part_time_share": 0.0889117160303601
+      }
+    ],
+    "contract_time": [
+      {
+        "contract_time": "FT",
+        "n": 36784,
+        "weighted_mean_hours": 183.8252645157306,
+        "mean_hours": 184.44285558938668,
+        "median_hours": 183.0,
+        "sd_hours": 10.73681145929008,
+        "part_time_share": 0.0
+      },
+      {
+        "contract_time": "PT",
+        "n": 6379,
+        "weighted_mean_hours": 79.8391624136751,
+        "mean_hours": 77.32904844019438,
+        "median_hours": 91.0,
+        "sd_hours": 39.982236427526644,
+        "part_time_share": 1.0
+      }
+    ]
+  },
+  "firm_level": {
+    "n_units": 4446,
+    "mean_of_unit_means": 159.54,
+    "sd_of_unit_means": 36.2,
+    "p10": 107.42,
+    "p25": 146.6,
+    "p50": 176.86,
+    "p75": 183.25,
+    "p90": 184.0,
+    "units_below_120_hours": 591,
+    "units_above_200_hours": 42,
+    "median_within_unit_sd": 19.4
+  },
+  "by_wage_decile": [
+    {
+      "wage_decile": 1,
+      "n": 4221,
+      "weighted_mean_hours": 163.24529452028656,
+      "median_hourly_earnings": 2.24,
+      "part_time_share": 0.2155887230514096
+    },
+    {
+      "wage_decile": 2,
+      "n": 4316,
+      "weighted_mean_hours": 166.56505523550604,
+      "median_hourly_earnings": 2.69,
+      "part_time_share": 0.18906394810009267
+    },
+    {
+      "wage_decile": 3,
+      "n": 4308,
+      "weighted_mean_hours": 169.71125287987,
+      "median_hourly_earnings": 3.1,
+      "part_time_share": 0.14879294336118848
+    },
+    {
+      "wage_decile": 4,
+      "n": 4350,
+      "weighted_mean_hours": 170.68412691419948,
+      "median_hourly_earnings": 3.6,
+      "part_time_share": 0.14942528735632185
+    },
+    {
+      "wage_decile": 5,
+      "n": 4344,
+      "weighted_mean_hours": 165.58107426954152,
+      "median_hourly_earnings": 4.23,
+      "part_time_share": 0.16022099447513813
+    },
+    {
+      "wage_decile": 6,
+      "n": 4321,
+      "weighted_mean_hours": 168.47605569561364,
+      "median_hourly_earnings": 4.88,
+      "part_time_share": 0.1143253876417496
+    },
+    {
+      "wage_decile": 7,
+      "n": 4327,
+      "weighted_mean_hours": 165.5096536038727,
+      "median_hourly_earnings": 5.61,
+      "part_time_share": 0.12341113935752253
+    },
+    {
+      "wage_decile": 8,
+      "n": 4336,
+      "weighted_mean_hours": 162.8643585853383,
+      "median_hourly_earnings": 6.55,
+      "part_time_share": 0.12292435424354244
+    },
+    {
+      "wage_decile": 9,
+      "n": 4315,
+      "weighted_mean_hours": 168.5031737535554,
+      "median_hourly_earnings": 7.95,
+      "part_time_share": 0.11935110081112399
+    },
+    {
+      "wage_decile": 10,
+      "n": 4325,
+      "weighted_mean_hours": 165.30766498091475,
+      "median_hourly_earnings": 11.76,
+      "part_time_share": 0.13641618497109825
+    }
+  ]
+}

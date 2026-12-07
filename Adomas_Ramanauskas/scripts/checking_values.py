@@ -15,6 +15,7 @@ print(df["exit"].value_counts(dropna=False, normalize = True))
 
 crosstab = pd.crosstab(df["entry"], df["exit"]).to_string()
 country_sort = df[["ccode", "idacr"]].drop_duplicates().sort_values("ccode").to_string()
+
 print("")
 print(crosstab)
 print("")
@@ -28,3 +29,15 @@ df.loc[df["ccode"].isin([352, 371, 372, 373]), "continent"] = "Asia" # cyprus, a
 
 print("")
 print(df["continent"].value_counts(dropna=False))
+
+df["Irregular_entry"]= df["entry"].isin(["Irregular", "Foreign Imposition"])
+df["Irregular_exit"] = df["exit"].isin(["Irregular", "Foreign"])
+
+print("")
+print(df["Irregular_entry"].value_counts(dropna=False))
+print("")
+print(df["Irregular_exit"].value_counts(dropna=False))
+print("")
+print(df["Irregular_entry"])
+print("")
+print(df["Irregular_exit"])

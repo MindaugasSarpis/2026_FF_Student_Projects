@@ -231,6 +231,15 @@ def render_deck(statistics, rankings, total_words):
         f'<span>{rows[0]["percentage"]:.1f}% of words</span></div>'
         for position, rows in sorted(statistics.items())
     )
+    finding_buttons = ''.join(
+        f'<button type="button" class="finding-button" data-slide-index="{index}">'
+        f'P{position} · {html.escape(rows[0]["letter"].upper())}</button>'
+        for index, (position, rows) in enumerate(sorted(statistics.items()), start=1)
+    )
+    finding_buttons += (
+        f'<button type="button" class="finding-button" data-slide-index="{len(statistics) + 1}">'
+        'Opening guesses</button>'
+    )
     slides = [
         '<section class="slide cover-slide"><div class="cover-content">'
         '<h1>Every position<br><span>has a pattern.</span></h1>'
@@ -306,8 +315,14 @@ h3 {{ margin: 0; font-size: 1.1rem; }}
 .strategy-baseline {{ margin: 20px 0 6px; }}
 .strategy-baseline strong {{ color: var(--text); }}
 .strategy-caveat {{ margin: 0; font-size: .8rem; }}
+.findings-nav {{ position: fixed; z-index: 2; inset: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 8px max(5vw, 24px); overflow-x: auto; background: rgba(16,19,29,.94); border-bottom: 1px solid rgba(165,172,192,.2); }}
+.findings-label {{ flex: 0 0 auto; margin-right: 4px; color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .12em; }}
+.finding-button {{ flex: 0 0 auto; padding: 8px 11px; border: 1px solid rgba(165,172,192,.35); border-radius: 4px; background: transparent; color: var(--text); font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }}
+.finding-button:hover, .finding-button[aria-current="location"] {{ border-color: var(--accent); color: var(--accent); }}
+.finding-button:focus-visible {{ outline: 2px solid var(--accent); outline-offset: 2px; }}
 @media (max-width: 700px) {{
-  .slide {{ padding: 60px 20px 30px; }}
+    .findings-nav {{ padding: 8px 20px; }}
+    .slide {{ padding: 68px 20px 30px; }}
   .overview, .top-five {{ grid-template-columns: repeat(2, 1fr); }}
   .overview-item:last-child, .top-card:last-child {{ grid-column: span 2; }}
   .chart-heading {{ align-items: flex-start; flex-direction: column; gap: 4px; }}
@@ -330,17 +345,35 @@ h3 {{ margin: 0; font-size: 1.1rem; }}
 </style>
 </head>
 <body>
+<nav class="findings-nav" aria-label="Research findings">
+<span class="findings-label">JUMP TO</span>
+{finding_buttons}
+</nav>
 <main class="deck" id="deck">
 {"".join(slides)}
 </main>
 <script>
 const deck = document.getElementById('deck');
 const slides = Array.from(document.querySelectorAll('.slide'));
+const findingButtons = Array.from(document.querySelectorAll('.finding-button'));
 let current = 0;
 function goTo(index) {{
   current = Math.max(0, Math.min(index, slides.length - 1));
   slides[current].scrollIntoView({{ behavior: 'smooth' }});
 }}
+findingButtons.forEach(button => {{
+    button.addEventListener('click', () => goTo(Number(button.dataset.slideIndex)));
+}});
+function updateFindingButton() {{
+    findingButtons.forEach(button => {{
+        if (Number(button.dataset.slideIndex) === current) {{
+            button.setAttribute('aria-current', 'location');
+        }} else {{
+            button.removeAttribute('aria-current');
+        }}
+    }});
+}}
+updateFindingButton();
 document.addEventListener('keydown', event => {{
   if (['ArrowRight', 'PageDown', ' '].includes(event.key)) {{ event.preventDefault(); goTo(current + 1); }}
   if (['ArrowLeft', 'PageUp'].includes(event.key)) {{ event.preventDefault(); goTo(current - 1); }}
@@ -352,6 +385,7 @@ deck.addEventListener('scroll', () => {{
     const nearest = slides.reduce((best, slide, index) =>
       Math.abs(slide.getBoundingClientRect().top) < Math.abs(slides[best].getBoundingClientRect().top) ? index : best, 0);
     current = nearest;
+        updateFindingButton();
   }}, 80);
 }});
 </script>

@@ -34,7 +34,7 @@ The statistics script reads `data/processed/possible_answers_by_position.csv`, c
 
 The strategy comparison script ranks each candidate word as an opening guess by expected distinct-letter hits and by expected same-position matches. It reports how many candidate answers contain at least one guessed letter, compares valid guesses with an independent best-letter-per-position baseline, and writes full rankings to `data/processed/opening_strategy_rankings.csv`. It uses this project's candidate list as both the possible-answer set and the allowed-guess set, so results are estimates for this list rather than official Wordle strategy scores.
 
-The visual-deck script combines the letter statistics and strategy rankings into `results/letter_position_visual_deck.html`, a self-contained HTML presentation with top-five summaries, top-10 frequency charts, and opening-guess rankings for both comparison strategies. Run the strategy comparison script before generating the deck. Open the deck in a browser; use keyboard arrows or scroll to navigate, or print it to PDF.
+The visual-deck script combines the letter statistics and strategy rankings into `results/letter_position_visual_deck.html`, a self-contained HTML presentation with top-five summaries, top-10 frequency charts, and opening-guess rankings for both comparison strategies. Run the strategy comparison script before generating the deck. Open the deck in a browser; use the finding buttons to jump to a position or the opening-guess comparison, or use keyboard arrows and scrolling to navigate. You can also print it to PDF.
 
 ## Project structure
 

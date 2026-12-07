@@ -22,7 +22,6 @@ if not file_path:
 else:
 
     with pd.ExcelFile(file_path) as workbook:
-        # List all sheet names in the Excel file
         print ("Available sheets:")
 
         for i, sheet_name in enumerate(workbook.sheet_names):
@@ -35,6 +34,11 @@ else:
             workbook,
             sheet_name=sheet_number
         )
+        data = data.dropna(how="all")
+
+        data = data.dropna(how="all", axis=1)
+
+        data = data.reset_index(drop=True)   #woudlnt you believe it, panda turi funkcija kuri visus empty cellus pasalina, indexus sutvarko ir huti puti.
 
     print("\nFirst five rows:")
     print(data.head())

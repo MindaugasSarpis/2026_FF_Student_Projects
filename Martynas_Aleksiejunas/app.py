@@ -1,5 +1,6 @@
 import pandas as pd
 import streamlit as st
+from data_loader import get_sheet_names, load_data
 
 st.title("Laboratory data analyzer")
 
@@ -7,7 +8,18 @@ st.title("Laboratory data analyzer")
 ikeltas_failas = st.file_uploader("Choose an Excel file", type=["xlsx", "xlsm"])
 
 if ikeltas_failas is not None:
-    with pd.excelfile(ikeltas_failas) as workbook:
-        sheets = workbook.sheet_names
+    sheets = get_sheet_names(ikeltas_failas)
 
-        pasirinktas_failas = st.selectbox("Select a worksheet", sheets)
+    pasirinktas_failas = st.selectbox("Select a worksheet", sheets)
+
+    header_row = st.number_input("Header row number", min_value=1, value=1, step=1)
+
+    data = load_data(ikeltas_failas, pasirinktas_failas, header_row)
+
+    st.subheader("Spreadsheet preview")
+
+    st.dataframe(data)
+
+    st.write("Number of rows:", data.shape[0])
+    st.write("Number of columns:", data.shape[1])
+    

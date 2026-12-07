@@ -9463,7 +9463,51 @@ local software environment.
 
 ##### Source Data Integrity Results
 
-Pending verification.
+The integrity of the recorded raw source
+and reference files was verified using
+SHA-256 checksums.
+
+The following commands were executed:
+
+```bash
+shasum -a 256 -c data/raw/SHA256SUMS.txt
+
+shasum -a 256 -c data/reference/SHA256SUMS.txt
+```
+
+Actual verification results:
+
+```text
+data/raw/ecdc_chlamydia_2024.pdf: OK
+data/raw/ecdc_chlamydia_table1.csv: OK
+data/raw/eurostat_gdp_per_capita.json: OK
+data/raw/eurostat_health_expenditure_pct_gdp.json: OK
+data/raw/eurostat_health_expenditure_per_capita.json: OK
+data/reference/eurostat_norway_investigation.json: OK
+```
+
+| Verification category | Files verified | Result |
+|---|---:|---|
+| Raw source files | 5 | Passed |
+| Recorded reference files | 1 | Passed |
+| Total | 6 | Passed |
+
+All six recorded checksums matched
+their corresponding files.
+
+No changes to the recorded source
+datasets were identified.
+
+Source data integrity verification
+was completed successfully.
+
+This verification establishes file
+integrity relative to the recorded
+checksums.
+
+It does not independently establish
+the epidemiological validity or
+completeness of the source datasets.
 
 ##### Testing Limitations
 
@@ -10126,7 +10170,114 @@ subject to subsequent verification.
 
 ##### Actual Execution Results
 
-Pending execution.
+The permutation analysis executed
+successfully using the primary
+2023 analytical dataset.
+
+The following configuration was used:
+
+| Parameter | Actual value |
+|---|---|
+| Analytical year | 2023 |
+| Countries included | 23 |
+| Statistical method | Spearman rank correlation |
+| Alternative hypothesis | Two-sided |
+| Permutations per association | 100000 |
+| Number of associations | 3 |
+| Random seed | 42 |
+| Significance threshold | 0.05 |
+| Minimum reportable permutation p-value | 0.0000099999 |
+
+###### Observed Correlation Results
+
+| Exposure | Spearman rho | Asymptotic p-value | Permutation p-value |
+|---|---:|---:|---:|
+| Healthcare expenditure (% GDP) | 0.29743083 | 0.16810724 | 0.16700833 |
+| Healthcare expenditure per capita | 0.80928854 | 2.9232849e-06 | 1.99998e-05 |
+| GDP per capita | 0.80533597 | 3.5588577e-06 | 1.99998e-05 |
+
+###### Permutation Accounting
+
+| Exposure | Permutations | Extreme permutations |
+|---|---:|---:|
+| Healthcare expenditure (% GDP) | 100000 | 16700 |
+| Healthcare expenditure per capita | 100000 | 1 |
+| GDP per capita | 100000 | 1 |
+
+Permutation p-values were calculated
+using the plus-one correction:
+
+p = (b + 1) / (B + 1)
+
+where b represents the number of
+extreme permutations and B represents
+the total number of permutations.
+
+###### Null Distribution Verification
+
+| Exposure | Null mean | Null standard deviation |
+|---|---:|---:|
+| Healthcare expenditure (% GDP) | 0.000453 | 0.212676 |
+| Healthcare expenditure per capita | -0.000221 | 0.213392 |
+| GDP per capita | -0.000271 | 0.213222 |
+
+The simulated null distributions
+were centred approximately at zero.
+
+Their standard deviations were
+consistent with the expected scale
+of randomly permuted rank correlations
+for the analytical sample size.
+
+###### Statistical Significance Agreement
+
+| Exposure | Asymptotic significance | Permutation significance | Agreement |
+|---|---|---|---|
+| Healthcare expenditure (% GDP) | No | No | Yes |
+| Healthcare expenditure per capita | Yes | Yes | Yes |
+| GDP per capita | Yes | Yes | Yes |
+
+All three statistical significance
+classifications agreed between the
+asymptotic and permutation procedures.
+
+The primary association remained
+statistically non-significant.
+
+The secondary associations remained
+statistically significant at the
+nominal significance threshold.
+
+###### Generated Output Verification
+
+The following files were generated:
+
+| File | Actual verification |
+|---|---|
+| results/permutation_results.csv | 4 lines including header |
+| results/permutation_summary.txt | Generated successfully |
+
+The terminal reported:
+
+```text
+Permutation analysis completed successfully.
+
+Generated: permutation_results.csv
+Generated: permutation_summary.txt
+```
+
+Both expected output files were
+successfully generated.
+
+The permutation analysis did not
+replace the primary statistical results.
+
+It was retained as supplementary
+statistical verification.
+
+The very small secondary permutation
+p-values remain subject to Monte Carlo
+resolution and sampling limitations.
 
 ##### Reproducibility Verification
 
@@ -14830,7 +14981,24 @@ respective copyright and reuse conditions.
 - All 23 Day 4 tests passed; commit `4bd5e24` pushed.
 - Seven visualisation designs exported as 14 files.
 - All 31 Day 5 automated tests passed in 6.70 seconds.
-- Final visual review and Day 5 commit remain pending.
+- Final Day 5 visual review completed.
+- Day 5 implementation committed and pushed successfully.
+- Deterministic PDF generation verified; commit `da8ccc1` pushed.
+- Main statistical correlation analysis completed.
+- Paired bootstrap confidence intervals implemented.
+- Outlier sensitivity analysis completed.
+- Leave-one-out influence analysis completed.
+- Permutation-based statistical verification completed.
+- Supplementary 2024 analysis completed.
+- Matched-country comparison completed.
+- Twelve scientific visualisation designs generated.
+- Twenty-four PNG and PDF figure exports generated.
+- All 71 automated project tests passed in 19.67 seconds.
+- Supplementary output reproducibility verified.
+- Original primary analytical output integrity verified.
+- Final scientific interpretation documented.
+- Day 6 statistical implementation committed and pushed; commit `f251905`.
+- Day 6 documentation corrections committed and pushed; commit `17d64d4`.
 - Final raw data integrity verification completed.
 
 ### Current Analytical Dataset
@@ -14841,6 +15009,25 @@ respective copyright and reuse conditions.
 - Primary observation year: 2023.
 - Primary exposure: healthcare expenditure as percentage of GDP.
 - Outcome: reported chlamydia notification rate per 100,000 population.
+
+| Indicator | Primary analysis | Supplementary analysis |
+|---|---:|---:|
+| Observation year | 2023 | 2024 |
+| Target EU/EEA countries | 30 | 30 |
+| Complete-case countries | 23 | 22 |
+| Excluded countries | 7 | 8 |
+| Complete-case coverage | 76.7% | 73.3% |
+
+Matched-country analysis included
+22 countries with complete observations
+in both analytical years.
+
+The primary analytical year remains 2023.
+
+The supplementary analytical year is 2024.
+
+The statistical analytical phase
+has been completed successfully.
 
 ### Remaining Work
 

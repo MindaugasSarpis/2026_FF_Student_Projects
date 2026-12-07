@@ -466,7 +466,4 @@ same mean result.
 
 = AI-use statement
 
-#author-note[
-  State which AI tools you used and for what purpose. The exam requires this
-  statement. Rewrite the report in your own words before you submit it.
-]
+Ideas and analysis decisions were mine. I used an AI coding assistant (Omo/Senpi) to scaffold the code, scripts, and repository structure. I reviewed the code, checked the results, and I am responsible for the final report.

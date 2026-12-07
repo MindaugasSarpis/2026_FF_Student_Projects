@@ -71,8 +71,8 @@ def figure_outputs():
             "07_primary_scatterplot_log"
         )
 
-    # Remove only known generated figure files
-    # to prevent old files from passing the tests.
+    # Remove only known generated descriptive figure
+    # files to prevent old files from passing tests.
 
     known_stems = [
         "01_distributions",
@@ -101,11 +101,36 @@ def figure_outputs():
         check=True
     )
 
+    # Restrict collection to descriptive figures.
+    # Statistical figures 08-11 are tested separately.
+
+    descriptive_prefixes = (
+        "01_",
+        "02_",
+        "03_",
+        "04_",
+        "05_",
+        "06_",
+        "07_"
+    )
+
+    png_files = sorted(
+        path
+        for path in FIGURES.glob("*.png")
+        if path.name.startswith(descriptive_prefixes)
+    )
+
+    pdf_files = sorted(
+        path
+        for path in FIGURES.glob("*.pdf")
+        if path.name.startswith(descriptive_prefixes)
+    )
+
     return {
         "dataset": dataset,
         "expected_stems": expected_stems,
-        "png": sorted(FIGURES.glob("*.png")),
-        "pdf": sorted(FIGURES.glob("*.pdf"))
+        "png": png_files,
+        "pdf": pdf_files
     }
 
 

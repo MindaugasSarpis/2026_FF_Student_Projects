@@ -1,0 +1,4 @@
+year,exposure,outcome,method,alternative,n,coefficient,asymptotic_p_value,permutation_p_value,absolute_p_value_difference,permutations,extreme_count,random_seed,null_mean,null_standard_deviation,alpha,asymptotic_significant,permutation_significant,significance_agreement
+2023,health_pct_gdp,chlamydia_rate,spearman,two-sided,23,0.29743083003952575,0.16810724114298076,0.16700832991670084,0.0010989112262799194,100000,16700,42,0.00045280632411067215,0.21267575945025774,0.05,False,False,True
+2023,health_eur_capita,chlamydia_rate,spearman,two-sided,23,0.8092885375494071,2.923284859610029e-06,1.999980000199998e-05,1.707651514238995e-05,100000,1,42,-0.0002207608695652174,0.21339151004491144,0.05,True,True,True
+2023,gdp_eur_capita,chlamydia_rate,spearman,two-sided,23,0.8053359683794467,3.558857741666237e-06,1.999980000199998e-05,1.6440942260333745e-05,100000,1,42,-0.0002714229249011858,0.21322190856611306,0.05,True,True,True

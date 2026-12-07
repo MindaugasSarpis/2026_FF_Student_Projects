@@ -4537,7 +4537,7 @@ def draw_scatter(
 ):
     other_countries = df.loc[
         df["geo"] != "LT"
-    ] 
+    ]
     ax.scatter(
         other_countries[exposure],
         other_countries[OUTCOME],
@@ -4570,7 +4570,7 @@ def draw_scatter(
 
     ax.set_axisbelow(True)
 
-    
+
     if label_countries:
 
         selected = [
@@ -5780,6 +5780,8384 @@ Broader reproducibility verification will be
 performed during fresh-clone testing.
 
 ---
+### Day 6 — Correlation and Sensitivity Analysis
+
+#### 1. Previous Development Session Verification
+
+Before initiating the correlation analysis,
+the final reproducibility and version control
+results from Day 5 were documented.
+
+#### 2. Statistical Analysis Methodology
+
+##### Study Design
+
+The project uses an exploratory cross-sectional
+ecological study design.
+
+Individual EU/EEA countries constitute the units
+of analysis.
+
+The primary analysis uses the 2023 complete-case
+dataset containing 23 countries.
+
+##### Research Question
+
+Is healthcare expenditure as a percentage of GDP
+associated with reported chlamydia notification
+rates across EU/EEA countries?
+
+##### Analytical Variables
+
+| Role | Variable | Unit |
+|---|---|---|
+| Outcome | chlamydia_rate | Notifications per 100,000 population |
+| Primary exposure | health_pct_gdp | Percentage of GDP |
+| Secondary exposure | health_eur_capita | EUR per inhabitant |
+| Secondary exposure | gdp_eur_capita | EUR per inhabitant |
+
+##### Statistical Methods
+
+Two correlation methods were selected:
+
+- Spearman rank correlation
+- Pearson product-moment correlation
+
+Spearman correlation was selected as the primary
+statistical method because the descriptive
+analysis identified substantial right-skewness
+and potential outliers.
+
+Pearson correlation was selected as a complementary
+method for evaluating linear associations.
+
+The methodological decision was established
+before calculating the correlation results.
+
+##### Statistical Hypotheses
+
+The primary null hypothesis states that there is
+no monotonic association between healthcare
+expenditure as a percentage of GDP and reported
+chlamydia notification rates.
+
+The alternative hypothesis states that a non-zero
+monotonic association exists.
+
+Two-sided hypothesis testing was selected.
+
+##### Statistical Parameters
+
+| Parameter | Selected value |
+|---|---|
+| Significance threshold | 0.05 |
+| Confidence level | 95% |
+| Hypothesis testing | Two-sided |
+| Country weighting | Equal weighting |
+| Missing data strategy | Complete-case analysis |
+| Bootstrap method | Paired percentile bootstrap |
+| Bootstrap repetitions | 10000 |
+| Random seed | 42 |
+
+Pearson and Spearman correlation coefficients,
+two-sided p-values, confidence intervals and
+sample sizes will be reported.
+
+Bootstrap resampling will preserve the paired
+exposure and outcome values of each country.
+
+Non-finite bootstrap correlation estimates,
+including those caused by constant resampled
+variables, will be identified and reported.
+
+The random seed will be fixed to support
+computational reproducibility.
+
+The primary inferential analysis concerns
+the Spearman correlation between healthcare
+expenditure as a percentage of GDP and
+chlamydia notification rates.
+
+Complementary, secondary and sensitivity
+analyses will be interpreted as exploratory.
+
+No formal multiple-testing adjustment is
+planned for these exploratory comparisons.
+
+##### Sensitivity Analysis
+
+Potential outliers identified during Day 4
+will be retained in the main analysis.
+
+Sensitivity analyses will investigate whether
+these observations influence the estimated
+associations.
+
+| Analysis | Exclusion | Expected sample size |
+|---|---|---:|
+| Main analysis | None | 23 |
+| Sensitivity A | Denmark and Iceland | 21 |
+| Sensitivity B | Ireland, Luxembourg and Liechtenstein | 20 |
+| Sensitivity C | All five potential outlier countries | 18 |
+| Leave-one-out | One country per iteration | 22 |
+
+The GDP outlier exclusion is particularly
+relevant to the GDP per capita association.
+
+Outlier exclusions are supplementary analytical
+procedures rather than modifications to the
+primary analytical dataset.
+
+A supplementary 2024 analysis is planned,
+subject to successful data validation.
+
+##### Interpretation and Limitations
+
+Statistical association will not be interpreted
+as evidence of causation.
+
+Reported chlamydia notification rates do not
+necessarily represent the true incidence or
+prevalence of chlamydia infections.
+
+Differences in testing availability, screening
+policies, diagnostic practices and surveillance
+systems may influence notification rates.
+
+Healthcare expenditure as a percentage of GDP
+represents relative national healthcare spending
+rather than expenditure specifically allocated
+to sexual health services.
+
+The ecological study design does not permit
+individual-level conclusions.
+
+The small analytical sample and possible
+dependence between European countries limit
+the interpretation of conventional p-values
+and confidence intervals.
+
+Bootstrap confidence intervals are approximate
+and assume that countries can be treated as
+independent, exchangeable observations.
+
+Statistical significance will not be interpreted
+as equivalent to clinical or public health
+importance.
+
+All findings will be interpreted within the
+exploratory nature of the project.
+
+##### Final Figure Reproducibility Verification
+
+The following commands were executed:
+
+```bash
+shasum -a 256 results/figures/*.png results/figures/*.pdf \
+> /tmp/cern_figures_after_tests.txt
+
+diff /tmp/cern_figures_second_run.txt \
+/tmp/cern_figures_after_tests.txt
+```
+
+The checksum comparison returned no differences.
+
+All 14 generated figure files retained identical
+SHA-256 checksums following automated testing.
+
+##### Final PDF Metadata Verification
+
+The following command was executed:
+
+```bash
+python - <<'PY'
+from pathlib import Path
+
+for path in sorted(Path("results/figures").glob("*.pdf")):
+    content = path.read_bytes()
+
+    print(
+        path.name,
+        "| CreationDate:", b"/CreationDate" in content,
+        "| ModDate:", b"/ModDate" in content
+    )
+PY
+```
+
+The following results were obtained:
+
+```text
+01_distributions.pdf | CreationDate: False | ModDate: False
+02_boxplots.pdf | CreationDate: False | ModDate: False
+03_chlamydia_country_ranking.pdf | CreationDate: False | ModDate: False
+04_health_expenditure_country_ranking.pdf | CreationDate: False | ModDate: False
+05_exposure_scatterplots.pdf | CreationDate: False | ModDate: False
+06_primary_scatterplot.pdf | CreationDate: False | ModDate: False
+07_primary_scatterplot_log.pdf | CreationDate: False | ModDate: False
+```
+
+Neither creation nor modification timestamp
+markers were detected in any generated PDF.
+
+All seven PDF files decreased in size by exactly
+40 bytes following the metadata modification.
+
+The combined reduction was 280 bytes.
+
+Repeated successful executions and post-test
+checksum comparisons demonstrated byte-for-byte
+figure reproducibility within the current
+local software environment.
+
+##### Day 5 Maintenance Commit
+
+The following files were staged:
+
+```bash
+git add README.md
+git add scripts/create_visualisations.py
+git add results/figures/*.pdf
+```
+
+The staged changes were inspected using:
+
+```bash
+git diff --cached --check
+git diff --cached --stat
+git status --short
+```
+
+Nine modified files were identified:
+
+- README.md
+- scripts/create_visualisations.py
+- Seven generated PDF figures
+
+The following commands were executed:
+
+```bash
+git commit -m "Day 5: Ensure deterministic PDF exports and complete reproducibility documentation"
+
+git pull --rebase origin main
+
+git push origin main
+
+git status
+
+git log --oneline -5
+```
+
+The maintenance commit was successfully created:
+
+```text
+da8ccc1 Day 5: Ensure deterministic PDF exports and complete reproducibility documentation
+```
+
+Commit statistics:
+
+- 9 files changed
+- 359 insertions
+- 27 deletions
+
+The remote repository was successfully updated:
+
+```text
+79afd41..da8ccc1 main -> main
+```
+
+The local branch was aligned with origin/main.
+
+The working tree was clean.
+
+##### Remaining Formatting Issues
+
+The staged whitespace verification identified
+two trailing whitespace warnings in README.md:
+
+```text
+Pauli_Ahmetzeki/README.md:4540: trailing whitespace.
+Pauli_Ahmetzeki/README.md:4573: trailing whitespace.
+```
+
+These warnings remained in the maintenance commit.
+
+They did not affect executable Python code,
+analytical results or generated figures.
+
+Their correction was deferred to Day 6.
+
+##### Day 5 Final Status
+
+| Verification criterion | Result |
+|---|---|
+| Automated tests | 31 passed |
+| Source integrity checks | 6 passed |
+| Manual figure assessment | 7 figures reviewed |
+| Generated figure files | 14 |
+| Repeated-execution reproducibility | Passed |
+| Post-test figure checksum comparison | Passed |
+| PDF timestamp suppression | Verified |
+| Git commit | Successful |
+| Git push | Successful |
+| Working tree | Clean |
+| Remaining README whitespace warnings | 2 |
+
+Day 5 scientific visualisation and local
+figure reproducibility objectives were completed.
+
+Cross-platform reproducibility remains subject
+to subsequent fresh-environment testing.
+
+#### 3. Statistical Configuration and Environment
+
+The existing project configuration was extended
+to include statistical analysis parameters and
+sensitivity analysis settings.
+
+The previous configuration properties were
+preserved.
+
+##### Statistical Configuration
+
+The following properties were added to config.json:
+
+```json
+"statistical_analysis": {
+    "primary_method": "spearman",
+    "complementary_method": "pearson",
+    "alpha": 0.05,
+    "confidence_level": 0.95,
+    "alternative": "two-sided",
+    "bootstrap_iterations": 10000,
+    "random_seed": 42
+},
+"sensitivity_analysis": {
+    "outcome_outlier_countries": ["DK", "IS"],
+    "gdp_outlier_countries": ["IE", "LU", "LI"],
+    "leave_one_out": true,
+    "supplementary_year": 2024
+}
+```
+
+The configuration was validated using:
+
+```bash
+python -m json.tool config.json
+```
+
+The JSON configuration was successfully parsed.
+
+<details>
+<summary>Complete updated config.json</summary>
+
+```json
+{
+    "project_name": "Chlamydia and Healthcare Expenditure",
+    "geographical_scope": "EU/EEA",
+    "analysis_year": 2023,
+    "candidate_years": [2023, 2024],
+    "disease": "Chlamydia",
+    "primary_exposure": "health_pct_gdp",
+    "secondary_exposures": [
+        "health_eur_capita",
+        "gdp_eur_capita"
+    ],
+    "outcome": "chlamydia_rate",
+    "missing_data_strategy": "complete_case",
+    "raw_data_directory": "data/raw",
+    "reference_data_directory": "data/reference",
+    "processed_data_directory": "data/processed",
+    "results_directory": "results",
+    "figures_directory": "results/figures",
+    "statistical_analysis": {
+        "primary_method": "spearman",
+        "complementary_method": "pearson",
+        "alpha": 0.05,
+        "confidence_level": 0.95,
+        "alternative": "two-sided",
+        "bootstrap_iterations": 10000,
+        "random_seed": 42
+    },
+    "sensitivity_analysis": {
+        "outcome_outlier_countries": ["DK", "IS"],
+        "gdp_outlier_countries": ["IE", "LU", "LI"],
+        "leave_one_out": true,
+        "supplementary_year": 2024
+    }
+}
+```
+
+</details>
+
+##### Statistical Library Verification
+
+The following command was executed:
+
+```bash
+python - <<'PY'
+import numpy
+import pandas
+import scipy
+import matplotlib
+
+print("NumPy:", numpy.__version__)
+print("pandas:", pandas.__version__)
+print("SciPy:", scipy.__version__)
+print("Matplotlib:", matplotlib.__version__)
+
+from scipy.stats import pearsonr, spearmanr, bootstrap
+
+print("Required statistical functions imported successfully.")
+PY
+```
+
+Actual output:
+
+```text
+NumPy: 2.5.5
+pandas: 3.1.2
+SciPy: 1.18.1
+Matplotlib: 3.11.2
+Required statistical functions imported successfully.
+```
+
+No additional package installation was required.
+
+##### File Preparation
+
+The following files were created using Visual Studio Code:
+
+- scripts/correlation_analysis.py
+- tests/test_correlation_analysis.py
+
+Both files were initially empty.
+
+The preparation stage was verified using:
+
+```bash
+python -m json.tool config.json
+
+ls -l scripts/correlation_analysis.py
+ls -l tests/test_correlation_analysis.py
+
+git diff --check
+git diff --stat
+git status --short --untracked-files=all
+```
+
+Both Python files initially had a size of zero bytes.
+
+The following changes were reported:
+
+```text
+2 files changed, 346 insertions(+), 4 deletions(-)
+ M README.md
+ M config.json
+?? scripts/correlation_analysis.py
+?? tests/test_correlation_analysis.py
+```
+
+No whitespace warnings were reported.
+
+The changes were retained locally pending
+completion of the Day 6 implementation.
+
+#### 4. Correlation Analysis Implementation
+
+##### Implementation File
+
+`scripts/correlation_analysis.py`
+
+The statistical analysis script was developed
+using Python and Visual Studio Code.
+
+The script reads the existing validated
+complete-case analytical dataset.
+
+It does not modify the original raw data or
+the processed analytical dataset.
+
+##### Implementation Components
+
+The script contains the following components:
+
+1. Library imports.
+2. Configuration loading.
+3. Analytical dataset validation.
+4. Pearson and Spearman correlation calculations.
+5. Paired percentile bootstrap confidence intervals.
+6. Reusable exposure-outcome analysis function.
+7. Main correlation analysis.
+8. Outlier sensitivity analyses.
+9. Leave-one-out analysis.
+10. Leave-one-out summary generation.
+11. Statistical output validation.
+12. Human-readable report generation.
+13. Main execution function.
+14. Direct script execution.
+
+##### Bootstrap Implementation
+
+Bootstrap resampling was implemented using
+NumPy vectorised operations.
+
+A fixed random seed of 42 was used.
+
+Each analysis generates 10000 paired
+bootstrap samples.
+
+The same resampling indices are applied
+to the exposure and outcome variables,
+preserving country-level pairing.
+
+For Spearman correlation, ranks are
+recalculated independently within each
+bootstrap sample using scipy.stats.rankdata.
+
+Average ranks are used for tied observations.
+
+For Pearson correlation, the original
+resampled numerical values are used.
+
+Non-finite estimates resulting from
+constant bootstrap samples are excluded
+from percentile calculations.
+
+The numbers of valid and invalid bootstrap
+estimates are retained in the output.
+
+The confidence interval is calculated from
+the 2.5th and 97.5th percentiles of the
+valid bootstrap correlation estimates.
+
+The implementation uses vectorised NumPy
+calculations rather than repeatedly calling
+the SciPy bootstrap function.
+
+##### Statistical Significance
+
+Two-sided p-values are calculated using
+scipy.stats.pearsonr and scipy.stats.spearmanr.
+
+Spearman p-values use an asymptotic
+approximation and should be interpreted
+cautiously given the small sample size.
+
+No formal multiple-comparison adjustment
+is applied.
+
+Secondary and sensitivity analyses are
+considered exploratory.
+
+##### Leave-One-Out Analysis
+
+Each country is excluded individually,
+and the correlation coefficients are
+recalculated.
+
+The absolute change relative to the main
+correlation coefficient is recorded.
+
+The most influential country is identified
+separately for each exposure and method.
+
+Bootstrap confidence intervals are not
+recalculated for every leave-one-out
+iteration because this procedure is
+intended as an influence diagnostic.
+
+##### Planned Output Files
+
+| File | Purpose |
+|---|---|
+| results/correlation_results.csv | Main correlation estimates |
+| results/sensitivity_results.csv | Outlier sensitivity estimates |
+| results/leave_one_out_results.csv | Individual country exclusion results |
+| results/leave_one_out_summary.csv | Summary of country influence |
+| results/correlation_summary.txt | Human-readable statistical report |
+
+##### Complete Python Source Code
+
+<details>
+<summary>scripts/correlation_analysis.py</summary>
+
+```python
+
+"""
+Correlation and sensitivity analysis.
+
+This script investigates associations between
+reported chlamydia notification rates and
+national economic and healthcare expenditure
+indicators across EU/EEA countries.
+"""
+
+# ============================================================
+# 1. Import required libraries
+# ============================================================
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from scipy.stats import pearsonr, spearmanr, rankdata
+
+
+# ============================================================
+# 2. Load project configuration
+# ============================================================
+
+ROOT = Path(__file__).resolve().parents[1]
+
+with open(ROOT / "config.json", encoding="utf-8") as file:
+    config = json.load(file)
+
+YEAR = config["analysis_year"]
+
+PROCESSED = ROOT / config["processed_data_directory"]
+RESULTS = ROOT / config["results_directory"]
+
+RESULTS.mkdir(parents=True, exist_ok=True)
+
+OUTCOME = config["outcome"]
+PRIMARY = config["primary_exposure"]
+
+EXPOSURES = [
+    PRIMARY,
+    *config["secondary_exposures"]
+]
+
+STATISTICS = config["statistical_analysis"]
+SENSITIVITY = config["sensitivity_analysis"]
+
+METHODS = [
+    STATISTICS["primary_method"],
+    STATISTICS["complementary_method"]
+]
+
+ALPHA = STATISTICS["alpha"]
+CONFIDENCE = STATISTICS["confidence_level"]
+ALTERNATIVE = STATISTICS["alternative"]
+ITERATIONS = STATISTICS["bootstrap_iterations"]
+SEED = STATISTICS["random_seed"]
+
+
+# ============================================================
+# 3. Load and validate analytical dataset
+# ============================================================
+
+def load_dataset():
+
+    df = pd.read_csv(
+        PROCESSED / "analysis_dataset.csv"
+    )
+
+    required = [
+        "country",
+        "geo",
+        "year",
+        OUTCOME,
+        *EXPOSURES
+    ]
+
+    assert set(required).issubset(df.columns)
+
+    assert df["year"].eq(YEAR).all()
+
+    assert df["geo"].is_unique
+
+    assert df[required].notna().all().all()
+
+    assert np.isfinite(
+        df[[OUTCOME, *EXPOSURES]].to_numpy()
+    ).all()
+
+    assert len(df) >= 4
+
+    return df.sort_values("geo").reset_index(drop=True)
+
+
+# ============================================================
+# 4. Calculate correlation coefficients and p-values
+# ============================================================
+
+def calculate_correlation(x, y, method):
+
+    x = np.asarray(x, dtype=float)
+    y = np.asarray(y, dtype=float)
+
+    if len(x) != len(y):
+        raise ValueError("Paired arrays must have equal lengths.")
+
+    if len(x) < 3:
+        raise ValueError("At least three observations are required.")
+
+    if not np.isfinite(x).all() or not np.isfinite(y).all():
+        raise ValueError("Non-finite observations detected.")
+
+    if np.ptp(x) == 0 or np.ptp(y) == 0:
+        raise ValueError("Correlation requires non-constant variables.")
+
+    if method == "pearson":
+
+        result = pearsonr(
+            x,
+            y,
+            alternative=ALTERNATIVE
+        )
+
+    elif method == "spearman":
+
+        result = spearmanr(
+            x,
+            y,
+            alternative=ALTERNATIVE
+        )
+
+    else:
+
+        raise ValueError(
+            f"Unsupported correlation method: {method}"
+        )
+
+    return (
+        float(result.statistic),
+        float(result.pvalue)
+    )
+
+
+# ============================================================
+# 5. Paired bootstrap confidence intervals
+# ============================================================
+
+def bootstrap_interval(
+    x,
+    y,
+    method,
+    iterations=ITERATIONS,
+    confidence=CONFIDENCE,
+    seed=SEED
+):
+
+    x = np.asarray(x, dtype=float)
+    y = np.asarray(y, dtype=float)
+
+    if len(x) != len(y) or len(x) < 3:
+        raise ValueError("Invalid paired bootstrap input.")
+
+    if not np.isfinite(x).all() or not np.isfinite(y).all():
+        raise ValueError("Non-finite bootstrap input.")
+
+    if iterations < 1 or not 0 < confidence < 1:
+        raise ValueError("Invalid bootstrap parameters.")
+
+    rng = np.random.default_rng(seed)
+
+    n = len(x)
+
+    indices = rng.integers(
+        0,
+        n,
+        size=(iterations, n)
+    )
+
+    x_samples = x[indices]
+    y_samples = y[indices]
+
+    if method == "spearman":
+
+        x_samples = rankdata(
+            x_samples,
+            axis=1
+        )
+
+        y_samples = rankdata(
+            y_samples,
+            axis=1
+        )
+
+    elif method != "pearson":
+
+        raise ValueError(
+            f"Unsupported bootstrap method: {method}"
+        )
+
+    x_centered = (
+        x_samples
+        - x_samples.mean(axis=1, keepdims=True)
+    )
+
+    y_centered = (
+        y_samples
+        - y_samples.mean(axis=1, keepdims=True)
+    )
+
+    numerator = np.sum(
+        x_centered * y_centered,
+        axis=1
+    )
+
+    denominator = np.sqrt(
+        np.sum(x_centered ** 2, axis=1)
+        * np.sum(y_centered ** 2, axis=1)
+    )
+
+    estimates = np.full(
+        iterations,
+        np.nan,
+        dtype=float
+    )
+
+    np.divide(
+        numerator,
+        denominator,
+        out=estimates,
+        where=denominator > 0
+    )
+
+    valid = estimates[np.isfinite(estimates)]
+
+    valid = np.clip(valid, -1.0, 1.0)
+
+    invalid_count = iterations - len(valid)
+
+    if len(valid) < 2:
+        raise ValueError(
+            "Insufficient valid bootstrap estimates."
+        )
+
+    tail = (1 - confidence) / 2
+
+    lower, upper = np.quantile(
+        valid,
+        [tail, 1 - tail]
+    )
+
+    return (
+        float(lower),
+        float(upper),
+        int(len(valid)),
+        int(invalid_count)
+    )
+
+
+# ============================================================
+# 6. Analyse all exposure-outcome associations
+# ============================================================
+
+def analyse_dataset(
+    df,
+    scenario,
+    excluded_countries=None
+):
+
+    if excluded_countries is None:
+        excluded_countries = []
+
+    records = []
+
+    for exposure in EXPOSURES:
+
+        x = df[exposure].to_numpy(dtype=float)
+        y = df[OUTCOME].to_numpy(dtype=float)
+
+        for method in METHODS:
+
+            coefficient, p_value = calculate_correlation(
+                x,
+                y,
+                method
+            )
+
+            lower, upper, valid, invalid = bootstrap_interval(
+                x,
+                y,
+                method
+            )
+
+            records.append({
+                "year": YEAR,
+                "scenario": scenario,
+                "exposure": exposure,
+                "outcome": OUTCOME,
+                "method": method,
+                "n": len(df),
+                "coefficient": coefficient,
+                "p_value": p_value,
+                "ci_lower": lower,
+                "ci_upper": upper,
+                "confidence_level": CONFIDENCE,
+                "bootstrap_iterations": ITERATIONS,
+                "bootstrap_valid": valid,
+                "bootstrap_invalid": invalid,
+                "significant": p_value < ALPHA,
+                "excluded_countries": ";".join(
+                    sorted(excluded_countries)
+                )
+            })
+
+    return pd.DataFrame(records)
+
+
+# ============================================================
+# 7. Main analysis
+# ============================================================
+
+def run_main_analysis(df):
+
+    return analyse_dataset(
+        df,
+        scenario="main"
+    )
+
+
+# ============================================================
+# 8. Outlier sensitivity analyses
+# ============================================================
+
+def run_sensitivity_analysis(df):
+
+    outcome_outliers = set(
+        SENSITIVITY["outcome_outlier_countries"]
+    )
+
+    gdp_outliers = set(
+        SENSITIVITY["gdp_outlier_countries"]
+    )
+
+    scenarios = {
+        "exclude_outcome_outliers": outcome_outliers,
+        "exclude_gdp_outliers": gdp_outliers,
+        "exclude_all_outliers": (
+            outcome_outliers | gdp_outliers
+        )
+    }
+
+    results = []
+
+    for scenario, excluded in scenarios.items():
+
+        actual_exclusions = (
+            excluded & set(df["geo"])
+        )
+
+        subset = df.loc[
+            ~df["geo"].isin(actual_exclusions)
+        ].copy()
+
+        result = analyse_dataset(
+            subset,
+            scenario=scenario,
+            excluded_countries=actual_exclusions
+        )
+
+        results.append(result)
+
+    return pd.concat(
+        results,
+        ignore_index=True
+    )
+
+
+# ============================================================
+# 9. Leave-one-out analysis
+# ============================================================
+
+def run_leave_one_out(df, main_results):
+
+    records = []
+
+    for _, country in df.iterrows():
+
+        subset = df.loc[
+            df["geo"] != country["geo"]
+        ]
+
+        for exposure in EXPOSURES:
+
+            for method in METHODS:
+
+                coefficient, p_value = calculate_correlation(
+                    subset[exposure],
+                    subset[OUTCOME],
+                    method
+                )
+
+                reference = main_results.loc[
+                    (main_results["exposure"] == exposure)
+                    & (main_results["method"] == method),
+                    "coefficient"
+                ].iloc[0]
+
+                change = coefficient - reference
+
+                records.append({
+                    "year": YEAR,
+                    "exposure": exposure,
+                    "outcome": OUTCOME,
+                    "method": method,
+                    "excluded_country": country["country"],
+                    "excluded_geo": country["geo"],
+                    "n": len(subset),
+                    "coefficient": coefficient,
+                    "p_value": p_value,
+                    "main_coefficient": reference,
+                    "change_from_main": change,
+                    "absolute_change": abs(change)
+                })
+
+    return pd.DataFrame(records)
+
+
+# ============================================================
+# 10. Summarise leave-one-out results
+# ============================================================
+
+def summarise_leave_one_out(results):
+
+    records = []
+
+    for (exposure, method), group in results.groupby(
+        ["exposure", "method"],
+        sort=False
+    ):
+
+        influential = group.loc[
+            group["absolute_change"].idxmax()
+        ]
+
+        records.append({
+            "year": YEAR,
+            "exposure": exposure,
+            "method": method,
+            "iterations": len(group),
+            "main_coefficient": group[
+                "main_coefficient"
+            ].iloc[0],
+            "minimum_coefficient": group[
+                "coefficient"
+            ].min(),
+            "maximum_coefficient": group[
+                "coefficient"
+            ].max(),
+            "maximum_absolute_change": influential[
+                "absolute_change"
+            ],
+            "most_influential_country": influential[
+                "excluded_country"
+            ],
+            "most_influential_geo": influential[
+                "excluded_geo"
+            ]
+        })
+
+    return pd.DataFrame(records)
+
+
+# ============================================================
+# 11. Validate generated statistical results
+# ============================================================
+
+def validate_results(results):
+
+    assert results["coefficient"].between(
+        -1, 1
+    ).all()
+
+    assert results["p_value"].between(
+        0, 1
+    ).all()
+
+    assert results["ci_lower"].between(
+        -1, 1
+    ).all()
+
+    assert results["ci_upper"].between(
+        -1, 1
+    ).all()
+
+    assert (
+        results["ci_lower"]
+        <= results["ci_upper"]
+    ).all()
+
+    assert (
+        results["bootstrap_valid"]
+        + results["bootstrap_invalid"]
+        == results["bootstrap_iterations"]
+    ).all()
+
+    assert (
+        results["significant"]
+        == (results["p_value"] < ALPHA)
+    ).all()
+
+
+# ============================================================
+# 12. Create readable statistical report
+# ============================================================
+
+def create_summary(
+    df,
+    main_results,
+    sensitivity_results,
+    loo_summary
+):
+
+    lines = [
+        "=" * 70,
+        "CORRELATION AND SENSITIVITY ANALYSIS",
+        "=" * 70,
+        f"Analysis year: {YEAR}",
+        f"Countries included: {len(df)}",
+        f"Primary exposure: {PRIMARY}",
+        f"Outcome: {OUTCOME}",
+        f"Primary method: {METHODS[0]}",
+        f"Complementary method: {METHODS[1]}",
+        f"Significance threshold: {ALPHA}",
+        f"Confidence level: {CONFIDENCE:.0%}",
+        f"Bootstrap iterations: {ITERATIONS}",
+        f"Random seed: {SEED}",
+        "",
+        "MAIN ANALYSIS",
+        "-" * 70
+    ]
+
+    for _, row in main_results.iterrows():
+
+        lines.extend([
+            f"Exposure: {row['exposure']}",
+            f"Method: {row['method']}",
+            f"Sample size: {row['n']}",
+            f"Coefficient: {row['coefficient']:.4f}",
+            f"P-value: {row['p_value']:.6g}",
+            (
+                f"{CONFIDENCE:.0%} bootstrap CI: "
+                f"[{row['ci_lower']:.4f}, "
+                f"{row['ci_upper']:.4f}]"
+            ),
+            (
+                "Invalid bootstrap estimates: "
+                f"{row['bootstrap_invalid']}"
+            ),
+            ""
+        ])
+
+    lines.extend([
+        "OUTLIER SENSITIVITY ANALYSIS",
+        "-" * 70
+    ])
+
+    for _, row in sensitivity_results.iterrows():
+
+        lines.append(
+            f"{row['scenario']} | "
+            f"{row['exposure']} | "
+            f"{row['method']} | "
+            f"n={row['n']} | "
+            f"coefficient={row['coefficient']:.4f} | "
+            f"p={row['p_value']:.6g} | "
+            f"CI=[{row['ci_lower']:.4f}, "
+            f"{row['ci_upper']:.4f}]"
+        )
+
+    lines.extend([
+        "",
+        "LEAVE-ONE-OUT SUMMARY",
+        "-" * 70
+    ])
+
+    for _, row in loo_summary.iterrows():
+
+        lines.append(
+            f"{row['exposure']} | "
+            f"{row['method']} | "
+            f"range=[{row['minimum_coefficient']:.4f}, "
+            f"{row['maximum_coefficient']:.4f}] | "
+            f"largest change="
+            f"{row['maximum_absolute_change']:.4f} | "
+            f"country={row['most_influential_country']}"
+        )
+
+    lines.extend([
+        "",
+        "INTERPRETATION NOTES",
+        "-" * 70,
+        "All complete-case countries are retained in the main analysis.",
+        "Sensitivity analyses are supplementary.",
+        "Confidence intervals use paired percentile bootstrapping.",
+        "Spearman p-values use the SciPy asymptotic approximation.",
+        "Secondary and sensitivity comparisons are exploratory.",
+        "P-values are not adjusted for multiple comparisons.",
+        "Countries are equally weighted.",
+        "Country-level association does not establish causation.",
+        "Notification rates may reflect testing and surveillance.",
+        "Conventional inference assumes independent observations.",
+        "Supplementary 2024 analysis is not included in this script run.",
+        ""
+    ])
+
+    report = "\n".join(lines)
+
+    path = RESULTS / "correlation_summary.txt"
+
+    path.write_text(
+        report,
+        encoding="utf-8"
+    )
+
+    print(report)
+
+
+# ============================================================
+# 13. Main execution function
+# ============================================================
+
+def main():
+
+    df = load_dataset()
+
+    main_results = run_main_analysis(df)
+
+    sensitivity_results = run_sensitivity_analysis(df)
+
+    validate_results(main_results)
+    validate_results(sensitivity_results)
+
+    assert len(main_results) == (
+        len(EXPOSURES) * len(METHODS)
+    )
+
+    assert len(sensitivity_results) == (
+        3 * len(EXPOSURES) * len(METHODS)
+    )
+
+    main_results.to_csv(
+        RESULTS / "correlation_results.csv",
+        index=False
+    )
+
+    sensitivity_results.to_csv(
+        RESULTS / "sensitivity_results.csv",
+        index=False
+    )
+
+    loo_summary = pd.DataFrame()
+
+    if SENSITIVITY["leave_one_out"]:
+
+        loo_results = run_leave_one_out(
+            df,
+            main_results
+        )
+
+        assert len(loo_results) == (
+            len(df) * len(EXPOSURES) * len(METHODS)
+        )
+
+        loo_summary = summarise_leave_one_out(
+            loo_results
+        )
+
+        loo_results.to_csv(
+            RESULTS / "leave_one_out_results.csv",
+            index=False
+        )
+
+        loo_summary.to_csv(
+            RESULTS / "leave_one_out_summary.csv",
+            index=False
+        )
+
+    create_summary(
+        df,
+        main_results,
+        sensitivity_results,
+        loo_summary
+    )
+
+    print("Correlation analysis completed successfully.")
+
+
+# ============================================================
+# 14. Execute script
+# ============================================================
+
+if __name__ == "__main__":
+
+    main()
+
+```
+
+</details>
+
+##### Execution Commands
+
+```bash
+python -m py_compile scripts/correlation_analysis.py
+
+python scripts/correlation_analysis.py
+
+ls -lh results/
+
+wc -l \
+results/correlation_results.csv \
+results/sensitivity_results.csv \
+results/leave_one_out_results.csv \
+results/leave_one_out_summary.csv
+
+cat results/correlation_results.csv
+
+cat results/leave_one_out_summary.csv
+```
+
+##### Actual Execution Results
+
+The Python syntax was checked using:
+
+```bash
+python -m py_compile scripts/correlation_analysis.py
+```
+
+No syntax errors were reported.
+
+The statistical analysis was executed using:
+
+```bash
+python scripts/correlation_analysis.py
+```
+
+The script completed successfully.
+
+| Parameter | Actual result |
+|---|---|
+| Analysis year | 2023 |
+| Countries included | 23 |
+| Primary statistical method | Spearman |
+| Complementary statistical method | Pearson |
+| Significance threshold | 0.05 |
+| Confidence level | 95% |
+| Bootstrap repetitions per estimate | 10000 |
+| Random seed | 42 |
+| Main correlation estimates | 6 |
+| Sensitivity correlation estimates | 18 |
+| Leave-one-out estimates | 138 |
+| Total bootstrap repetitions | 240000 |
+
+All internal statistical validation assertions passed.
+
+No invalid bootstrap estimates were reported
+for the six main correlation calculations.
+
+##### Generated Output Verification
+
+The following command was executed:
+
+```bash
+wc -l \
+results/correlation_results.csv \
+results/sensitivity_results.csv \
+results/leave_one_out_results.csv \
+results/leave_one_out_summary.csv
+```
+
+Actual output:
+
+```text
+7 results/correlation_results.csv
+19 results/sensitivity_results.csv
+139 results/leave_one_out_results.csv
+7 results/leave_one_out_summary.csv
+172 total
+```
+
+All CSV files contained the expected numbers
+of data rows and header rows.
+
+| Output file | Data rows |
+|---|---:|
+| correlation_results.csv | 6 |
+| sensitivity_results.csv | 18 |
+| leave_one_out_results.csv | 138 |
+| leave_one_out_summary.csv | 6 |
+
+The human-readable report was also generated:
+
+`results/correlation_summary.txt`
+
+##### Repository Status
+
+The following commands were executed:
+
+```bash
+git diff --check
+git status --short --untracked-files=all
+```
+
+Actual repository status:
+
+```text
+ M README.md
+ M config.json
+?? results/correlation_results.csv
+?? results/correlation_summary.txt
+?? results/leave_one_out_results.csv
+?? results/leave_one_out_summary.csv
+?? results/sensitivity_results.csv
+?? scripts/correlation_analysis.py
+?? tests/test_correlation_analysis.py
+```
+
+No whitespace warnings were reported.
+
+The changes were retained locally pending
+completion of statistical testing and
+scientific interpretation.
+
+#### 5. Main Correlation Results
+
+The main analysis included all 23 complete-case
+EU/EEA countries from the 2023 analytical dataset.
+
+##### Complete Main Results
+
+| Exposure | Method | n | Coefficient | 95% bootstrap CI | p-value |
+|---|---|---:|---:|---|---:|
+| Healthcare expenditure (% GDP) | Spearman | 23 | 0.2974 | -0.2032 to 0.6614 | 0.168107 |
+| Healthcare expenditure (% GDP) | Pearson | 23 | 0.3532 | -0.1235 to 0.6358 | 0.098271 |
+| Healthcare expenditure per capita | Spearman | 23 | 0.8093 | 0.5578 to 0.9275 | 0.000002923 |
+| Healthcare expenditure per capita | Pearson | 23 | 0.6535 | 0.4362 to 0.9276 | 0.000720630 |
+| GDP per capita | Spearman | 23 | 0.8053 | 0.5524 to 0.9270 | 0.000003559 |
+| GDP per capita | Pearson | 23 | 0.4305 | 0.2185 to 0.9062 | 0.040301 |
+
+Full numerical precision is retained in:
+
+`results/correlation_results.csv`
+
+Rounded values are used in this documentation
+for readability.
+
+##### Primary Statistical Finding
+
+Healthcare expenditure as a percentage of GDP
+demonstrated a positive but statistically
+non-significant association with reported
+chlamydia notification rates.
+
+Spearman correlation:
+
+- Coefficient: 0.2974
+- Two-sided p-value: 0.168107
+- 95% bootstrap confidence interval:
+  -0.2032 to 0.6614
+- Sample size: 23 countries
+
+The primary null hypothesis was not rejected
+at the prespecified significance threshold
+of 0.05.
+
+The confidence interval included zero and
+indicated considerable statistical uncertainty.
+
+A non-significant result does not establish
+the absence of an association.
+
+##### Complementary Pearson Analysis
+
+The Pearson correlation coefficient for the
+primary exposure was 0.3532.
+
+The result was not statistically significant
+at the prespecified threshold.
+
+Both statistical methods therefore produced
+positive but statistically non-significant
+primary associations.
+
+##### Secondary Statistical Findings
+
+Healthcare expenditure per capita and GDP
+per capita demonstrated strong positive
+Spearman correlations with reported
+chlamydia notification rates.
+
+The corresponding Pearson correlations
+were also positive.
+
+These findings are exploratory and have
+not been adjusted for multiple comparisons
+or potential confounding variables.
+
+##### Independent Numerical Verification
+
+The six main correlation coefficients
+and corresponding p-values were independently
+recalculated using the previously recorded
+23-country analytical dataset.
+
+All six coefficients and p-values agreed
+with the generated statistical results
+to numerical precision.
+
+Independent verification of the bootstrap
+confidence intervals and sensitivity results
+remains part of the automated testing stage.
+
+#### 6. Sensitivity Analysis Results
+
+Three supplementary outlier-exclusion
+scenarios were evaluated.
+
+Potential outliers were retained in
+the primary analytical dataset.
+
+##### Complete Sensitivity Results
+
+| Scenario | Exposure | Method | n | Coefficient | 95% CI | p-value |
+|---|---|---|---:|---:|---|---:|
+| Exclude outcome outliers | health_pct_gdp | Spearman | 21 | 0.1494 | -0.4101 to 0.6272 | 0.518188 |
+| Exclude outcome outliers | health_pct_gdp | Pearson | 21 | 0.2670 | -0.5369 to 0.7433 | 0.241960 |
+| Exclude outcome outliers | health_eur_capita | Spearman | 21 | 0.7805 | 0.4544 to 0.9281 | 0.000029886 |
+| Exclude outcome outliers | health_eur_capita | Pearson | 21 | 0.6725 | 0.4758 to 0.9434 | 0.000838423 |
+| Exclude outcome outliers | gdp_eur_capita | Spearman | 21 | 0.7805 | 0.4522 to 0.9357 | 0.000029886 |
+| Exclude outcome outliers | gdp_eur_capita | Pearson | 21 | 0.5013 | 0.2652 to 0.9211 | 0.020598 |
+| Exclude GDP outliers | health_pct_gdp | Spearman | 20 | 0.6150 | 0.2273 to 0.8175 | 0.003900 |
+| Exclude GDP outliers | health_pct_gdp | Pearson | 20 | 0.5439 | 0.2830 to 0.8119 | 0.013174 |
+| Exclude GDP outliers | health_eur_capita | Spearman | 20 | 0.7714 | 0.3807 to 0.9529 | 0.000068125 |
+| Exclude GDP outliers | health_eur_capita | Pearson | 20 | 0.9079 | 0.7786 to 0.9611 | 3.2411e-08 |
+| Exclude GDP outliers | gdp_eur_capita | Spearman | 20 | 0.7714 | 0.3807 to 0.9577 | 0.000068125 |
+| Exclude GDP outliers | gdp_eur_capita | Pearson | 20 | 0.9049 | 0.6889 to 0.9681 | 4.26366e-08 |
+| Exclude all outliers | health_pct_gdp | Spearman | 18 | 0.5562 | 0.0578 to 0.8328 | 0.016518 |
+| Exclude all outliers | health_pct_gdp | Pearson | 18 | 0.7164 | 0.1538 to 0.8953 | 0.000823153 |
+| Exclude all outliers | health_eur_capita | Spearman | 18 | 0.6883 | 0.2155 to 0.9370 | 0.001587 |
+| Exclude all outliers | health_eur_capita | Pearson | 18 | 0.8756 | 0.2731 to 0.9590 | 1.94253e-06 |
+| Exclude all outliers | gdp_eur_capita | Spearman | 18 | 0.6883 | 0.2008 to 0.9458 | 0.001587 |
+| Exclude all outliers | gdp_eur_capita | Pearson | 18 | 0.8127 | 0.2261 to 0.9475 | 0.000041591 |
+
+Full numerical precision is retained in:
+
+`results/sensitivity_results.csv`
+
+##### Primary Association Sensitivity
+
+Excluding Denmark and Iceland reduced
+the primary Spearman correlation from
+0.2974 to 0.1494.
+
+Excluding Ireland, Luxembourg and
+Liechtenstein increased the coefficient
+to 0.6150.
+
+Excluding all five potential outlier
+countries produced a coefficient of 0.5562.
+
+The primary association was therefore
+sensitive to the composition of the
+analytical sample.
+
+Statistically significant sensitivity
+results were not substituted for the
+prespecified primary analysis.
+
+##### Secondary Association Sensitivity
+
+Healthcare expenditure per capita and
+GDP per capita retained positive
+Spearman correlations across all
+outlier-exclusion scenarios.
+
+These associations were comparatively
+robust to the investigated exclusions.
+
+All sensitivity findings remain
+exploratory and should be interpreted
+with appropriate caution.
+
+#### 7. Leave-One-Out Analysis Results
+
+Each of the 23 countries was excluded
+individually from the analytical dataset.
+
+Three exposure-outcome associations
+were evaluated using two correlation
+methods.
+
+A total of 138 leave-one-out correlation
+estimates were generated.
+
+Each iteration contained 22 countries.
+
+##### Leave-One-Out Summary
+
+| Exposure | Method | Main coefficient | Minimum | Maximum | Maximum absolute change | Most influential country |
+|---|---|---:|---:|---:|---:|---|
+| health_pct_gdp | Spearman | 0.2974 | 0.2095 | 0.3936 | 0.0961 | Luxembourg |
+| health_pct_gdp | Pearson | 0.3532 | 0.2732 | 0.4367 | 0.0835 | Luxembourg |
+| health_eur_capita | Spearman | 0.8093 | 0.7820 | 0.8622 | 0.0529 | Italy |
+| health_eur_capita | Pearson | 0.6535 | 0.6188 | 0.8595 | 0.2060 | Liechtenstein |
+| gdp_eur_capita | Spearman | 0.8053 | 0.7775 | 0.8566 | 0.0512 | Italy |
+| gdp_eur_capita | Pearson | 0.4305 | 0.4044 | 0.6763 | 0.2458 | Liechtenstein |
+
+##### Generated Files
+
+- results/leave_one_out_results.csv
+- results/leave_one_out_summary.csv
+
+##### Interpretation
+
+All leave-one-out correlation coefficients
+remained positive.
+
+Luxembourg was the most influential
+individual observation for the primary
+exposure under both correlation methods.
+
+Liechtenstein demonstrated substantial
+influence on Pearson correlations
+involving the per-capita economic and
+healthcare expenditure indicators.
+
+Spearman correlations for the secondary
+exposures were less sensitive to
+individual country exclusions than
+the corresponding Pearson correlations.
+
+Influential observations were not
+considered erroneous solely because
+of their statistical influence.
+
+All complete-case countries were
+retained in the primary analysis.
+
+#### 8. Statistical Visualisations
+
+##### Implementation File
+
+`scripts/create_statistical_visualisations.py`
+
+A separate statistical visualisation script
+was developed to maintain modularity between
+descriptive analysis, correlation analysis
+and scientific figure generation.
+
+The script uses the existing analytical
+dataset and previously generated statistical
+results.
+
+The bootstrap calculations are not repeated
+during figure generation.
+
+##### Planned Statistical Figures
+
+| Figure | Description |
+|---|---|
+| 08 | Correlation estimates and confidence intervals |
+| 09 | Outlier sensitivity analysis |
+| 10 | Leave-one-out country influence |
+| 11 | Pearson and Spearman correlation matrices |
+
+Each figure is exported in PNG and PDF formats.
+
+##### Additional Statistical Outputs
+
+The correlation matrix calculations also
+generate two machine-readable CSV files:
+
+- results/spearman_correlation_matrix.csv
+- results/pearson_correlation_matrix.csv
+
+These matrices include associations between
+the outcome and exposure variables, as well
+as associations between the exposure variables.
+
+##### Figure Reproducibility
+
+The deterministic PDF metadata settings
+established during Day 5 were retained.
+
+Automatically generated PDF creation and
+modification timestamps are suppressed.
+
+PNG files are exported at 300 DPI.
+
+The figures include the analytical year,
+main sample size and source attribution.
+
+Lithuania is highlighted in the leave-one-out
+influence figure.
+
+##### Complete Python Source Code
+
+<details>
+<summary>scripts/create_statistical_visualisations.py</summary>
+
+```python
+
+"""
+Statistical visualisations for the correlation analysis.
+
+Generates figures 08-11 in PNG and PDF formats
+using the validated analytical dataset and
+previously calculated statistical results.
+"""
+
+# ============================================================
+# 1. Import libraries
+# ============================================================
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+
+
+# ============================================================
+# 2. Load configuration
+# ============================================================
+
+ROOT = Path(__file__).resolve().parents[1]
+
+with open(ROOT / "config.json", encoding="utf-8") as file:
+    config = json.load(file)
+
+YEAR = config["analysis_year"]
+
+PROCESSED = ROOT / config["processed_data_directory"]
+RESULTS = ROOT / config["results_directory"]
+FIGURES = ROOT / config["figures_directory"]
+
+FIGURES.mkdir(parents=True, exist_ok=True)
+
+OUTCOME = config["outcome"]
+PRIMARY = config["primary_exposure"]
+
+EXPOSURES = [
+    PRIMARY,
+    *config["secondary_exposures"]
+]
+
+VARIABLES = [
+    OUTCOME,
+    *EXPOSURES
+]
+
+STATISTICS = config["statistical_analysis"]
+
+METHODS = [
+    STATISTICS["primary_method"],
+    STATISTICS["complementary_method"]
+]
+
+CONFIDENCE = STATISTICS["confidence_level"]
+
+
+# ============================================================
+# 3. Load analytical and statistical results
+# ============================================================
+
+df = pd.read_csv(
+    PROCESSED / "analysis_dataset.csv"
+)
+
+main_results = pd.read_csv(
+    RESULTS / "correlation_results.csv"
+)
+
+sensitivity_results = pd.read_csv(
+    RESULTS / "sensitivity_results.csv"
+)
+
+loo_results = pd.read_csv(
+    RESULTS / "leave_one_out_results.csv"
+)
+
+N = len(df)
+
+assert df["year"].eq(YEAR).all()
+assert df["geo"].is_unique
+assert df[VARIABLES].notna().all().all()
+
+assert main_results["year"].eq(YEAR).all()
+assert sensitivity_results["year"].eq(YEAR).all()
+assert loo_results["year"].eq(YEAR).all()
+
+assert main_results["n"].eq(N).all()
+assert loo_results["n"].eq(N - 1).all()
+
+assert len(main_results) == (
+    len(EXPOSURES) * len(METHODS)
+)
+
+
+# ============================================================
+# 4. Figure labels and styling
+# ============================================================
+
+LABELS = {
+    "chlamydia_rate": "Chlamydia notification rate",
+    "health_pct_gdp": "Healthcare expenditure (% GDP)",
+    "health_eur_capita": "Healthcare expenditure per capita",
+    "gdp_eur_capita": "GDP per capita"
+}
+
+SHORT_LABELS = {
+    "chlamydia_rate": "Chlamydia\nnotification rate",
+    "health_pct_gdp": "Healthcare\n(% GDP)",
+    "health_eur_capita": "Healthcare\nper capita",
+    "gdp_eur_capita": "GDP\nper capita"
+}
+
+METHOD_COLOURS = {
+    "spearman": "#2878B5",
+    "pearson": "#E18B38"
+}
+
+METHOD_MARKERS = {
+    "spearman": "o",
+    "pearson": "s"
+}
+
+SCENARIOS = [
+    "main",
+    "exclude_outcome_outliers",
+    "exclude_gdp_outliers",
+    "exclude_all_outliers"
+]
+
+SCENARIO_LABELS = {
+    "main": "All countries",
+    "exclude_outcome_outliers": "Exclude DK and IS",
+    "exclude_gdp_outliers": "Exclude GDP outliers",
+    "exclude_all_outliers": "Exclude all five outliers"
+}
+
+SOURCE = (
+    "Sources: ECDC Annual Epidemiological Report 2024, "
+    "Table 1; Eurostat tps00207 and nama_10_pc."
+)
+
+SUBTITLE = (
+    f"EU/EEA complete-case dataset | "
+    f"{YEAR} | Main analysis n = {N} countries"
+)
+
+plt.rcParams.update({
+    "font.size": 10,
+    "axes.titlesize": 12,
+    "axes.labelsize": 10,
+    "figure.titlesize": 15,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "savefig.dpi": 300
+})
+
+generated_files = []
+
+
+# ============================================================
+# 5. Reproducible figure export function
+# ============================================================
+
+def save_figure(
+    fig,
+    filename,
+    title,
+    note=None
+):
+
+    fig.suptitle(
+        title,
+        fontweight="bold",
+        y=0.98
+    )
+
+    fig.text(
+        0.5,
+        0.935,
+        SUBTITLE,
+        ha="center",
+        fontsize=9
+    )
+
+    if note:
+
+        fig.text(
+            0.02,
+            0.043,
+            note,
+            fontsize=8,
+            ha="left",
+            wrap=True
+        )
+
+    fig.text(
+        0.02,
+        0.015,
+        SOURCE,
+        fontsize=8,
+        ha="left",
+        wrap=True
+    )
+
+    fig.tight_layout(
+        rect=[0, 0.085, 1, 0.89]
+    )
+
+    for extension in ["png", "pdf"]:
+
+        path = FIGURES / f"{filename}.{extension}"
+
+        metadata = (
+            {
+                "CreationDate": None,
+                "ModDate": None
+            }
+            if extension == "pdf"
+            else None
+        )
+
+        fig.savefig(
+            path,
+            dpi=300,
+            bbox_inches="tight",
+            facecolor="white",
+            metadata=metadata
+        )
+
+        generated_files.append(path)
+
+        print("Generated:", path.name)
+
+    plt.close(fig)
+
+
+# ============================================================
+# 6. Figure 08: Correlation forest plot
+# ============================================================
+
+def create_forest_plot():
+
+    fig, ax = plt.subplots(
+        figsize=(12, 7)
+    )
+
+    positions = []
+    labels = []
+
+    for i, exposure in enumerate(EXPOSURES):
+
+        for j, method in enumerate(METHODS):
+
+            row = main_results.loc[
+                (main_results["exposure"] == exposure)
+                & (main_results["method"] == method)
+            ].iloc[0]
+
+            position = i * 3 + j
+
+            coefficient = row["coefficient"]
+
+            lower = row["ci_lower"]
+            upper = row["ci_upper"]
+
+            colour = METHOD_COLOURS[method]
+
+            ax.hlines(
+                position,
+                lower,
+                upper,
+                color=colour,
+                linewidth=2
+            )
+
+            ax.vlines(
+                [lower, upper],
+                position - 0.09,
+                position + 0.09,
+                color=colour,
+                linewidth=1.5
+            )
+
+            ax.scatter(
+                coefficient,
+                position,
+                color=colour,
+                marker=METHOD_MARKERS[method],
+                s=65,
+                zorder=3
+            )
+
+            ax.text(
+                1.04,
+                position,
+                f"{coefficient:.3f} "
+                f"[{lower:.3f}, {upper:.3f}]",
+                va="center",
+                fontsize=9,
+                transform=ax.get_yaxis_transform(),
+                clip_on=False
+            )
+
+            positions.append(position)
+
+            labels.append(
+                f"{LABELS[exposure]} — "
+                f"{method.capitalize()}"
+            )
+
+    ax.axvline(
+        0,
+        color="#555555",
+        linestyle="--",
+        linewidth=1
+    )
+
+    ax.set_yticks(positions)
+    ax.set_yticklabels(labels)
+
+    ax.invert_yaxis()
+
+    ax.set_xlim(-1, 1)
+
+    ax.set_xlabel(
+        "Correlation coefficient"
+    )
+
+    ax.grid(
+        axis="x",
+        alpha=0.2
+    )
+
+    save_figure(
+        fig,
+        "08_correlation_forest_plot",
+        "Correlation estimates and confidence intervals",
+        note=(
+            f"Horizontal lines represent "
+            f"{CONFIDENCE:.0%} paired percentile bootstrap "
+            "confidence intervals. All estimates use 23 "
+            "countries when the analysis year is 2023."
+        )
+    )
+
+
+# ============================================================
+# 7. Figure 09: Sensitivity analysis comparison
+# ============================================================
+
+def create_sensitivity_plot():
+
+    combined = pd.concat(
+        [
+            main_results,
+            sensitivity_results
+        ],
+        ignore_index=True
+    )
+
+    fig, axes = plt.subplots(
+        1,
+        3,
+        figsize=(16, 7),
+        sharey=True
+    )
+
+    positions = np.arange(
+        len(SCENARIOS)
+    )
+
+    offsets = np.linspace(
+        -0.12,
+        0.12,
+        len(METHODS)
+    )
+
+    for ax, exposure in zip(
+        axes,
+        EXPOSURES
+    ):
+
+        for offset, method in zip(
+            offsets,
+            METHODS
+        ):
+
+            for position, scenario in enumerate(
+                SCENARIOS
+            ):
+
+                row = combined.loc[
+                    (combined["exposure"] == exposure)
+                    & (combined["method"] == method)
+                    & (combined["scenario"] == scenario)
+                ].iloc[0]
+
+                y = position + offset
+
+                colour = METHOD_COLOURS[method]
+
+                ax.hlines(
+                    y,
+                    row["ci_lower"],
+                    row["ci_upper"],
+                    color=colour,
+                    linewidth=1.6
+                )
+
+                ax.scatter(
+                    row["coefficient"],
+                    y,
+                    color=colour,
+                    marker=METHOD_MARKERS[method],
+                    s=45,
+                    label=(
+                        method.capitalize()
+                        if position == 0
+                        else None
+                    ),
+                    zorder=3
+                )
+
+        ax.axvline(
+            0,
+            color="#555555",
+            linestyle="--",
+            linewidth=1
+        )
+
+        ax.set_xlim(-1, 1)
+
+        ax.set_title(
+            LABELS[exposure]
+        )
+
+        ax.set_xlabel(
+            "Correlation coefficient"
+        )
+
+        ax.grid(
+            axis="x",
+            alpha=0.2
+        )
+
+    scenario_labels = []
+
+    for scenario in SCENARIOS:
+
+        sample_size = combined.loc[
+            combined["scenario"] == scenario,
+            "n"
+        ].iloc[0]
+
+        scenario_labels.append(
+            f"{SCENARIO_LABELS[scenario]}\n"
+            f"(n = {sample_size})"
+        )
+
+    axes[0].set_yticks(positions)
+    axes[0].set_yticklabels(scenario_labels)
+
+    axes[0].invert_yaxis()
+
+    axes[-1].legend(
+        loc="lower left",
+        fontsize=8
+    )
+
+    save_figure(
+        fig,
+        "09_sensitivity_analysis",
+        "Sensitivity of correlations to country exclusions",
+        note=(
+            f"Lines represent {CONFIDENCE:.0%} bootstrap "
+            "confidence intervals. Outlier exclusions are "
+            "supplementary and do not replace the main analysis."
+        )
+    )
+
+
+# ============================================================
+# 8. Figure 10: Leave-one-out influence plot
+# ============================================================
+
+def create_influence_plot():
+
+    fig, axes = plt.subplots(
+        1,
+        2,
+        figsize=(13, 10),
+        sharey=True,
+        sharex=True
+    )
+
+    primary_results = loo_results.loc[
+        loo_results["exposure"] == PRIMARY
+    ].copy()
+
+    primary_method = METHODS[0]
+
+    country_order = primary_results.loc[
+        primary_results["method"] == primary_method
+    ].sort_values(
+        "change_from_main"
+    )["excluded_geo"].tolist()
+
+    for ax, method in zip(
+        axes,
+        METHODS
+    ):
+
+        subset = primary_results.loc[
+            primary_results["method"] == method
+        ].set_index(
+            "excluded_geo"
+        ).loc[
+            country_order
+        ].reset_index()
+
+        colours = [
+            "#E18B38" if geo == "LT"
+            else "#2878B5"
+            for geo in subset["excluded_geo"]
+        ]
+
+        bars = ax.barh(
+            subset["excluded_country"],
+            subset["change_from_main"],
+            color=colours
+        )
+
+        for bar, geo in zip(
+            bars,
+            subset["excluded_geo"]
+        ):
+
+            if geo == "LT":
+
+                bar.set_hatch("///")
+                bar.set_edgecolor("black")
+
+        ax.axvline(
+            0,
+            color="#555555",
+            linewidth=1
+        )
+
+        ax.set_title(
+            method.capitalize()
+        )
+
+        ax.set_xlabel(
+            "Change from main correlation"
+        )
+
+        ax.grid(
+            axis="x",
+            alpha=0.2
+        )
+
+        ax.set_axisbelow(True)
+
+    limit = (
+        primary_results["absolute_change"].max()
+        * 1.15
+    )
+
+    axes[0].set_xlim(
+        -limit,
+        limit
+    )
+
+    save_figure(
+        fig,
+        "10_leave_one_out_influence",
+        "Influence of individual countries on the primary association",
+        note=(
+            "Positive values indicate an increase after "
+            "country exclusion; negative values indicate "
+            "a decrease. Lithuania is highlighted."
+        )
+    )
+
+
+# ============================================================
+# 9. Figure 11: Correlation matrices
+# ============================================================
+
+def create_correlation_matrices():
+
+    fig, axes = plt.subplots(
+        1,
+        2,
+        figsize=(14, 7)
+    )
+
+    labels = [
+        SHORT_LABELS[variable]
+        for variable in VARIABLES
+    ]
+
+    for ax, method in zip(
+        axes,
+        METHODS
+    ):
+
+        matrix = df[VARIABLES].corr(
+            method=method
+        )
+
+        assert np.allclose(
+            matrix.to_numpy(),
+            matrix.to_numpy().T
+        )
+
+        assert np.allclose(
+            np.diag(matrix),
+            1
+        )
+
+        image = ax.imshow(
+            matrix,
+            cmap="RdBu_r",
+            vmin=-1,
+            vmax=1
+        )
+
+        for i in range(len(VARIABLES)):
+
+            for j in range(len(VARIABLES)):
+
+                value = matrix.iloc[i, j]
+
+                ax.text(
+                    j,
+                    i,
+                    f"{value:.2f}",
+                    ha="center",
+                    va="center",
+                    color=(
+                        "white"
+                        if abs(value) > 0.65
+                        else "black"
+                    ),
+                    fontweight="normal"
+                )
+
+        ax.set_xticks(
+            range(len(VARIABLES))
+        )
+
+        ax.set_yticks(
+            range(len(VARIABLES))
+        )
+
+        ax.set_xticklabels(
+            labels,
+            fontsize=8
+        )
+
+        ax.set_yticklabels(
+            labels,
+            fontsize=8
+        )
+
+        ax.set_title(
+            f"{method.capitalize()} correlation"
+        )
+
+        fig.colorbar(
+            image,
+            ax=ax,
+            fraction=0.046,
+            pad=0.04
+        )
+
+        matrix.to_csv(
+            RESULTS / f"{method}_correlation_matrix.csv"
+        )
+
+    save_figure(
+        fig,
+        "11_correlation_matrices",
+        "Correlation structure of the analytical variables",
+        note=(
+            "Matrices show unadjusted bivariate correlations. "
+            "Associations between economic indicators do not "
+            "establish independent effects."
+        )
+    )
+
+
+# ============================================================
+# 10. Execute and validate figure generation
+# ============================================================
+
+def main():
+
+    create_forest_plot()
+
+    create_sensitivity_plot()
+
+    create_influence_plot()
+
+    create_correlation_matrices()
+
+    assert len(generated_files) == 8
+
+    for path in generated_files:
+
+        assert path.is_file()
+
+        assert path.stat().st_size > 0
+
+    print()
+
+    print("=" * 60)
+
+    print("STATISTICAL VISUALISATION SUMMARY")
+
+    print("=" * 60)
+
+    print("Analysis year:", YEAR)
+
+    print("Countries included:", N)
+
+    print("Figure designs generated:", 4)
+
+    print("Figure files generated:", len(generated_files))
+
+    print("Correlation matrix CSV files generated:", 2)
+
+    print("Output directory:", FIGURES)
+
+    print("Statistical visualisation completed successfully.")
+
+
+if __name__ == "__main__":
+
+    main()
+
+```
+
+</details>
+
+##### Execution Commands
+
+```bash
+python -m py_compile scripts/create_statistical_visualisations.py
+
+python scripts/create_statistical_visualisations.py
+
+ls -lh results/figures/
+
+ls -lh results/*correlation_matrix.csv
+
+cat results/spearman_correlation_matrix.csv
+
+cat results/pearson_correlation_matrix.csv
+
+find results/figures -name "*.png" | wc -l
+
+find results/figures -name "*.pdf" | wc -l
+```
+
+##### Repeated-Execution Reproducibility Verification
+
+```bash
+python scripts/create_statistical_visualisations.py && \
+shasum -a 256 results/figures/{08,09,10,11}_* \
+> /tmp/cern_statistical_figures_first.txt && \
+python scripts/create_statistical_visualisations.py && \
+shasum -a 256 results/figures/{08,09,10,11}_* \
+> /tmp/cern_statistical_figures_second.txt && \
+diff /tmp/cern_statistical_figures_first.txt \
+/tmp/cern_statistical_figures_second.txt
+```
+
+The shell AND operator was used to prevent
+checksum verification from continuing
+following an unsuccessful script execution.
+
+This improvement was introduced following
+the Day 5 troubleshooting experience.
+
+##### Actual Execution Results
+
+The statistical visualisation script was
+successfully checked for Python syntax errors:
+
+```bash
+python -m py_compile scripts/create_statistical_visualisations.py
+```
+
+No syntax errors were reported.
+
+The script was executed using:
+
+```bash
+python scripts/create_statistical_visualisations.py
+```
+
+The following statistical figures were generated:
+
+| Figure | PNG size | PDF size |
+|---|---:|---:|
+| 08_correlation_forest_plot | 223 KB | 31 KB |
+| 09_sensitivity_analysis | 251 KB | 33 KB |
+| 10_leave_one_out_influence | 242 KB | 31 KB |
+| 11_correlation_matrices | 305 KB | 43 KB |
+
+File sizes are approximate values reported
+by the terminal command ls -lh.
+
+Two additional correlation matrix files
+were generated:
+
+| File | Size |
+|---|---:|
+| spearman_correlation_matrix.csv | 375 bytes |
+| pearson_correlation_matrix.csv | 379 bytes |
+
+The statistical visualisation summary reported:
+
+- Analysis year: 2023
+- Countries included: 23
+- Figure designs generated: 4
+- Figure files generated: 8
+- Correlation matrix CSV files generated: 2
+
+The complete project figure count was verified
+using:
+
+```bash
+find results/figures -name "*.png" | wc -l
+
+find results/figures -name "*.pdf" | wc -l
+```
+
+Actual output:
+
+```text
+11
+11
+```
+
+The project contained 11 figure designs,
+each exported in PNG and PDF formats.
+
+A total of 22 figure files were present.
+
+##### Correlation Matrix Results
+
+The correlation matrices were inspected using:
+
+```bash
+cat results/spearman_correlation_matrix.csv
+
+cat results/pearson_correlation_matrix.csv
+```
+
+###### Spearman Correlation Matrix
+
+| Variable | chlamydia_rate | health_pct_gdp | health_eur_capita | gdp_eur_capita |
+|---|---:|---:|---:|---:|
+| chlamydia_rate | 1.0000 | 0.2974 | 0.8093 | 0.8053 |
+| health_pct_gdp | 0.2974 | 1.0000 | 0.2213 | 0.1561 |
+| health_eur_capita | 0.8093 | 0.2213 | 1.0000 | 0.9881 |
+| gdp_eur_capita | 0.8053 | 0.1561 | 0.9881 | 1.0000 |
+
+###### Pearson Correlation Matrix
+
+| Variable | chlamydia_rate | health_pct_gdp | health_eur_capita | gdp_eur_capita |
+|---|---:|---:|---:|---:|
+| chlamydia_rate | 1.0000 | 0.3532 | 0.6535 | 0.4305 |
+| health_pct_gdp | 0.3532 | 1.0000 | 0.0033 | -0.3091 |
+| health_eur_capita | 0.6535 | 0.0033 | 1.0000 | 0.9404 |
+| gdp_eur_capita | 0.4305 | -0.3091 | 0.9404 | 1.0000 |
+
+Both matrices were symmetric and contained
+diagonal values of 1.
+
+The outcome-to-exposure coefficients agreed
+with the main correlation results to numerical
+precision.
+
+Full numerical precision is retained in:
+
+- results/spearman_correlation_matrix.csv
+- results/pearson_correlation_matrix.csv
+
+###### Exposure-to-Exposure Associations
+
+Healthcare expenditure per capita and GDP
+per capita demonstrated a particularly
+strong positive association.
+
+Spearman correlation: 0.9881
+
+Pearson correlation: 0.9404
+
+These indicators therefore capture substantially
+overlapping economic characteristics.
+
+Their strong association is partly expected
+because healthcare expenditure per capita
+is mathematically related to GDP per capita
+and healthcare expenditure as a share of GDP,
+subject to consistent indicator definitions.
+
+Their separate bivariate associations with
+chlamydia notification rates cannot establish
+independent effects.
+
+Including both indicators simultaneously in
+a multivariable regression model could
+introduce substantial multicollinearity.
+
+Given the exploratory study design and
+small analytical sample, the project retains
+its planned bivariate correlation methodology.
+
+##### Manual Visual Quality Assessment
+
+All four statistical figure designs were
+manually reviewed following successful
+figure generation.
+
+| Verification criterion | Result |
+|---|---|
+| Readable figure titles and subtitles | Passed |
+| Correct displayed correlation coefficients | Passed |
+| Confidence interval representation | Passed |
+| Visible zero-correlation reference lines | Passed |
+| Distinguishable statistical methods | Passed |
+| Correct sensitivity analysis sample sizes | Passed |
+| Readable country names | Passed |
+| Consistent influence plot scales | Passed |
+| Correct correlation matrix colour scales | Passed |
+| Consistent source attribution | Passed |
+| No visible clipping or overlapping labels | Passed |
+
+All four statistical figure designs were
+accepted following manual visual assessment.
+
+Minor cosmetic limitations included additional
+white space between figure titles and plotting
+areas.
+
+The GDP outlier countries were not individually
+named in the sensitivity figure but were
+documented in the statistical methodology.
+
+These limitations did not affect the analytical
+results or their interpretation.
+
+The project now contains 11 scientific figure
+designs exported as 22 figure files.
+
+##### Reproducibility Verification Results
+
+The statistical visualisation script was
+successfully executed twice.
+
+Both executions generated all eight
+statistical figure files.
+
+SHA-256 checksums were calculated after
+each execution.
+
+The checksum comparison returned no
+differences.
+
+All eight statistical figure files were
+therefore byte-for-byte reproducible
+across the two successful executions
+within the current local environment.
+
+A non-fatal Matplotlib font weight
+warning was reported during both runs.
+
+The warning did not prevent successful
+figure generation or identical checksums.
+
+An additional reproducibility verification
+including the correlation matrix CSV files
+is planned following correction of the
+font weight warning.
+
+###### Post-Correction Reproducibility Verification
+
+Following correction of the Matplotlib font
+weight warning, reproducibility verification
+was extended to include both correlation
+matrix CSV files.
+
+The following command was executed:
+
+```bash
+python scripts/create_statistical_visualisations.py && \
+shasum -a 256 results/figures/{08,09,10,11}_* \
+results/*correlation_matrix.csv \
+> /tmp/cern_statistical_figures_first.txt && \
+python scripts/create_statistical_visualisations.py && \
+shasum -a 256 results/figures/{08,09,10,11}_* \
+results/*correlation_matrix.csv \
+> /tmp/cern_statistical_figures_second.txt && \
+diff /tmp/cern_statistical_figures_first.txt \
+/tmp/cern_statistical_figures_second.txt
+```
+
+Both script executions completed successfully.
+
+No font weight warnings were reported.
+
+The checksum comparison returned no differences.
+
+| Output category | Verified files |
+|---|---:|
+| Statistical PNG figures | 4 |
+| Statistical PDF figures | 4 |
+| Correlation matrix CSV files | 2 |
+| Total | 10 |
+
+All ten files were byte-for-byte identical
+across the two successful executions.
+
+Reproducibility was established within the
+current local software environment.
+
+Cross-platform reproducibility remains
+subject to subsequent verification.
+
+#### 9. Automated Statistical Testing
+
+##### Implementation File
+
+`tests/test_correlation_analysis.py`
+
+The automated testing framework was extended
+to verify the statistical analysis and
+statistical visualisation outputs.
+
+A session-scoped pytest fixture regenerates
+the analytical dataset and statistical outputs
+before verification.
+
+##### Testing Methodology
+
+The statistical tests verify:
+
+- Statistical output existence and structure.
+- Main analytical sample size.
+- Independently recalculated correlation coefficients.
+- Independently recalculated p-values.
+- Valid statistical value ranges.
+- Significance classification.
+- Bootstrap repetition accounting.
+- Previously recorded 2023 reference coefficients.
+- Independent primary bootstrap confidence intervals.
+- Sensitivity analysis sample sizes and coefficients.
+- Leave-one-out country exclusions.
+- Leave-one-out influence calculations.
+- Influence summary accuracy.
+- Correlation matrix numerical accuracy.
+- Statistical figure existence.
+- PNG and PDF file signatures.
+- Suppression of PDF timestamp metadata.
+
+##### Independent Bootstrap Verification
+
+The primary Spearman bootstrap confidence
+interval is independently approximated using
+20,000 paired bootstrap repetitions.
+
+An independent random seed of 2026 is used.
+
+The resampled observations are ranked using
+SciPy rankdata.
+
+Pearson correlations of the ranked observations
+are calculated using NumPy array operations.
+
+The independently calculated percentile
+confidence interval endpoints are compared
+with the original results.
+
+An absolute numerical tolerance of 0.05
+is applied to accommodate Monte Carlo
+sampling variability.
+
+This tolerance is a practical consistency
+check rather than a formal statistical
+validation threshold.
+
+##### Complete Python Source Code
+
+<details>
+<summary>tests/test_correlation_analysis.py</summary>
+
+```python
+
+"""
+Automated tests for correlation and sensitivity analysis.
+
+Verifies statistical output structure, numerical accuracy,
+country exclusions, confidence intervals, influence
+calculations and statistical visualisations.
+"""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from scipy.stats import pearsonr, spearmanr, rankdata
+
+
+# ============================================================
+# 1. Configuration
+# ============================================================
+
+ROOT = Path(__file__).resolve().parents[1]
+
+with open(ROOT / "config.json", encoding="utf-8") as file:
+    config = json.load(file)
+
+YEAR = config["analysis_year"]
+
+PROCESSED = ROOT / config["processed_data_directory"]
+RESULTS = ROOT / config["results_directory"]
+FIGURES = ROOT / config["figures_directory"]
+
+OUTCOME = config["outcome"]
+PRIMARY = config["primary_exposure"]
+
+EXPOSURES = [
+    PRIMARY,
+    *config["secondary_exposures"]
+]
+
+VARIABLES = [
+    OUTCOME,
+    *EXPOSURES
+]
+
+STATISTICS = config["statistical_analysis"]
+
+METHODS = [
+    STATISTICS["primary_method"],
+    STATISTICS["complementary_method"]
+]
+
+ALPHA = STATISTICS["alpha"]
+CONFIDENCE = STATISTICS["confidence_level"]
+ITERATIONS = STATISTICS["bootstrap_iterations"]
+
+SENSITIVITY = config["sensitivity_analysis"]
+
+OUTCOME_OUTLIERS = set(
+    SENSITIVITY["outcome_outlier_countries"]
+)
+
+GDP_OUTLIERS = set(
+    SENSITIVITY["gdp_outlier_countries"]
+)
+
+SCENARIOS = {
+    "exclude_outcome_outliers": OUTCOME_OUTLIERS,
+    "exclude_gdp_outliers": GDP_OUTLIERS,
+    "exclude_all_outliers": (
+        OUTCOME_OUTLIERS | GDP_OUTLIERS
+    )
+}
+
+
+# ============================================================
+# 2. Expected output files
+# ============================================================
+
+STATISTICAL_FILES = [
+    "correlation_results.csv",
+    "sensitivity_results.csv",
+    "leave_one_out_results.csv",
+    "leave_one_out_summary.csv",
+    "correlation_summary.txt",
+    "spearman_correlation_matrix.csv",
+    "pearson_correlation_matrix.csv"
+]
+
+FIGURE_NAMES = [
+    "08_correlation_forest_plot",
+    "09_sensitivity_analysis",
+    "10_leave_one_out_influence",
+    "11_correlation_matrices"
+]
+
+
+# ============================================================
+# 3. Generate fresh statistical outputs
+# ============================================================
+
+@pytest.fixture(scope="session")
+def statistical_outputs():
+
+    scripts = [
+        "validate_ecdc.py",
+        "clean_data.py",
+        "correlation_analysis.py",
+        "create_statistical_visualisations.py"
+    ]
+
+    for script in scripts:
+
+        subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "scripts" / script)
+            ],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True
+        )
+
+    return {
+        "dataset": pd.read_csv(
+            PROCESSED / "analysis_dataset.csv"
+        ),
+        "main": pd.read_csv(
+            RESULTS / "correlation_results.csv"
+        ),
+        "sensitivity": pd.read_csv(
+            RESULTS / "sensitivity_results.csv"
+        ),
+        "loo": pd.read_csv(
+            RESULTS / "leave_one_out_results.csv"
+        ),
+        "loo_summary": pd.read_csv(
+            RESULTS / "leave_one_out_summary.csv"
+        )
+    }
+
+
+# ============================================================
+# 4. Independent correlation calculation
+# ============================================================
+
+def calculate_reference(x, y, method):
+
+    if method == "spearman":
+
+        result = spearmanr(
+            x,
+            y,
+            alternative="two-sided"
+        )
+
+    elif method == "pearson":
+
+        result = pearsonr(
+            x,
+            y,
+            alternative="two-sided"
+        )
+
+    else:
+
+        raise ValueError(
+            f"Unsupported method: {method}"
+        )
+
+    return (
+        float(result.statistic),
+        float(result.pvalue)
+    )
+
+
+# ============================================================
+# 5. Output existence and structure
+# ============================================================
+
+def test_statistical_output_files(statistical_outputs):
+
+    for filename in STATISTICAL_FILES:
+
+        path = RESULTS / filename
+
+        assert path.is_file()
+        assert path.stat().st_size > 0
+
+
+def test_main_result_structure(statistical_outputs):
+
+    main = statistical_outputs["main"]
+
+    required_columns = {
+        "year",
+        "scenario",
+        "exposure",
+        "outcome",
+        "method",
+        "n",
+        "coefficient",
+        "p_value",
+        "ci_lower",
+        "ci_upper",
+        "confidence_level",
+        "bootstrap_iterations",
+        "bootstrap_valid",
+        "bootstrap_invalid",
+        "significant",
+        "excluded_countries"
+    }
+
+    assert required_columns.issubset(main.columns)
+
+    assert len(main) == len(EXPOSURES) * len(METHODS)
+
+    assert not main.duplicated(
+        ["exposure", "method"]
+    ).any()
+
+    assert set(main["exposure"]) == set(EXPOSURES)
+
+    assert set(main["method"]) == set(METHODS)
+
+    assert main["scenario"].eq("main").all()
+
+    assert main["outcome"].eq(OUTCOME).all()
+
+
+def test_main_sample_size(statistical_outputs):
+
+    df = statistical_outputs["dataset"]
+    main = statistical_outputs["main"]
+
+    assert main["n"].eq(len(df)).all()
+
+    assert main["year"].eq(YEAR).all()
+
+
+# ============================================================
+# 6. Statistical numerical accuracy
+# ============================================================
+
+def test_main_correlation_accuracy(statistical_outputs):
+
+    df = statistical_outputs["dataset"]
+    main = statistical_outputs["main"]
+
+    for row in main.itertuples(index=False):
+
+        coefficient, p_value = calculate_reference(
+            df[row.exposure],
+            df[OUTCOME],
+            row.method
+        )
+
+        assert row.coefficient == pytest.approx(
+            coefficient,
+            abs=1e-12
+        )
+
+        assert row.p_value == pytest.approx(
+            p_value,
+            rel=1e-9,
+            abs=1e-12
+        )
+
+
+def test_statistical_value_ranges(statistical_outputs):
+
+    for name in ["main", "sensitivity"]:
+
+        table = statistical_outputs[name]
+
+        assert table["coefficient"].between(
+            -1, 1
+        ).all()
+
+        assert table["p_value"].between(
+            0, 1
+        ).all()
+
+        assert table["ci_lower"].between(
+            -1, 1
+        ).all()
+
+        assert table["ci_upper"].between(
+            -1, 1
+        ).all()
+
+        assert (
+            table["ci_lower"] <= table["ci_upper"]
+        ).all()
+
+        assert np.isfinite(
+            table[
+                [
+                    "coefficient",
+                    "p_value",
+                    "ci_lower",
+                    "ci_upper"
+                ]
+            ].to_numpy()
+        ).all()
+
+
+def test_significance_classification(statistical_outputs):
+
+    for name in ["main", "sensitivity"]:
+
+        table = statistical_outputs[name]
+
+        expected = table["p_value"] < ALPHA
+
+        assert (
+            table["significant"] == expected
+        ).all()
+
+
+def test_bootstrap_accounting(statistical_outputs):
+
+    for name in ["main", "sensitivity"]:
+
+        table = statistical_outputs[name]
+
+        assert table["bootstrap_iterations"].eq(
+            ITERATIONS
+        ).all()
+
+        assert table["confidence_level"].eq(
+            CONFIDENCE
+        ).all()
+
+        assert (
+            table["bootstrap_valid"] > 0
+        ).all()
+
+        assert (
+            table["bootstrap_invalid"] >= 0
+        ).all()
+
+        assert (
+            table["bootstrap_valid"]
+            + table["bootstrap_invalid"]
+            == ITERATIONS
+        ).all()
+
+
+# ============================================================
+# 7. Reference results for the 2023 analysis
+# ============================================================
+
+def test_reference_correlations_2023(statistical_outputs):
+
+    if YEAR != 2023:
+
+        pytest.skip(
+            "Reference values apply to 2023 only."
+        )
+
+    expected = {
+        ("health_pct_gdp", "spearman"): 0.2974308300,
+        ("health_pct_gdp", "pearson"): 0.3532170129,
+        ("health_eur_capita", "spearman"): 0.8092885375,
+        ("health_eur_capita", "pearson"): 0.6535206028,
+        ("gdp_eur_capita", "spearman"): 0.8053359684,
+        ("gdp_eur_capita", "pearson"): 0.4305117507
+    }
+
+    main = statistical_outputs["main"]
+
+    for row in main.itertuples(index=False):
+
+        key = (row.exposure, row.method)
+
+        assert row.coefficient == pytest.approx(
+            expected[key],
+            abs=1e-9
+        )
+
+
+# ============================================================
+# 8. Independent bootstrap verification
+# ============================================================
+
+def test_primary_bootstrap_reference(statistical_outputs):
+
+    df = statistical_outputs["dataset"]
+    main = statistical_outputs["main"]
+
+    x = df[PRIMARY].to_numpy(dtype=float)
+    y = df[OUTCOME].to_numpy(dtype=float)
+
+    n = len(df)
+
+    # A different seed is deliberately used to provide
+    # an independent Monte Carlo approximation.
+
+    rng = np.random.default_rng(2026)
+
+    indices = rng.integers(
+        0,
+        n,
+        size=(20000, n)
+    )
+
+    x_ranked = rankdata(
+        x[indices],
+        axis=1
+    )
+
+    y_ranked = rankdata(
+        y[indices],
+        axis=1
+    )
+
+    x_centered = (
+        x_ranked
+        - x_ranked.mean(axis=1, keepdims=True)
+    )
+
+    y_centered = (
+        y_ranked
+        - y_ranked.mean(axis=1, keepdims=True)
+    )
+
+    numerator = np.sum(
+        x_centered * y_centered,
+        axis=1
+    )
+
+    denominator = np.sqrt(
+        np.sum(x_centered ** 2, axis=1)
+        * np.sum(y_centered ** 2, axis=1)
+    )
+
+    valid = denominator > 0
+
+    estimates = (
+        numerator[valid]
+        / denominator[valid]
+    )
+
+    tail = (1 - CONFIDENCE) / 2
+
+    lower, upper = np.quantile(
+        estimates,
+        [tail, 1 - tail]
+    )
+
+    result = main.loc[
+        (main["exposure"] == PRIMARY)
+        & (main["method"] == "spearman")
+    ].iloc[0]
+
+    # Different random samples will not produce
+    # exactly identical confidence intervals.
+
+    assert result["ci_lower"] == pytest.approx(
+        lower,
+        abs=0.05,
+        rel=0
+    )
+
+    assert result["ci_upper"] == pytest.approx(
+        upper,
+        abs=0.05,
+        rel=0
+    )
+
+
+# ============================================================
+# 9. Sensitivity analysis
+# ============================================================
+
+def test_sensitivity_structure(statistical_outputs):
+
+    table = statistical_outputs["sensitivity"]
+
+    expected_rows = (
+        len(SCENARIOS)
+        * len(EXPOSURES)
+        * len(METHODS)
+    )
+
+    assert len(table) == expected_rows
+
+    assert set(table["scenario"]) == set(SCENARIOS)
+
+    assert not table.duplicated(
+        ["scenario", "exposure", "method"]
+    ).any()
+
+    assert table["year"].eq(YEAR).all()
+
+
+def test_sensitivity_numerical_accuracy(statistical_outputs):
+
+    df = statistical_outputs["dataset"]
+    table = statistical_outputs["sensitivity"]
+
+    for row in table.itertuples(index=False):
+
+        excluded = SCENARIOS[row.scenario]
+
+        subset = df.loc[
+            ~df["geo"].isin(excluded)
+        ]
+
+        assert row.n == len(subset)
+
+        coefficient, p_value = calculate_reference(
+            subset[row.exposure],
+            subset[OUTCOME],
+            row.method
+        )
+
+        assert row.coefficient == pytest.approx(
+            coefficient,
+            abs=1e-12
+        )
+
+        assert row.p_value == pytest.approx(
+            p_value,
+            rel=1e-9,
+            abs=1e-12
+        )
+
+
+# ============================================================
+# 10. Leave-one-out analysis
+# ============================================================
+
+def test_leave_one_out_structure(statistical_outputs):
+
+    df = statistical_outputs["dataset"]
+    loo = statistical_outputs["loo"]
+
+    expected_rows = (
+        len(df)
+        * len(EXPOSURES)
+        * len(METHODS)
+    )
+
+    assert len(loo) == expected_rows
+
+    assert loo["n"].eq(len(df) - 1).all()
+
+    assert set(loo["excluded_geo"]) == set(df["geo"])
+
+    assert not loo.duplicated(
+        ["exposure", "method", "excluded_geo"]
+    ).any()
+
+    assert loo["year"].eq(YEAR).all()
+
+
+def test_leave_one_out_accuracy(statistical_outputs):
+
+    df = statistical_outputs["dataset"]
+    main = statistical_outputs["main"]
+    loo = statistical_outputs["loo"]
+
+    for row in loo.itertuples(index=False):
+
+        subset = df.loc[
+            df["geo"] != row.excluded_geo
+        ]
+
+        coefficient, _ = calculate_reference(
+            subset[row.exposure],
+            subset[OUTCOME],
+            row.method
+        )
+
+        main_coefficient = main.loc[
+            (main["exposure"] == row.exposure)
+            & (main["method"] == row.method),
+            "coefficient"
+        ].iloc[0]
+
+        expected_change = (
+            coefficient - main_coefficient
+        )
+
+        assert row.coefficient == pytest.approx(
+            coefficient,
+            abs=1e-12
+        )
+
+        assert row.change_from_main == pytest.approx(
+            expected_change,
+            abs=1e-12
+        )
+
+        assert row.absolute_change == pytest.approx(
+            abs(expected_change),
+            abs=1e-12
+        )
+
+
+def test_leave_one_out_summary(statistical_outputs):
+
+    loo = statistical_outputs["loo"]
+    summary = statistical_outputs["loo_summary"]
+
+    assert len(summary) == (
+        len(EXPOSURES) * len(METHODS)
+    )
+
+    for row in summary.itertuples(index=False):
+
+        subset = loo.loc[
+            (loo["exposure"] == row.exposure)
+            & (loo["method"] == row.method)
+        ]
+
+        assert row.iterations == len(subset)
+
+        assert row.minimum_coefficient == pytest.approx(
+            subset["coefficient"].min(),
+            abs=1e-12
+        )
+
+        assert row.maximum_coefficient == pytest.approx(
+            subset["coefficient"].max(),
+            abs=1e-12
+        )
+
+        maximum_change = subset["absolute_change"].max()
+
+        assert row.maximum_absolute_change == pytest.approx(
+            maximum_change,
+            abs=1e-12
+        )
+
+        influential = subset.loc[
+            np.isclose(
+                subset["absolute_change"],
+                maximum_change,
+                atol=1e-12,
+                rtol=0
+            )
+        ]
+
+        assert row.most_influential_geo in set(
+            influential["excluded_geo"]
+        )
+
+
+# ============================================================
+# 11. Correlation matrices
+# ============================================================
+
+def test_correlation_matrices(statistical_outputs):
+
+    df = statistical_outputs["dataset"]
+
+    for method in METHODS:
+
+        matrix = pd.read_csv(
+            RESULTS / f"{method}_correlation_matrix.csv",
+            index_col=0
+        )
+
+        assert matrix.shape == (4, 4)
+
+        assert list(matrix.index) == VARIABLES
+        assert list(matrix.columns) == VARIABLES
+
+        values = matrix.to_numpy()
+
+        assert np.allclose(
+            values,
+            values.T
+        )
+
+        assert np.allclose(
+            np.diag(values),
+            1
+        )
+
+        for first in VARIABLES:
+
+            for second in VARIABLES:
+
+                expected, _ = calculate_reference(
+                    df[first],
+                    df[second],
+                    method
+                )
+
+                assert matrix.loc[
+                    first, second
+                ] == pytest.approx(
+                    expected,
+                    abs=1e-12
+                )
+
+
+# ============================================================
+# 12. Statistical visualisations
+# ============================================================
+
+def test_statistical_figure_files(statistical_outputs):
+
+    for name in FIGURE_NAMES:
+
+        for extension in ["png", "pdf"]:
+
+            path = FIGURES / f"{name}.{extension}"
+
+            assert path.is_file()
+
+            assert path.stat().st_size > 0
+
+
+def test_statistical_figure_formats(statistical_outputs):
+
+    for name in FIGURE_NAMES:
+
+        png = (
+            FIGURES / f"{name}.png"
+        ).read_bytes()
+
+        pdf = (
+            FIGURES / f"{name}.pdf"
+        ).read_bytes()
+
+        assert png.startswith(
+            b"\x89PNG\r\n\x1a\n"
+        )
+
+        assert pdf.startswith(b"%PDF-")
+
+        assert pdf.rstrip().endswith(b"%%EOF")
+
+
+def test_statistical_pdf_metadata(statistical_outputs):
+
+    for name in FIGURE_NAMES:
+
+        content = (
+            FIGURES / f"{name}.pdf"
+        ).read_bytes()
+
+        assert b"/CreationDate" not in content
+
+        assert b"/ModDate" not in content
+
+```
+
+</details>
+
+##### Execution Commands
+
+```bash
+python -m py_compile tests/test_correlation_analysis.py
+
+python -m pytest tests/test_correlation_analysis.py --collect-only -q
+
+python -m pytest tests/test_correlation_analysis.py -v
+
+python -m pytest tests/ -q
+```
+
+##### Source Data Integrity Verification
+
+```bash
+shasum -a 256 -c data/raw/SHA256SUMS.txt
+
+shasum -a 256 -c data/reference/SHA256SUMS.txt
+```
+
+##### Expected Test Coverage
+
+| Test module | Expected tests |
+|---|---:|
+| test_data_pipeline.py | 12 |
+| test_descriptive_statistics.py | 11 |
+| test_visualisations.py | 8 |
+| test_correlation_analysis.py | 18 |
+| Total | 49 |
+
+##### Final Complete Test Suite Verification
+
+Following correction of the descriptive
+visualisation test fixture, Python syntax
+verification was performed:
+
+```bash
+python -m py_compile tests/test_visualisations.py
+```
+
+No syntax errors were reported.
+
+The corrected descriptive visualisation
+test module was executed:
+
+```bash
+python -m pytest tests/test_visualisations.py -v
+```
+
+Actual result:
+
+```text
+8 passed in 5.76s
+```
+
+The complete project test suite was
+subsequently executed:
+
+```bash
+python -m pytest tests/ -q
+```
+
+Actual result:
+
+```text
+49 passed in 11.25s
+```
+
+| Test module | Tests | Passed | Failed |
+|---|---:|---:|---:|
+| test_data_pipeline.py | 12 | 12 | 0 |
+| test_descriptive_statistics.py | 11 | 11 | 0 |
+| test_visualisations.py | 8 | 8 | 0 |
+| test_correlation_analysis.py | 18 | 18 | 0 |
+| Total | 49 | 49 | 0 |
+
+All 49 automated tests passed successfully.
+
+The corrected descriptive visualisation
+fixture resolved the integration failure
+without removing or weakening any of the
+original test assertions.
+
+The complete project test suite achieved
+a 100% test pass rate in the current
+local software environment.
+
+##### Source Data Integrity Results
+
+Pending verification.
+
+##### Testing Limitations
+
+The automated tests verify numerical accuracy,
+output structure and selected reproducibility
+properties.
+
+They do not establish causal validity,
+representativeness or independence of the
+country-level observations.
+
+Independent bootstrap verification currently
+focuses on the primary Spearman association.
+
+Manual visual assessment complements automated
+figure format verification.
+
+#### 10. Permutation-Based Statistical Verification
+
+##### Rationale
+
+The primary statistical analysis used Spearman
+rank correlation with asymptotic p-values.
+
+The analytical dataset contained 23 countries.
+
+A supplementary permutation-based analysis
+was introduced to assess statistical evidence
+without relying on the asymptotic approximation
+used by the original Spearman significance test.
+
+The original correlation analysis was retained
+without modification.
+
+##### Configuration
+
+| Parameter | Setting |
+|---|---|
+| Analytical year | 2023 |
+| Analytical sample | 23 countries |
+| Correlation method | Spearman |
+| Alternative hypothesis | Two-sided |
+| Exposure variables | All three economic indicators |
+| Permutations per association | 100,000 |
+| Random seed | 42 |
+| Significance threshold | 0.05 |
+| Multiple comparison adjustment | None |
+| Analytical role | Supplementary verification |
+
+The configuration file was extended with:
+
+```json
+"permutation_iterations": 100000
+```
+
+Configuration validity was verified using:
+
+```bash
+python -m json.tool config.json
+```
+
+##### Implementation Files
+
+- scripts/permutation_analysis.py
+- tests/test_permutation_analysis.py
+
+##### Statistical Methodology
+
+The analytical variables are transformed into
+ranks using SciPy rankdata.
+
+Average ranks are assigned to tied observations.
+
+Ranked observations are centred and normalised
+using NumPy array operations.
+
+The observed Spearman coefficient is calculated
+as the dot product of the normalised rank vectors.
+
+The country-level outcome pairings are randomly
+permuted 100,000 times.
+
+The same randomly generated outcome permutations
+are used for all three exposure variables.
+
+The null distribution of correlation coefficients
+is calculated using matrix multiplication.
+
+The number of permuted coefficients with absolute
+values at least as large as the observed coefficient
+is recorded.
+
+A numerical tolerance of 1e-12 is applied when
+comparing absolute correlation coefficients.
+
+The Monte Carlo permutation p-value is calculated
+using the plus-one correction:
+
+p = (b + 1) / (B + 1)
+
+Where:
+
+- b is the number of extreme permutations.
+- B is the total number of permutations.
+
+The correction prevents reporting a permutation
+p-value of zero.
+
+With 100,000 permutations, the minimum reportable
+p-value is approximately 0.00001.
+
+##### Numerical Verification
+
+The observed permutation-analysis coefficients
+are compared against:
+
+- Independently calculated SciPy Spearman coefficients.
+- Previously generated main correlation coefficients.
+- Previously recorded asymptotic p-values.
+- The configured analytical year and sample size.
+
+The original and permutation-based significance
+classifications are compared using alpha = 0.05.
+
+Agreement is recorded but is not imposed as a
+required statistical outcome.
+
+##### Computational Efficiency
+
+The implementation uses normalised rank vectors
+and NumPy matrix multiplication rather than
+repeated individual SciPy correlation calls.
+
+This reduces computational overhead while
+preserving the mathematical definition of
+Spearman rank correlation.
+
+A fixed random seed supports reproducibility
+within the current software environment.
+
+##### Complete Python Source Code
+
+<details>
+<summary>scripts/permutation_analysis.py</summary>
+
+```python
+
+"""
+Supplementary permutation-based verification of Spearman
+rank correlations.
+
+The original country-level outcome pairings are randomly
+permuted to approximate the null distribution.
+
+The main correlation analysis remains unchanged.
+"""
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from scipy.stats import rankdata, spearmanr
+
+
+# ============================================================
+# 1. Load configuration
+# ============================================================
+
+ROOT = Path(__file__).resolve().parents[1]
+
+with open(ROOT / "config.json", encoding="utf-8") as file:
+    CONFIG = json.load(file)
+
+YEAR = CONFIG["analysis_year"]
+
+PROCESSED = ROOT / CONFIG["processed_data_directory"]
+RESULTS = ROOT / CONFIG["results_directory"]
+
+OUTCOME = CONFIG["outcome"]
+PRIMARY = CONFIG["primary_exposure"]
+
+EXPOSURES = [
+    PRIMARY,
+    *CONFIG["secondary_exposures"]
+]
+
+STATISTICS = CONFIG["statistical_analysis"]
+
+ITERATIONS = STATISTICS["permutation_iterations"]
+SEED = STATISTICS["random_seed"]
+ALPHA = STATISTICS["alpha"]
+
+
+# ============================================================
+# 2. Rank transformation
+# ============================================================
+
+def normalised_ranks(values):
+
+    values = np.asarray(values, dtype=float)
+
+    if values.ndim != 1 or len(values) < 3:
+
+        raise ValueError(
+            "At least three one-dimensional observations "
+            "are required."
+        )
+
+    if not np.isfinite(values).all():
+
+        raise ValueError(
+            "Observations must be finite."
+        )
+
+    ranks = rankdata(
+        values,
+        method="average"
+    )
+
+    centred = ranks - ranks.mean()
+
+    norm = np.linalg.norm(centred)
+
+    if norm == 0:
+
+        raise ValueError(
+            "Correlation is undefined for constant data."
+        )
+
+    return centred / norm
+
+
+# ============================================================
+# 3. Generate random permutations
+# ============================================================
+
+def generate_permutation_indices(
+    n,
+    iterations,
+    seed
+):
+
+    if n < 3 or iterations < 1:
+
+        raise ValueError(
+            "Invalid permutation parameters."
+        )
+
+    rng = np.random.default_rng(seed)
+
+    indices = np.empty(
+        (iterations, n),
+        dtype=np.int64
+    )
+
+    for i in range(iterations):
+
+        indices[i] = rng.permutation(n)
+
+    return indices
+
+
+# ============================================================
+# 4. Calculate permutation p-value
+# ============================================================
+
+def permutation_p_value(
+    x,
+    y,
+    permutation_indices
+):
+
+    x_ranks = normalised_ranks(x)
+    y_ranks = normalised_ranks(y)
+
+    if len(x_ranks) != len(y_ranks):
+
+        raise ValueError(
+            "Paired variables must have equal lengths."
+        )
+
+    if (
+        permutation_indices.ndim != 2
+        or permutation_indices.shape[1] != len(y_ranks)
+        or len(permutation_indices) == 0
+    ):
+
+        raise ValueError(
+            "Invalid permutation index dimensions."
+        )
+
+    observed = float(
+        np.dot(x_ranks, y_ranks)
+    )
+
+    permuted_outcomes = y_ranks[
+        permutation_indices
+    ]
+
+    null_coefficients = (
+        permuted_outcomes @ x_ranks
+    )
+
+    # Small tolerance prevents floating-point rounding
+    # from incorrectly excluding equivalent coefficients.
+
+    tolerance = 1e-12
+
+    extreme_count = int(
+        np.count_nonzero(
+            np.abs(null_coefficients)
+            >= abs(observed) - tolerance
+        )
+    )
+
+    iterations = len(null_coefficients)
+
+    p_value = (
+        (extreme_count + 1)
+        / (iterations + 1)
+    )
+
+    return {
+        "coefficient": observed,
+        "extreme_count": extreme_count,
+        "permutations": iterations,
+        "permutation_p_value": float(p_value),
+        "null_mean": float(
+            null_coefficients.mean()
+        ),
+        "null_standard_deviation": float(
+            null_coefficients.std(ddof=1)
+        )
+    }
+
+
+# ============================================================
+# 5. Main analysis
+# ============================================================
+
+def main():
+
+    RESULTS.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    df = pd.read_csv(
+        PROCESSED / "analysis_dataset.csv"
+    )
+
+    main_results = pd.read_csv(
+        RESULTS / "correlation_results.csv"
+    )
+
+    variables = [
+        OUTCOME,
+        *EXPOSURES
+    ]
+
+    assert df["year"].eq(YEAR).all()
+    assert df["geo"].is_unique
+    assert df[variables].notna().all().all()
+    assert np.isfinite(
+        df[variables].to_numpy(dtype=float)
+    ).all()
+
+    assert STATISTICS["alternative"] == "two-sided"
+    assert STATISTICS["primary_method"] == "spearman"
+    assert ITERATIONS >= 2
+
+    n = len(df)
+
+    indices = generate_permutation_indices(
+        n,
+        ITERATIONS,
+        SEED
+    )
+
+    rows = []
+
+    for exposure in EXPOSURES:
+
+        x = df[exposure].to_numpy(dtype=float)
+
+        y = df[OUTCOME].to_numpy(dtype=float)
+
+        reference = spearmanr(
+            x,
+            y,
+            alternative="two-sided"
+        )
+
+        permutation = permutation_p_value(
+            x,
+            y,
+            indices
+        )
+
+        recorded = main_results.loc[
+            (main_results["year"] == YEAR)
+            & (main_results["exposure"] == exposure)
+            & (main_results["method"] == "spearman")
+            & (main_results["scenario"] == "main")
+        ]
+
+        assert len(recorded) == 1
+
+        recorded = recorded.iloc[0]
+
+        assert int(recorded["n"]) == n
+
+        assert np.isclose(
+            permutation["coefficient"],
+            reference.statistic,
+            atol=1e-12,
+            rtol=0
+        )
+
+        assert np.isclose(
+            permutation["coefficient"],
+            recorded["coefficient"],
+            atol=1e-12,
+            rtol=0
+        )
+
+        asymptotic_p = float(
+            reference.pvalue
+        )
+
+        assert np.isclose(
+            asymptotic_p,
+            recorded["p_value"],
+            atol=1e-12,
+            rtol=1e-9
+        )
+
+        permutation_p = permutation[
+            "permutation_p_value"
+        ]
+
+        asymptotic_significant = (
+            asymptotic_p < ALPHA
+        )
+
+        permutation_significant = (
+            permutation_p < ALPHA
+        )
+
+        rows.append({
+            "year": YEAR,
+            "exposure": exposure,
+            "outcome": OUTCOME,
+            "method": "spearman",
+            "alternative": "two-sided",
+            "n": n,
+            "coefficient": permutation["coefficient"],
+            "asymptotic_p_value": asymptotic_p,
+            "permutation_p_value": permutation_p,
+            "absolute_p_value_difference": abs(
+                asymptotic_p - permutation_p
+            ),
+            "permutations": ITERATIONS,
+            "extreme_count": permutation["extreme_count"],
+            "random_seed": SEED,
+            "null_mean": permutation["null_mean"],
+            "null_standard_deviation": (
+                permutation["null_standard_deviation"]
+            ),
+            "alpha": ALPHA,
+            "asymptotic_significant": (
+                asymptotic_significant
+            ),
+            "permutation_significant": (
+                permutation_significant
+            ),
+            "significance_agreement": (
+                asymptotic_significant
+                == permutation_significant
+            )
+        })
+
+    results = pd.DataFrame(rows)
+
+    assert len(results) == len(EXPOSURES)
+
+    assert results["permutation_p_value"].between(
+        1 / (ITERATIONS + 1),
+        1
+    ).all()
+
+    assert results["extreme_count"].between(
+        0,
+        ITERATIONS
+    ).all()
+
+    csv_path = RESULTS / "permutation_results.csv"
+
+    results.to_csv(
+        csv_path,
+        index=False
+    )
+
+
+    # ========================================================
+    # 6. Human-readable report
+    # ========================================================
+
+    lines = [
+        "=" * 70,
+        "PERMUTATION-BASED STATISTICAL VERIFICATION",
+        "=" * 70,
+        f"Analysis year: {YEAR}",
+        f"Countries included: {n}",
+        "Method: Spearman rank correlation",
+        "Alternative hypothesis: two-sided",
+        f"Permutations per association: {ITERATIONS}",
+        f"Random seed: {SEED}",
+        f"Significance threshold: {ALPHA}",
+        (
+            "Minimum reportable permutation p-value: "
+            f"{1 / (ITERATIONS + 1):.10f}"
+        ),
+        "",
+        "RESULTS",
+        "-" * 70
+    ]
+
+    for row in results.itertuples(index=False):
+
+        lines.extend([
+            f"Exposure: {row.exposure}",
+            f"Sample size: {row.n}",
+            f"Coefficient: {row.coefficient:.4f}",
+            (
+                "Asymptotic p-value: "
+                f"{row.asymptotic_p_value:.8g}"
+            ),
+            (
+                "Permutation p-value: "
+                f"{row.permutation_p_value:.8g}"
+            ),
+            (
+                "Extreme permutations: "
+                f"{row.extreme_count}"
+            ),
+            (
+                "Null distribution mean: "
+                f"{row.null_mean:.6f}"
+            ),
+            (
+                "Null distribution standard deviation: "
+                f"{row.null_standard_deviation:.6f}"
+            ),
+            (
+                "Significance classification agreement: "
+                f"{row.significance_agreement}"
+            ),
+            ""
+        ])
+
+    lines.extend([
+        "INTERPRETATION NOTES",
+        "-" * 70,
+        "Permutation p-values use the plus-one correction.",
+        "The same outcome permutations are used for all exposures.",
+        "The primary analysis remains unchanged.",
+        "Permutation testing is supplementary.",
+        "P-values are not adjusted for multiple comparisons.",
+        "Permutation inference assumes exchangeability.",
+        "Countries may not be statistically independent.",
+        "Notification rates may reflect testing and surveillance.",
+        "Country-level association does not establish causation.",
+        "",
+        "Permutation analysis completed successfully."
+    ])
+
+    report = "\n".join(lines) + "\n"
+
+    report_path = RESULTS / "permutation_summary.txt"
+
+    report_path.write_text(
+        report,
+        encoding="utf-8"
+    )
+
+    print(report)
+
+    print("Generated:", csv_path.name)
+    print("Generated:", report_path.name)
+
+
+# ============================================================
+# 7. Script entry point
+# ============================================================
+
+if __name__ == "__main__":
+
+    main()
+
+```
+
+</details>
+
+##### Execution Commands
+
+```bash
+python -m py_compile scripts/permutation_analysis.py
+
+python scripts/permutation_analysis.py
+
+cat results/permutation_results.csv
+
+cat results/permutation_summary.txt
+
+wc -l results/permutation_results.csv
+
+ls -lh results/permutation*
+```
+
+##### Generated Output Files
+
+| File | Purpose |
+|---|---|
+| results/permutation_results.csv | Numerical permutation results |
+| results/permutation_summary.txt | Human-readable statistical report |
+
+Actual verification results:
+
+The permutation analysis was executed
+twice consecutively using the same
+analytical dataset, configuration,
+software environment and random seed.
+
+SHA-256 checksums were calculated for:
+
+- results/permutation_results.csv
+- results/permutation_summary.txt
+
+The checksum comparison produced no
+differences.
+
+Both output files were byte-for-byte
+identical across repeated executions.
+
+| Reproducibility check | Result |
+|---|---|
+| Numerical permutation results | Passed |
+| Human-readable permutation report | Passed |
+| Total | 2/2 passed |
+
+Deterministic output generation was
+verified within the current local
+software environment.
+
+Cross-platform reproducibility remains
+subject to subsequent verification.
+
+##### Actual Execution Results
+
+Pending execution.
+
+##### Reproducibility Verification
+
+```bash
+python scripts/permutation_analysis.py && \
+shasum -a 256 results/permutation_results.csv \
+results/permutation_summary.txt \
+> /tmp/cern_permutation_first.txt && \
+python scripts/permutation_analysis.py && \
+shasum -a 256 results/permutation_results.csv \
+results/permutation_summary.txt \
+> /tmp/cern_permutation_second.txt && \
+diff /tmp/cern_permutation_first.txt \
+/tmp/cern_permutation_second.txt
+```
+
+##### Actual Execution Results
+
+The supplementary permutation analysis
+executed successfully.
+
+The analytical sample consisted of 23
+EU/EEA countries from the year 2023.
+
+A total of 100,000 random permutations
+was evaluated for each of the three
+economic exposure variables.
+
+The same randomly generated outcome
+permutations were shared across the
+three associations.
+
+A total of 300,000 permuted correlation
+coefficients was evaluated.
+
+###### Statistical Results
+
+| Exposure | Spearman rho | Asymptotic p | Permutation p | Extreme permutations |
+|---|---:|---:|---:|---:|
+| Healthcare expenditure (% GDP) | 0.2974 | 0.16810724 | 0.16700833 | 16700 |
+| Healthcare expenditure per capita | 0.8093 | 0.0000029233 | 0.0000199998 | 1 |
+| GDP per capita | 0.8053 | 0.0000035589 | 0.0000199998 | 1 |
+
+All observed Spearman coefficients agreed
+with the previously calculated main
+correlation coefficients.
+
+###### Significance Classification
+
+| Exposure | Asymptotic significant | Permutation significant | Agreement |
+|---|---|---|---|
+| Healthcare expenditure (% GDP) | No | No | Yes |
+| Healthcare expenditure per capita | Yes | Yes | Yes |
+| GDP per capita | Yes | Yes | Yes |
+
+All three significance classifications
+agreed between the two statistical
+approaches at alpha = 0.05.
+
+###### Null Distribution Verification
+
+The theoretical null standard deviation
+for uniformly permuted nonconstant rank
+vectors is:
+
+SD = 1 / sqrt(n - 1)
+
+For n = 23, the theoretical value is
+approximately 0.213201.
+
+| Exposure | Null mean | Null SD |
+|---|---:|---:|
+| Healthcare expenditure (% GDP) | 0.000453 | 0.212676 |
+| Healthcare expenditure per capita | -0.000221 | 0.213392 |
+| GDP per capita | -0.000271 | 0.213222 |
+
+All simulated null means were close to
+zero, and the standard deviations were
+close to the theoretical expectation.
+
+These findings provide additional
+mathematical consistency checks for
+the permutation implementation.
+
+###### Output Verification
+
+| Output file | Size |
+|---|---:|
+| permutation_results.csv | 929 B |
+| permutation_summary.txt | Approximately 1.9 KB |
+
+The numerical CSV contained four lines,
+including one header and three results.
+
+Both expected output files were
+successfully generated.
+
+###### Scientific Interpretation
+
+The primary association between healthcare
+expenditure as a percentage of GDP and
+reported chlamydia notification rates did
+not reach statistical significance.
+
+The permutation p-value of approximately
+0.1670 was consistent with the original
+asymptotic p-value of approximately 0.1681.
+
+Both secondary associations remained
+statistically significant under the
+permutation approach.
+
+Only one extreme permutation was observed
+for each secondary association.
+
+Consequently, the estimated very small
+permutation p-values have substantial
+relative Monte Carlo uncertainty.
+
+Identical permutation p-values do not
+establish identical association strengths.
+
+These supplementary findings support the
+original significance classifications
+but do not establish causal relationships.
+
+The original primary statistical analysis
+was retained without modification.
+
+##### Automated Permutation Tests
+
+A dedicated automated test module was
+implemented:
+
+tests/test_permutation_analysis.py
+
+The module contains ten automated tests.
+
+| Test function | Verification purpose |
+|---|---|
+| test_normalised_ranks | Rank transformation and normalisation |
+| test_invalid_observations | Invalid input handling |
+| test_permutation_indices | Valid random permutations |
+| test_random_seed | Deterministic random generation |
+| test_exact_small_sample_reference | Exhaustive reference verification |
+| test_permutation_output_files | Output existence and file size |
+| test_permutation_result_structure | Analytical output structure |
+| test_permutation_coefficient_accuracy | Comparison against SciPy and main results |
+| test_permutation_p_value_accounting | Plus-one correction and significance classification |
+| test_permutation_null_distribution | Theoretical null distribution properties |
+
+###### Independent Small-Sample Verification
+
+A four-observation reference dataset was
+used to generate all 24 possible
+permutations.
+
+The reference correlations were calculated
+individually using SciPy.
+
+Two permutations produced absolute
+correlations equal to one.
+
+The expected extreme permutation count
+was compared with the NumPy-based
+implementation.
+
+The implemented Monte Carlo plus-one
+correction was also verified separately.
+
+The exhaustive exact p-value and the
+Monte Carlo-corrected p-value were
+recognised as distinct quantities.
+
+###### Null Distribution Testing
+
+The simulated null distribution means
+were required to lie within 0.005 of zero.
+
+The simulated standard deviations were
+required to lie within an absolute
+tolerance of 0.005 of the theoretical
+standard deviation.
+
+These tolerances represent practical
+numerical consistency checks rather
+than formal statistical hypothesis tests.
+
+###### Complete Test Source Code
+
+<details>
+<summary>tests/test_permutation_analysis.py</summary>
+
+```python
+PASTE COMPLETE PERMUTATION TEST SCRIPT HERE
+```
+
+</details>
+
+###### Execution Commands
+
+```bash
+python -m py_compile tests/test_permutation_analysis.py
+
+python -m pytest tests/test_permutation_analysis.py --collect-only -q
+
+python -m pytest tests/test_permutation_analysis.py -v
+
+python -m pytest tests/ -q
+```
+
+###### Expected Test Counts
+
+| Test module | Tests |
+|---|---:|
+| Data pipeline | 12 |
+| Descriptive statistics | 11 |
+| Descriptive visualisations | 8 |
+| Correlation analysis | 18 |
+| Permutation analysis | 10 |
+| Total | 59 |
+
+###### Actual Automated Test Results
+
+Python syntax verification was performed:
+
+```bash
+python -m py_compile tests/test_permutation_analysis.py
+```
+
+No syntax errors were reported.
+
+Automated test collection was performed:
+
+```bash
+python -m pytest tests/test_permutation_analysis.py --collect-only -q
+```
+
+Actual result:
+
+```text
+10 tests collected in 1.75s
+```
+
+The dedicated permutation test module
+was subsequently executed:
+
+```bash
+python -m pytest tests/test_permutation_analysis.py -v
+```
+
+Actual result:
+
+```text
+10 passed in 4.03s
+```
+
+All ten permutation tests passed,
+including the exhaustive small-sample
+reference calculation, random seed
+verification, coefficient accuracy,
+p-value accounting and theoretical
+null distribution verification.
+
+The complete project test suite was
+subsequently executed:
+
+```bash
+python -m pytest tests/ -q
+```
+
+Actual result:
+
+```text
+59 passed in 19.79s
+```
+
+| Test module | Tests | Passed | Failed |
+|---|---:|---:|---:|
+| test_data_pipeline.py | 12 | 12 | 0 |
+| test_descriptive_statistics.py | 11 | 11 | 0 |
+| test_visualisations.py | 8 | 8 | 0 |
+| test_correlation_analysis.py | 18 | 18 | 0 |
+| test_permutation_analysis.py | 10 | 10 | 0 |
+| Total | 59 | 59 | 0 |
+
+All 59 automated tests passed successfully.
+
+The supplementary permutation analysis
+was integrated without introducing
+regressions into previously implemented
+analytical components.
+
+The complete project achieved a 100%
+automated test pass rate within the
+current local software environment.
+
+###### Post-Permutation Source Integrity Verification
+
+Source data integrity was verified
+following permutation analysis and
+automated testing.
+
+```bash
+shasum -a 256 -c data/raw/SHA256SUMS.txt
+
+shasum -a 256 -c data/reference/SHA256SUMS.txt
+```
+
+Actual results:
+
+```text
+data/raw/ecdc_chlamydia_2024.pdf: OK
+data/raw/ecdc_chlamydia_table1.csv: OK
+data/raw/eurostat_gdp_per_capita.json: OK
+data/raw/eurostat_health_expenditure_pct_gdp.json: OK
+data/raw/eurostat_health_expenditure_per_capita.json: OK
+data/reference/eurostat_norway_investigation.json: OK
+```
+
+All six recorded source data checksums
+were successfully verified.
+
+No modifications to the checksummed
+source files were detected.
+
+Repository verification was performed:
+
+```bash
+git diff --check
+
+git diff --stat
+
+git status --short --untracked-files=all
+```
+
+No whitespace errors were reported.
+
+At this checkpoint, the tracked file
+difference summary reported:
+
+- 3 modified tracked files.
+- 4951 insertions.
+- 8 deletions.
+
+New analytical scripts, automated tests
+and generated results remained untracked
+pending the final Day 6 commit.
+
+The tracked difference summary did not
+include the contents of untracked files.
+
+Permutation analysis implementation,
+numerical verification, reproducibility
+verification and automated testing
+were completed successfully.
+
+##### Methodological Limitations
+
+Permutation inference requires exchangeability
+of observations under the null hypothesis.
+
+European countries may share geographical,
+economic, healthcare and surveillance
+characteristics.
+
+The independence and exchangeability assumptions
+cannot be established by the current dataset.
+
+Monte Carlo permutation p-values have finite
+numerical resolution.
+
+Secondary comparisons remain exploratory
+and are not adjusted for multiple comparisons.
+
+Permutation testing does not establish causation
+or eliminate potential confounding.
+
+The analysis remains supplementary to the
+original bivariate correlation methodology.
+
+#### 10A. Supplementary Analytical Year Verification
+
+##### Rationale
+
+The primary analytical year was selected
+as 2023 because it provided the highest
+complete-case coverage across all four
+analytical variables.
+
+A supplementary 2024 analysis was
+introduced to evaluate the temporal
+consistency of the observed country-level
+associations.
+
+The supplementary analysis does not
+replace the original primary analysis.
+
+##### Proposed Analytical Samples
+
+| Analytical sample | Year | Expected countries |
+|---|---:|---:|
+| Original complete-case sample | 2023 | 23 |
+| Supplementary complete-case sample | 2024 | 22 |
+| Matched-country sample | 2023 | 22 |
+| Matched-country sample | 2024 | 22 |
+
+The matched-country comparison was
+introduced to reduce the influence of
+differences in sample composition.
+
+The expected sample sizes and country
+membership remain subject to verification.
+
+##### Implementation Preparation
+
+The following new files were created:
+
+- scripts/supplementary_year_analysis.py
+- tests/test_supplementary_year_analysis.py
+
+Both files were initially empty.
+
+The existing software architecture was
+inspected before implementation.
+
+```bash
+cat scripts/clean_data.py
+
+grep -n "^def " scripts/correlation_analysis.py
+
+cat scripts/eurostat_utils.py
+```
+
+The existing cleaning pipeline was found
+to execute directly and generate processed
+datasets using fixed filenames.
+
+Directly importing the cleaning script
+could therefore cause unintended execution
+and output replacement.
+
+The Eurostat JSON-stat utility provides
+a reusable read_eurostat function.
+
+The correlation analysis script provides
+existing correlation and bootstrap
+functions suitable for further inspection
+and potential reuse.
+
+##### Protection of Original Analytical Outputs
+
+Before implementing the supplementary
+analysis, SHA-256 checksums were recorded
+for all existing processed datasets,
+numerical results, text reports and
+scientific figures.
+
+```bash
+shasum -a 256 \
+data/processed/*.csv \
+results/*.csv \
+results/*.txt \
+results/figures/*.png \
+results/figures/*.pdf \
+> /tmp/cern_2023_baseline_sha256.txt
+```
+
+The baseline record was inspected:
+
+```bash
+cat /tmp/cern_2023_baseline_sha256.txt
+
+wc -l /tmp/cern_2023_baseline_sha256.txt
+```
+
+Actual result:
+
+```text
+38 /tmp/cern_2023_baseline_sha256.txt
+```
+
+| Output category | Files |
+|---|---:|
+| Processed datasets | 3 |
+| Numerical CSV results | 10 |
+| Human-readable reports | 3 |
+| PNG scientific figures | 11 |
+| PDF scientific figures | 11 |
+| Total | 38 |
+
+The baseline checksums will be used to
+verify that the supplementary analysis
+does not modify the original analytical
+outputs.
+
+The temporary checksum record is stored
+outside the Git repository.
+
+##### Proposed Software Architecture
+
+An isolated temporary project directory
+will be used to execute the existing
+data cleaning pipeline for 2024.
+
+Only the temporary configuration will
+be modified to select the supplementary
+analytical year.
+
+The original project configuration will
+retain 2023 as the primary analytical year.
+
+The temporary project will contain the
+required source datasets, country mapping
+and existing cleaning scripts.
+
+The supplementary analytical outputs
+will be exported using separate filenames.
+
+This approach is intended to:
+
+- Preserve the original analytical results.
+- Avoid duplication of data cleaning logic.
+- Maintain consistent missing-data rules.
+- Support reproducible supplementary analysis.
+- Minimise changes to previously tested code.
+
+##### Statistical Function Inspection
+
+The existing statistical functions will
+be inspected using:
+
+```bash
+sed -n '1,335p' scripts/correlation_analysis.py
+
+tail -n 25 scripts/correlation_analysis.py
+```
+
+The inspection will establish the
+appropriate method for reusing existing
+correlation and bootstrap calculations.
+
+##### Statistical Function Inspection Results
+
+The existing correlation analysis script
+was inspected using:
+
+```bash
+sed -n '1,335p' scripts/correlation_analysis.py
+
+tail -n 25 scripts/correlation_analysis.py
+```
+
+The following reusable statistical
+functions were identified:
+
+- calculate_correlation()
+- bootstrap_interval()
+- analyse_dataset()
+
+The existing script uses a conditional
+main entry point, allowing its functions
+to be imported without executing the
+complete correlation pipeline.
+
+The analyse_dataset function records
+the globally configured analytical year.
+
+Consequently, the supplementary analysis
+explicitly validates and assigns the
+correct year to each generated result.
+
+##### Baseline Integrity Verification
+
+Before supplementary implementation,
+the original analytical output files
+were verified:
+
+```bash
+shasum -a 256 -c /tmp/cern_2023_baseline_sha256.txt
+```
+
+Actual result:
+
+All 38 original analytical output files
+passed SHA-256 integrity verification.
+
+No Git whitespace errors were reported.
+
+##### Supplementary Analysis Implementation
+
+The supplementary analysis was implemented
+in:
+
+scripts/supplementary_year_analysis.py
+
+The existing data cleaning pipeline is
+executed inside a temporary project
+directory using Python tempfile.
+
+The original source datasets, reference
+files and cleaning scripts are copied
+into the temporary workspace.
+
+Only the temporary configuration is
+modified to select the supplementary year.
+
+The temporary cleaning pipeline is
+executed using subprocess.run.
+
+The resulting datasets are loaded into
+memory before the temporary workspace
+is automatically removed.
+
+The original project configuration and
+analytical outputs remain protected.
+
+The supplementary implementation also
+records internal SHA-256 checksums for
+the original configuration and existing
+analytical output files.
+
+##### Analytical Scenarios
+
+| Scenario | Year | Expected n |
+|---|---:|---:|
+| full_2023 | 2023 | 23 |
+| full_2024 | 2024 | 22 |
+| matched_2023 | 2023 | 22 |
+| matched_2024 | 2024 | 22 |
+
+Each scenario contains three exposure
+variables and two correlation methods.
+
+A total of 24 correlation estimates
+is generated.
+
+The existing correlation and bootstrap
+functions are reused without modifying
+their original implementation.
+
+The same statistical configuration is
+applied across all four scenarios.
+
+##### Matched-Country Methodology
+
+Unique Eurostat country identifiers
+are extracted from both complete-case
+analytical datasets.
+
+Set intersection is used to identify
+countries included in both years.
+
+Separate matched datasets are created
+for each analytical year.
+
+Both matched datasets must contain
+identical country identifiers.
+
+This comparison reduces the influence
+of changing geographical sample
+composition.
+
+It does not eliminate temporal
+confounding or other sources of bias.
+
+##### Statistical Verification
+
+The full primary-year analysis is
+repeated using the supplementary script.
+
+The repeated results are compared
+against the original correlation
+results.
+
+The following quantities must agree:
+
+- Correlation coefficients.
+- Asymptotic p-values.
+- Lower bootstrap confidence limits.
+- Upper bootstrap confidence limits.
+
+An absolute numerical tolerance of
+1e-12 is applied.
+
+Additional validation checks include:
+
+- Correct analytical year.
+- Unique country identifiers.
+- Complete analytical observations.
+- Finite and non-negative values.
+- Valid correlation coefficient ranges.
+- Valid p-value ranges.
+- Bootstrap iteration accounting.
+- Unique analytical scenario records.
+
+##### Supplementary Scientific Visualisation
+
+Figure 12 compares Spearman correlation
+coefficients and 95% paired bootstrap
+confidence intervals between years.
+
+The figure contains two panels:
+
+- Complete-case analytical samples.
+- Matched-country analytical samples.
+
+The figure is exported as a 300 DPI
+PNG and a vector PDF.
+
+PDF creation and modification timestamps
+are suppressed to support deterministic
+output generation.
+
+##### Complete Python Source Code
+
+<details>
+<summary>scripts/supplementary_year_analysis.py</summary>
+
+```python
+
+"""
+Supplementary analytical year comparison.
+
+The existing cleaning pipeline is executed inside an
+isolated temporary project directory.
+
+The original 2023 configuration and analytical outputs
+are preserved.
+
+Full and matched-country samples are compared using
+the existing correlation and bootstrap functions.
+"""
+
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+from correlation_analysis import analyse_dataset
+
+
+# ============================================================
+# 1. Load configuration
+# ============================================================
+
+ROOT = Path(__file__).resolve().parents[1]
+
+CONFIG_PATH = ROOT / "config.json"
+
+with open(CONFIG_PATH, encoding="utf-8") as file:
+    CONFIG = json.load(file)
+
+PRIMARY_YEAR = CONFIG["analysis_year"]
+
+SUPPLEMENTARY_YEAR = CONFIG[
+    "sensitivity_analysis"
+]["supplementary_year"]
+
+RAW = ROOT / CONFIG["raw_data_directory"]
+
+REFERENCE = ROOT / CONFIG[
+    "reference_data_directory"
+]
+
+PROCESSED = ROOT / CONFIG[
+    "processed_data_directory"
+]
+
+RESULTS = ROOT / CONFIG["results_directory"]
+
+FIGURES = ROOT / CONFIG["figures_directory"]
+
+OUTCOME = CONFIG["outcome"]
+
+EXPOSURES = [
+    CONFIG["primary_exposure"],
+    *CONFIG["secondary_exposures"]
+]
+
+STATISTICS = CONFIG["statistical_analysis"]
+
+METHODS = [
+    STATISTICS["primary_method"],
+    STATISTICS["complementary_method"]
+]
+
+LABELS = {
+    "health_pct_gdp": "Healthcare expenditure (% GDP)",
+    "health_eur_capita": "Healthcare expenditure per capita",
+    "gdp_eur_capita": "GDP per capita"
+}
+
+
+# ============================================================
+# 2. Protect original analytical outputs
+# ============================================================
+
+def calculate_sha256(path):
+
+    return hashlib.sha256(
+        path.read_bytes()
+    ).hexdigest()
+
+
+def snapshot_primary_outputs():
+
+    paths = [
+        CONFIG_PATH,
+        *PROCESSED.glob("*.csv"),
+        *RESULTS.glob("*.csv"),
+        *RESULTS.glob("*.txt"),
+        *FIGURES.glob("*.png"),
+        *FIGURES.glob("*.pdf")
+    ]
+
+    # Supplementary outputs may already exist when
+    # the script is executed repeatedly.
+
+    supplementary_names = {
+        f"analysis_dataset_{SUPPLEMENTARY_YEAR}.csv",
+        f"merged_all_countries_{SUPPLEMENTARY_YEAR}.csv",
+        f"excluded_countries_{SUPPLEMENTARY_YEAR}.csv",
+        "supplementary_year_results.csv",
+        "supplementary_year_summary.txt",
+        "supplementary_country_membership.csv",
+        "12_year_comparison.png",
+        "12_year_comparison.pdf"
+    }
+
+    return {
+        path: calculate_sha256(path)
+        for path in paths
+        if path.is_file()
+        and path.name not in supplementary_names
+    }
+
+
+def verify_primary_outputs(snapshot):
+
+    for path, expected_hash in snapshot.items():
+
+        if not path.is_file():
+
+            raise RuntimeError(
+                f"Original file missing: {path}"
+            )
+
+        if calculate_sha256(path) != expected_hash:
+
+            raise RuntimeError(
+                f"Original file modified: {path}"
+            )
+
+
+# ============================================================
+# 3. Generate isolated supplementary dataset
+# ============================================================
+
+def prepare_supplementary_dataset():
+
+    with tempfile.TemporaryDirectory(
+        prefix="cern_supplementary_"
+    ) as directory:
+
+        temporary_root = Path(directory)
+
+        temporary_config = CONFIG.copy()
+
+        temporary_config["analysis_year"] = (
+            SUPPLEMENTARY_YEAR
+        )
+
+        # Explicit relative paths keep all temporary
+        # cleaning outputs inside the isolated directory.
+
+        temporary_config["raw_data_directory"] = "data/raw"
+
+        temporary_config[
+            "reference_data_directory"
+        ] = "data/reference"
+
+        temporary_config[
+            "processed_data_directory"
+        ] = "data/processed"
+
+        temporary_config[
+            "results_directory"
+        ] = "results"
+
+        temporary_config[
+            "figures_directory"
+        ] = "results/figures"
+
+        temporary_config_path = (
+            temporary_root / "config.json"
+        )
+
+        temporary_config_path.write_text(
+            json.dumps(
+                temporary_config,
+                indent=4
+            ) + "\n",
+            encoding="utf-8"
+        )
+
+        temporary_scripts = (
+            temporary_root / "scripts"
+        )
+
+        temporary_scripts.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+
+        for filename in [
+            "clean_data.py",
+            "eurostat_utils.py"
+        ]:
+
+            shutil.copy2(
+                ROOT / "scripts" / filename,
+                temporary_scripts / filename
+            )
+
+        shutil.copytree(
+            RAW,
+            temporary_root / "data" / "raw"
+        )
+
+        shutil.copytree(
+            REFERENCE,
+            temporary_root / "data" / "reference"
+        )
+
+        subprocess.run(
+            [
+                sys.executable,
+                str(
+                    temporary_scripts
+                    / "clean_data.py"
+                )
+            ],
+            cwd=temporary_root,
+            check=True
+        )
+
+        temporary_processed = (
+            temporary_root
+            / "data"
+            / "processed"
+        )
+
+        datasets = {}
+
+        for stem in [
+            "analysis_dataset",
+            "merged_all_countries",
+            "excluded_countries"
+        ]:
+
+            source = (
+                temporary_processed
+                / f"{stem}.csv"
+            )
+
+            datasets[stem] = pd.read_csv(
+                source
+            )
+
+    return datasets
+
+
+# ============================================================
+# 4. Validate analytical datasets
+# ============================================================
+
+def validate_dataset(df, year):
+
+    required = [
+        "country",
+        "geo",
+        "year",
+        OUTCOME,
+        *EXPOSURES
+    ]
+
+    assert set(required).issubset(
+        df.columns
+    )
+
+    assert len(df) >= 4
+
+    assert df["year"].eq(year).all()
+
+    assert df["geo"].is_unique
+
+    assert df[required].notna().all().all()
+
+    values = df[
+        [OUTCOME, *EXPOSURES]
+    ].to_numpy(dtype=float)
+
+    assert np.isfinite(values).all()
+
+    assert (values >= 0).all()
+
+    return df.sort_values(
+        "geo"
+    ).reset_index(drop=True)
+
+
+# ============================================================
+# 5. Reuse existing statistical analysis
+# ============================================================
+
+def analyse_year(
+    df,
+    year,
+    scenario,
+    excluded_countries=None
+):
+
+    df = validate_dataset(
+        df,
+        year
+    )
+
+    results = analyse_dataset(
+        df,
+        scenario=scenario,
+        excluded_countries=excluded_countries
+    )
+
+    # The original function uses the globally configured
+    # primary year. Explicitly record the validated year.
+
+    results["year"] = year
+
+    assert results["year"].eq(year).all()
+
+    assert results["n"].eq(len(df)).all()
+
+    assert len(results) == (
+        len(EXPOSURES) * len(METHODS)
+    )
+
+    return results
+
+
+# ============================================================
+# 6. Compare country membership
+# ============================================================
+
+def create_country_membership(
+    primary,
+    supplementary
+):
+
+    primary_membership = primary[
+        ["geo", "country"]
+    ].copy()
+
+    primary_membership[
+        "included_primary_year"
+    ] = True
+
+    supplementary_membership = supplementary[
+        ["geo", "country"]
+    ].copy()
+
+    supplementary_membership[
+        "included_supplementary_year"
+    ] = True
+
+    membership = primary_membership.merge(
+        supplementary_membership,
+        on=["geo", "country"],
+        how="outer",
+        validate="one_to_one"
+    )
+
+    for column in [
+        "included_primary_year",
+        "included_supplementary_year"
+    ]:
+
+        membership[column] = (
+            membership[column].eq(True)
+        )
+
+    membership["included_both_years"] = (
+        membership["included_primary_year"]
+        & membership["included_supplementary_year"]
+    )
+
+    return membership.sort_values(
+        "country"
+    ).reset_index(drop=True)
+
+
+# ============================================================
+# 7. Generate supplementary figure
+# ============================================================
+
+def create_comparison_figure(results):
+
+    fig, axes = plt.subplots(
+        1,
+        2,
+        figsize=(14, 6),
+        sharey=True
+    )
+
+    scenarios = [
+        (
+            f"full_{PRIMARY_YEAR}",
+            f"full_{SUPPLEMENTARY_YEAR}",
+            "Complete-case samples"
+        ),
+        (
+            f"matched_{PRIMARY_YEAR}",
+            f"matched_{SUPPLEMENTARY_YEAR}",
+            "Matched-country samples"
+        )
+    ]
+
+    colours = [
+        "#2166AC",
+        "#B35806"
+    ]
+
+    positions = np.arange(
+        len(EXPOSURES)
+    )
+
+    for ax, comparison in zip(
+        axes,
+        scenarios
+    ):
+
+        first, second, title = comparison
+
+        for i, scenario in enumerate(
+            [first, second]
+        ):
+
+            subset = results.loc[
+                (results["scenario"] == scenario)
+                & (results["method"] == "spearman")
+            ].set_index(
+                "exposure"
+            ).loc[EXPOSURES]
+
+            offsets = positions + (
+                -0.13 if i == 0 else 0.13
+            )
+
+            year = int(
+                subset["year"].iloc[0]
+            )
+
+            n = int(
+                subset["n"].iloc[0]
+            )
+
+            ax.hlines(
+                offsets,
+                subset["ci_lower"],
+                subset["ci_upper"],
+                color=colours[i],
+                linewidth=2
+            )
+
+            ax.scatter(
+                subset["coefficient"],
+                offsets,
+                color=colours[i],
+                marker="o" if i == 0 else "s",
+                s=55,
+                label=f"{year} (n={n})",
+                zorder=3
+            )
+
+        ax.axvline(
+            0,
+            color="#555555",
+            linestyle="--",
+            linewidth=1
+        )
+
+        ax.set_xlim(-1.05, 1.05)
+
+        ax.set_title(
+            title,
+            fontsize=12,
+            fontweight="bold"
+        )
+
+        ax.set_xlabel(
+            "Spearman rank correlation (rho)"
+        )
+
+        ax.set_yticks(positions)
+
+        ax.set_yticklabels([
+            LABELS.get(exposure, exposure)
+            for exposure in EXPOSURES
+        ])
+
+        ax.grid(
+            axis="x",
+            alpha=0.2
+        )
+
+        ax.legend(
+            loc="lower left",
+            frameon=False
+        )
+
+    axes[0].invert_yaxis()
+
+    fig.suptitle(
+        "Temporal consistency of chlamydia "
+        "notification rate associations",
+        fontsize=16,
+        fontweight="bold"
+    )
+
+    fig.text(
+        0.5,
+        0.91,
+        (
+            f"EU/EEA countries, "
+            f"{PRIMARY_YEAR} and {SUPPLEMENTARY_YEAR}"
+            " | 95% paired bootstrap confidence intervals"
+        ),
+        ha="center",
+        fontsize=10
+    )
+
+    fig.text(
+        0.5,
+        0.035,
+        (
+            "Sources: ECDC Chlamydia Annual Epidemiological "
+            "Report 2024, Table 1; Eurostat tps00207 "
+            "and nama_10_pc."
+        ),
+        ha="center",
+        fontsize=9
+    )
+
+    fig.tight_layout(
+        rect=[0, 0.08, 1, 0.88]
+    )
+
+    FIGURES.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    fig.savefig(
+        FIGURES / "12_year_comparison.png",
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    fig.savefig(
+        FIGURES / "12_year_comparison.pdf",
+        bbox_inches="tight",
+        metadata={
+            "CreationDate": None,
+            "ModDate": None
+        }
+    )
+
+    plt.close(fig)
+
+
+# ============================================================
+# 8. Generate human-readable summary
+# ============================================================
+
+def create_summary(
+    results,
+    primary,
+    supplementary,
+    shared,
+    primary_only,
+    supplementary_only,
+    coverage
+):
+
+    lines = [
+        "=" * 70,
+        "SUPPLEMENTARY ANALYTICAL YEAR COMPARISON",
+        "=" * 70,
+        f"Primary year: {PRIMARY_YEAR}",
+        f"Supplementary year: {SUPPLEMENTARY_YEAR}",
+        f"Primary complete cases: {len(primary)}",
+        (
+            "Supplementary complete cases: "
+            f"{len(supplementary)}"
+        ),
+        f"Matched countries: {len(shared)}",
+        (
+            "Primary-year-only countries: "
+            f"{', '.join(primary_only) or 'None'}"
+        ),
+        (
+            "Supplementary-year-only countries: "
+            f"{', '.join(supplementary_only) or 'None'}"
+        ),
+        "",
+        "SUPPLEMENTARY DATA AVAILABILITY",
+        "-" * 70,
+        coverage.to_string(),
+        "",
+        "CORRELATION RESULTS",
+        "-" * 70
+    ]
+
+    for row in results.itertuples(
+        index=False
+    ):
+
+        lines.append(
+            f"{row.scenario} | "
+            f"{row.exposure} | "
+            f"{row.method} | "
+            f"n={row.n} | "
+            f"r={row.coefficient:.4f} | "
+            f"p={row.p_value:.8g} | "
+            f"95% CI [{row.ci_lower:.4f}, "
+            f"{row.ci_upper:.4f}]"
+        )
+
+    lines.extend([
+        "",
+        "INTERPRETATION NOTES",
+        "-" * 70,
+        "The original primary analysis remains unchanged.",
+        "Matched samples reduce sample composition differences.",
+        "Year-specific correlations are calculated separately.",
+        "No formal test of between-year differences is performed.",
+        "The same countries may contribute to both years.",
+        "The years are not independent replications.",
+        "P-values are not adjusted for multiple comparisons.",
+        "Notification rates may reflect surveillance and testing.",
+        "Country-level association does not establish causation.",
+        "",
+        "Supplementary analysis completed successfully."
+    ])
+
+    report = "\n".join(lines) + "\n"
+
+    (
+        RESULTS / "supplementary_year_summary.txt"
+    ).write_text(
+        report,
+        encoding="utf-8"
+    )
+
+    print(report)
+
+
+# ============================================================
+# 9. Main supplementary analysis
+# ============================================================
+
+def main():
+
+    assert PRIMARY_YEAR != SUPPLEMENTARY_YEAR
+
+    baseline = snapshot_primary_outputs()
+
+    primary = validate_dataset(
+        pd.read_csv(
+            PROCESSED / "analysis_dataset.csv"
+        ),
+        PRIMARY_YEAR
+    )
+
+    datasets = prepare_supplementary_dataset()
+
+    supplementary = validate_dataset(
+        datasets["analysis_dataset"],
+        SUPPLEMENTARY_YEAR
+    )
+
+    merged = datasets[
+        "merged_all_countries"
+    ]
+
+    excluded = datasets[
+        "excluded_countries"
+    ]
+
+    assert len(merged) == 30
+
+    assert merged["geo"].is_unique
+
+    assert merged["year"].eq(
+        SUPPLEMENTARY_YEAR
+    ).all()
+
+    assert excluded["year"].eq(
+        SUPPLEMENTARY_YEAR
+    ).all()
+
+    assert len(supplementary) + len(excluded) == 30
+
+    assert not set(
+        supplementary["geo"]
+    ).intersection(
+        excluded["geo"]
+    )
+
+    coverage = merged[
+        [OUTCOME, *EXPOSURES]
+    ].notna().sum()
+
+    primary_codes = set(
+        primary["geo"]
+    )
+
+    supplementary_codes = set(
+        supplementary["geo"]
+    )
+
+    shared = sorted(
+        primary_codes
+        & supplementary_codes
+    )
+
+    primary_only = sorted(
+        primary_codes
+        - supplementary_codes
+    )
+
+    supplementary_only = sorted(
+        supplementary_codes
+        - primary_codes
+    )
+
+    matched_primary = primary.loc[
+        primary["geo"].isin(shared)
+    ].copy()
+
+    matched_supplementary = supplementary.loc[
+        supplementary["geo"].isin(shared)
+    ].copy()
+
+    assert set(
+        matched_primary["geo"]
+    ) == set(
+        matched_supplementary["geo"]
+    )
+
+    assert len(matched_primary) == len(shared)
+
+    assert len(matched_supplementary) == len(shared)
+
+    results = pd.concat(
+        [
+            analyse_year(
+                primary,
+                PRIMARY_YEAR,
+                f"full_{PRIMARY_YEAR}"
+            ),
+            analyse_year(
+                supplementary,
+                SUPPLEMENTARY_YEAR,
+                f"full_{SUPPLEMENTARY_YEAR}"
+            ),
+            analyse_year(
+                matched_primary,
+                PRIMARY_YEAR,
+                f"matched_{PRIMARY_YEAR}",
+                primary_only
+            ),
+            analyse_year(
+                matched_supplementary,
+                SUPPLEMENTARY_YEAR,
+                f"matched_{SUPPLEMENTARY_YEAR}",
+                supplementary_only
+            )
+        ],
+        ignore_index=True
+    )
+
+    assert len(results) == (
+        4 * len(EXPOSURES) * len(METHODS)
+    )
+
+    assert not results.duplicated(
+        ["scenario", "exposure", "method"]
+    ).any()
+
+    assert results["coefficient"].between(
+        -1,
+        1
+    ).all()
+
+    assert results["p_value"].between(
+        0,
+        1
+    ).all()
+
+    assert (
+        results["bootstrap_valid"]
+        + results["bootstrap_invalid"]
+        == results["bootstrap_iterations"]
+    ).all()
+
+    # Verify the repeated full primary-year analysis
+    # against the original recorded correlation results.
+
+    original = pd.read_csv(
+        RESULTS / "correlation_results.csv"
+    )
+
+    repeated = results.loc[
+        results["scenario"] == f"full_{PRIMARY_YEAR}"
+    ]
+
+    comparison = original.merge(
+        repeated,
+        on=["year", "exposure", "method"],
+        suffixes=("_original", "_repeated"),
+        validate="one_to_one"
+    )
+
+    assert len(comparison) == (
+        len(EXPOSURES) * len(METHODS)
+    )
+
+    for column in [
+        "coefficient",
+        "p_value",
+        "ci_lower",
+        "ci_upper"
+    ]:
+
+        np.testing.assert_allclose(
+            comparison[f"{column}_original"],
+            comparison[f"{column}_repeated"],
+            atol=1e-12,
+            rtol=0
+        )
+
+    membership = create_country_membership(
+        primary,
+        supplementary
+    )
+
+    for stem, dataset in datasets.items():
+
+        dataset.to_csv(
+            PROCESSED
+            / f"{stem}_{SUPPLEMENTARY_YEAR}.csv",
+            index=False
+        )
+
+    results.to_csv(
+        RESULTS / "supplementary_year_results.csv",
+        index=False
+    )
+
+    membership.to_csv(
+        RESULTS / "supplementary_country_membership.csv",
+        index=False
+    )
+
+    create_comparison_figure(results)
+
+    create_summary(
+        results,
+        primary,
+        supplementary,
+        shared,
+        primary_only,
+        supplementary_only,
+        coverage
+    )
+
+    verify_primary_outputs(baseline)
+
+    print(
+        "Original files verified:",
+        len(baseline)
+    )
+
+    print(
+        "All original analytical outputs "
+        "and configuration remain unchanged."
+    )
+
+
+# ============================================================
+# 10. Script entry point
+# ============================================================
+
+if __name__ == "__main__":
+
+    main()
+
+```
+
+</details>
+
+##### Execution Commands
+
+```bash
+python -m py_compile scripts/supplementary_year_analysis.py
+
+python scripts/supplementary_year_analysis.py
+
+cat data/processed/analysis_dataset_2024.csv
+
+cat data/processed/excluded_countries_2024.csv
+
+wc -l data/processed/*2024.csv
+
+cat results/supplementary_year_results.csv
+
+cat results/supplementary_year_summary.txt
+
+cat results/supplementary_country_membership.csv
+
+wc -l results/supplementary_year_results.csv
+
+ls -lh data/processed/*2024.csv
+
+ls -lh results/supplementary*
+
+ls -lh results/figures/12_*
+
+open results/figures/12_year_comparison.png
+```
+
+##### Expected Supplementary Output Files
+
+| File | Purpose |
+|---|---|
+| data/processed/analysis_dataset_2024.csv | Complete supplementary analytical dataset |
+| data/processed/merged_all_countries_2024.csv | All merged country observations |
+| data/processed/excluded_countries_2024.csv | Excluded observations and reasons |
+| results/supplementary_year_results.csv | Full and matched correlation estimates |
+| results/supplementary_country_membership.csv | Country membership comparison |
+| results/supplementary_year_summary.txt | Human-readable supplementary report |
+| results/figures/12_year_comparison.png | Supplementary scientific figure |
+| results/figures/12_year_comparison.pdf | Vector supplementary scientific figure |
+
+##### Actual Execution Results
+
+The supplementary analysis executed successfully.
+
+The original cleaning pipeline was executed
+inside an isolated temporary project directory.
+
+The supplementary analytical year was 2024.
+
+| Indicator | 2023 | 2024 |
+|---|---:|---:|
+| Total countries | 30 | 30 |
+| Available chlamydia notification rates | 24 | 24 |
+| Available healthcare expenditure (% GDP) | 29 | 29 |
+| Available healthcare expenditure per capita | 29 | 29 |
+| Available GDP per capita | 30 | 29 |
+| Complete cases | 23 | 22 |
+| Excluded countries | 7 | 8 |
+| Complete-case coverage | 76.7% | 73.3% |
+
+The supplementary complete-case dataset
+contained 22 countries.
+
+Eight countries were excluded.
+
+| Country | Exclusion reason |
+|---|---|
+| Austria | No chlamydia data reported |
+| Belgium | Notification rate not calculated |
+| Czechia | No chlamydia data reported |
+| France | Notification rate not calculated |
+| Germany | No chlamydia data reported |
+| Liechtenstein | Missing GDP per capita |
+| Netherlands | Notification rate not calculated |
+| Norway | Missing both healthcare expenditure indicators |
+
+Country membership verification identified
+22 countries included in both years.
+
+Liechtenstein was the only country included
+in the primary year but not the supplementary year.
+
+No countries were included exclusively in 2024.
+
+| Analytical scenario | Year | Sample size | Estimates |
+|---|---:|---:|---:|
+| full_2023 | 2023 | 23 | 6 |
+| full_2024 | 2024 | 22 | 6 |
+| matched_2023 | 2023 | 22 | 6 |
+| matched_2024 | 2024 | 22 | 6 |
+| Total | | | 24 |
+
+All 240,000 bootstrap evaluations were valid.
+
+No invalid bootstrap evaluations were recorded.
+
+The repeated full 2023 statistical results
+agreed with the original analytical results
+within the specified numerical tolerance.
+
+##### Generated Output Verification
+
+| Output file | Actual verification |
+|---|---|
+| analysis_dataset_2024.csv | 23 lines including header |
+| excluded_countries_2024.csv | 9 lines including header |
+| merged_all_countries_2024.csv | 31 lines including header |
+| supplementary_year_results.csv | 25 lines including header |
+| supplementary_country_membership.csv | 23 country records |
+| supplementary_year_summary.txt | Generated successfully |
+| 12_year_comparison.png | Generated successfully |
+| 12_year_comparison.pdf | Generated successfully |
+
+All eight expected supplementary output
+files were successfully generated.
+
+##### Supplementary Scientific Interpretation
+
+###### Complete-Case Spearman Correlations
+
+| Exposure | 2023 rho | 2023 p-value | 2024 rho | 2024 p-value |
+|---|---:|---:|---:|---:|
+| Healthcare expenditure (% GDP) | 0.2974 | 0.168107 | 0.4153 | 0.054627 |
+| Healthcare expenditure per capita | 0.8093 | 2.9233e-06 | 0.7992 | 8.1473e-06 |
+| GDP per capita | 0.8053 | 3.5589e-06 | 0.7670 | 3.1185e-05 |
+
+###### Matched-Country Spearman Correlations
+
+| Exposure | 2023 rho | 2023 p-value | 2024 rho | 2024 p-value |
+|---|---:|---:|---:|---:|
+| Healthcare expenditure (% GDP) | 0.3913 | 0.071728 | 0.4153 | 0.054627 |
+| Healthcare expenditure per capita | 0.8058 | 6.0209e-06 | 0.7992 | 8.1473e-06 |
+| GDP per capita | 0.8012 | 7.4261e-06 | 0.7670 | 3.1185e-05 |
+
+###### Complete-Case Pearson Correlations
+
+| Exposure | 2023 r | 2023 p-value | 2024 r | 2024 p-value |
+|---|---:|---:|---:|---:|
+| Healthcare expenditure (% GDP) | 0.3532 | 0.098271 | 0.3328 | 0.130173 |
+| Healthcare expenditure per capita | 0.6535 | 0.000721 | 0.8677 | 1.7022e-07 |
+| GDP per capita | 0.4305 | 0.040301 | 0.6769 | 0.000541 |
+
+###### Matched-Country Pearson Correlations
+
+| Exposure | 2023 r | 2023 p-value | 2024 r | 2024 p-value |
+|---|---:|---:|---:|---:|
+| Healthcare expenditure (% GDP) | 0.3657 | 0.094206 | 0.3328 | 0.130173 |
+| Healthcare expenditure per capita | 0.8595 | 2.9911e-07 | 0.8677 | 1.7022e-07 |
+| GDP per capita | 0.6763 | 0.000550 | 0.6769 | 0.000541 |
+
+###### Primary Association
+
+Healthcare expenditure as a percentage of GDP
+demonstrated positive Spearman correlations
+with reported chlamydia notification rates
+in both analytical years.
+
+However, none of the four primary-exposure
+Spearman estimates reached the predefined
+statistical significance threshold of 0.05.
+
+All corresponding 95% paired bootstrap
+confidence intervals included zero.
+
+| Scenario | Spearman rho | 95% bootstrap CI |
+|---|---:|---|
+| full_2023 | 0.2974 | -0.2032 to 0.6614 |
+| full_2024 | 0.4153 | -0.0760 to 0.7278 |
+| matched_2023 | 0.3913 | -0.1170 to 0.7145 |
+| matched_2024 | 0.4153 | -0.0760 to 0.7278 |
+
+The supplementary 2024 p-value of 0.054627
+was above the predefined significance threshold.
+
+The positive primary association therefore
+remained statistically uncertain.
+
+These findings do not establish the absence
+of an underlying association.
+
+###### Secondary Associations
+
+Healthcare expenditure per capita and GDP
+per capita demonstrated strong positive
+Spearman correlations in both years.
+
+These associations remained statistically
+significant at the nominal 0.05 threshold
+in the complete-case and matched-country
+analyses.
+
+The matched-country Spearman coefficients
+showed relatively small between-year differences.
+
+| Exposure | Change in rho, 2024 minus 2023 |
+|---|---:|
+| Healthcare expenditure (% GDP) | +0.0240 |
+| Healthcare expenditure per capita | -0.0066 |
+| GDP per capita | -0.0342 |
+
+These results support descriptive temporal
+consistency of the observed associations.
+
+They do not constitute independent
+replication or establish statistical
+equivalence between years.
+
+###### Influence of Country Composition
+
+The complete-case Pearson correlations
+for healthcare expenditure per capita
+and GDP per capita were stronger in 2024
+than in 2023.
+
+After restricting the 2023 dataset to
+the 22 matched countries, the Pearson
+coefficients became substantially closer
+to their 2024 counterparts.
+
+| Exposure | Full 2023 | Matched 2023 | Matched 2024 |
+|---|---:|---:|---:|
+| Healthcare expenditure per capita | 0.6535 | 0.8595 | 0.8677 |
+| GDP per capita | 0.4305 | 0.6763 | 0.6769 |
+
+This suggests that country composition,
+particularly the inclusion of Liechtenstein,
+contributed substantially to the apparent
+between-year differences in Pearson
+correlations.
+
+This finding is consistent with the earlier
+leave-one-out influence analysis.
+
+###### Overall Supplementary Interpretation
+
+The supplementary analysis supports
+descriptive temporal consistency of the
+main observed association patterns.
+
+The primary association remains uncertain,
+while secondary economic and expenditure
+indicators demonstrate strong positive
+rank correlations with reported chlamydia
+notification rates.
+
+Differences in diagnostic testing,
+screening, reporting and surveillance
+may contribute to these associations.
+
+The analysis cannot distinguish these
+mechanisms from differences in underlying
+infection incidence.
+
+No causal interpretation is justified.
+
+##### Manual Visual Quality Assessment
+
+The generated Figure 12 was opened
+and manually inspected.
+
+File inspected:
+
+results/figures/12_year_comparison.png
+
+| Quality criterion | Assessment |
+|---|---|
+| Scientific title | Passed |
+| Analytical year identification | Passed |
+| Sample size labels | Passed |
+| Panel organisation | Passed |
+| Exposure labels | Passed |
+| Correlation axis | Passed |
+| Zero-reference line | Passed |
+| Confidence interval representation | Passed |
+| Colour and marker differentiation | Passed |
+| Source attribution | Passed |
+| Text readability | Passed |
+| Visible clipping | None identified |
+
+The displayed Spearman coefficients
+and confidence intervals were consistent
+with the numerical results.
+
+Minor unused vertical space was observed
+between the subtitle and analytical panels.
+
+This did not affect scientific interpretation
+or readability.
+
+No immediate design modifications were required.
+
+The uploaded raster figure was accepted.
+
+The PDF version was generated successfully
+but has not yet been visually inspected.
+
+##### Original Output Preservation
+
+The supplementary implementation recorded
+internal SHA-256 checksums for 39 files.
+
+These included the original configuration
+and 38 existing analytical output files.
+
+Actual internal verification result:
+
+```text
+Original files verified: 39
+All original analytical outputs and configuration remain unchanged.
+```
+
+Independent external verification was
+performed using:
+
+```bash
+shasum -a 256 -c /tmp/cern_2023_baseline_sha256.txt
+```
+
+All 38 original analytical output files
+passed SHA-256 verification.
+
+The original configuration was inspected:
+
+```bash
+python -m json.tool config.json
+```
+
+The primary analytical year remained 2023.
+
+The supplementary analytical year remained 2024.
+
+The statistical configuration remained unchanged.
+
+No Git whitespace errors were reported.
+
+The supplementary analysis therefore
+preserved the original primary analytical
+outputs and configuration.
+
+##### Supplementary Output Reproducibility
+
+Repeated execution was selected to evaluate
+deterministic supplementary output generation.
+
+The eight supplementary output files
+will be compared using SHA-256 checksums.
+
+```bash
+python scripts/supplementary_year_analysis.py && \
+shasum -a 256 \
+data/processed/*2024.csv \
+results/supplementary*.csv \
+results/supplementary*.txt \
+results/figures/12_* \
+> /tmp/cern_supplementary_first.txt && \
+python scripts/supplementary_year_analysis.py && \
+shasum -a 256 \
+data/processed/*2024.csv \
+results/supplementary*.csv \
+results/supplementary*.txt \
+results/figures/12_* \
+> /tmp/cern_supplementary_second.txt && \
+diff /tmp/cern_supplementary_first.txt \
+/tmp/cern_supplementary_second.txt
+```
+
+Additional verification:
+
+```bash
+wc -l /tmp/cern_supplementary_first.txt
+
+shasum -a 256 -c /tmp/cern_2023_baseline_sha256.txt
+```
+
+###### Actual Reproducibility Results
+
+The supplementary analytical pipeline was
+executed twice using the same configuration,
+source datasets and random seed.
+
+Both executions completed successfully.
+
+The SHA-256 checksum comparison returned
+no differences between the two executions.
+
+The checksum manifest contained eight entries:
+
+```text
+8 /tmp/cern_supplementary_first.txt
+```
+
+| Supplementary output | Reproducibility |
+|---|---|
+| analysis_dataset_2024.csv | Passed |
+| excluded_countries_2024.csv | Passed |
+| merged_all_countries_2024.csv | Passed |
+| supplementary_country_membership.csv | Passed |
+| supplementary_year_results.csv | Passed |
+| supplementary_year_summary.txt | Passed |
+| 12_year_comparison.png | Passed |
+| 12_year_comparison.pdf | Passed |
+
+All eight supplementary outputs were
+byte-identical across repeated executions.
+
+The internal integrity verification
+confirmed that all 39 original files,
+including the configuration, remained unchanged.
+
+The independent external checksum
+verification confirmed that all 38
+original analytical output files remained
+unchanged.
+
+Deterministic supplementary output generation
+was therefore verified within the existing
+local computational environment.
+
+Cross-platform reproducibility and
+fresh-environment reproducibility remain
+subject to subsequent verification.
+
+##### Automated Supplementary Tests
+
+A dedicated supplementary test module
+was implemented:
+
+tests/test_supplementary_year_analysis.py
+
+The test module contains 12 automated tests.
+
+The shared testing fixture regenerates
+the required primary analytical inputs.
+
+Previously generated supplementary files
+are removed before supplementary execution
+to prevent stale supplementary outputs
+from satisfying the automated tests.
+
+Original analytical files are recorded
+using SHA-256 checksums before and after
+supplementary execution.
+
+| Test | Verification purpose |
+|---|---|
+| test_supplementary_output_files | Eight expected output files |
+| test_supplementary_dataset | Dataset completeness and reference observations |
+| test_supplementary_country_accounting | Complete accounting of 30 countries |
+| test_supplementary_expected_exclusions | Expected 2024 exclusions |
+| test_matched_country_membership | Shared geographical membership |
+| test_supplementary_result_structure | Statistical result structure |
+| test_supplementary_correlation_accuracy | Recalculation using SciPy |
+| test_primary_result_preservation | Repeated primary-year estimates |
+| test_matched_supplementary_equivalence | Identical full and matched 2024 results |
+| test_supplementary_bootstrap_accounting | Confidence intervals and iteration accounting |
+| test_supplementary_figure_formats | PNG and PDF format verification |
+| test_original_file_preservation | Original output integrity |
+
+###### Complete Automated Test Source Code
+
+<details>
+<summary>tests/test_supplementary_year_analysis.py</summary>
+
+```python
+
+"""
+Automated tests for supplementary analytical year
+comparison and preservation of primary results.
+"""
+
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from scipy.stats import pearsonr, spearmanr
+
+
+# ============================================================
+# 1. Load configuration
+# ============================================================
+
+ROOT = Path(__file__).resolve().parents[1]
+
+with open(ROOT / "config.json", encoding="utf-8") as file:
+    CONFIG = json.load(file)
+
+PRIMARY_YEAR = CONFIG["analysis_year"]
+
+SUPPLEMENTARY_YEAR = CONFIG[
+    "sensitivity_analysis"
+]["supplementary_year"]
+
+PROCESSED = ROOT / CONFIG["processed_data_directory"]
+
+RESULTS = ROOT / CONFIG["results_directory"]
+
+FIGURES = ROOT / CONFIG["figures_directory"]
+
+OUTCOME = CONFIG["outcome"]
+
+EXPOSURES = [
+    CONFIG["primary_exposure"],
+    *CONFIG["secondary_exposures"]
+]
+
+STATISTICS = CONFIG["statistical_analysis"]
+
+METHODS = [
+    STATISTICS["primary_method"],
+    STATISTICS["complementary_method"]
+]
+
+SCENARIOS = {
+    f"full_{PRIMARY_YEAR}",
+    f"full_{SUPPLEMENTARY_YEAR}",
+    f"matched_{PRIMARY_YEAR}",
+    f"matched_{SUPPLEMENTARY_YEAR}"
+}
+
+SUPPLEMENTARY_FILES = [
+    PROCESSED / f"analysis_dataset_{SUPPLEMENTARY_YEAR}.csv",
+    PROCESSED / f"merged_all_countries_{SUPPLEMENTARY_YEAR}.csv",
+    PROCESSED / f"excluded_countries_{SUPPLEMENTARY_YEAR}.csv",
+    RESULTS / "supplementary_year_results.csv",
+    RESULTS / "supplementary_country_membership.csv",
+    RESULTS / "supplementary_year_summary.txt",
+    FIGURES / "12_year_comparison.png",
+    FIGURES / "12_year_comparison.pdf"
+]
+
+
+# ============================================================
+# 2. Helper functions
+# ============================================================
+
+def sha256(path):
+
+    return hashlib.sha256(
+        path.read_bytes()
+    ).hexdigest()
+
+
+def snapshot_original_files():
+
+    paths = [
+        ROOT / "config.json",
+        *PROCESSED.glob("*.csv"),
+        *RESULTS.glob("*.csv"),
+        *RESULTS.glob("*.txt"),
+        *FIGURES.glob("*.png"),
+        *FIGURES.glob("*.pdf")
+    ]
+
+    return {
+        path: sha256(path)
+        for path in paths
+        if path.is_file()
+        and path not in SUPPLEMENTARY_FILES
+    }
+
+
+# ============================================================
+# 3. Shared testing fixture
+# ============================================================
+
+@pytest.fixture(scope="session")
+def supplementary_outputs():
+
+    # Rebuild the necessary primary inputs so the
+    # supplementary tests can also run independently.
+
+    for script in [
+        "validate_ecdc.py",
+        "clean_data.py",
+        "correlation_analysis.py"
+    ]:
+
+        subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "scripts" / script)
+            ],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True
+        )
+
+    # Remove previous supplementary outputs to prevent
+    # stale files from satisfying the output tests.
+
+    for path in SUPPLEMENTARY_FILES:
+
+        path.unlink(missing_ok=True)
+
+    before = snapshot_original_files()
+
+    subprocess.run(
+        [
+            sys.executable,
+            str(
+                ROOT / "scripts"
+                / "supplementary_year_analysis.py"
+            )
+        ],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True
+    )
+
+    after = snapshot_original_files()
+
+    primary = pd.read_csv(
+        PROCESSED / "analysis_dataset.csv"
+    )
+
+    supplementary = pd.read_csv(
+        PROCESSED
+        / f"analysis_dataset_{SUPPLEMENTARY_YEAR}.csv"
+    )
+
+    merged = pd.read_csv(
+        PROCESSED
+        / f"merged_all_countries_{SUPPLEMENTARY_YEAR}.csv"
+    )
+
+    excluded = pd.read_csv(
+        PROCESSED
+        / f"excluded_countries_{SUPPLEMENTARY_YEAR}.csv"
+    )
+
+    results = pd.read_csv(
+        RESULTS / "supplementary_year_results.csv"
+    )
+
+    membership = pd.read_csv(
+        RESULTS / "supplementary_country_membership.csv"
+    )
+
+    original = pd.read_csv(
+        RESULTS / "correlation_results.csv"
+    )
+
+    return {
+        "primary": primary,
+        "supplementary": supplementary,
+        "merged": merged,
+        "excluded": excluded,
+        "results": results,
+        "membership": membership,
+        "original": original,
+        "before": before,
+        "after": after
+    }
+
+
+# ============================================================
+# 4. Verify supplementary output files
+# ============================================================
+
+def test_supplementary_output_files(
+    supplementary_outputs
+):
+
+    assert len(SUPPLEMENTARY_FILES) == 8
+
+    for path in SUPPLEMENTARY_FILES:
+
+        assert path.is_file(), path
+
+        assert path.stat().st_size > 0, path
+
+
+# ============================================================
+# 5. Verify supplementary analytical dataset
+# ============================================================
+
+def test_supplementary_dataset(
+    supplementary_outputs
+):
+
+    df = supplementary_outputs["supplementary"]
+
+    required = [
+        "country",
+        "geo",
+        "year",
+        OUTCOME,
+        *EXPOSURES
+    ]
+
+    assert set(required).issubset(df.columns)
+
+    assert df["year"].eq(SUPPLEMENTARY_YEAR).all()
+
+    assert df["geo"].is_unique
+
+    assert df[required].notna().all().all()
+
+    values = df[
+        [OUTCOME, *EXPOSURES]
+    ].to_numpy(dtype=float)
+
+    assert np.isfinite(values).all()
+
+    assert (values >= 0).all()
+
+    if SUPPLEMENTARY_YEAR == 2024:
+
+        assert len(df) == 22
+
+        lithuania = df.loc[
+            df["geo"] == "LT"
+        ].iloc[0]
+
+        assert lithuania[OUTCOME] == pytest.approx(14.3)
+
+        assert lithuania["health_pct_gdp"] == pytest.approx(
+            7.62
+        )
+
+        assert lithuania["health_eur_capita"] == pytest.approx(
+            2083.99
+        )
+
+        assert lithuania["gdp_eur_capita"] == pytest.approx(
+            27630.0
+        )
+
+
+# ============================================================
+# 6. Verify country accounting
+# ============================================================
+
+def test_supplementary_country_accounting(
+    supplementary_outputs
+):
+
+    included = supplementary_outputs["supplementary"]
+
+    excluded = supplementary_outputs["excluded"]
+
+    merged = supplementary_outputs["merged"]
+
+    included_codes = set(included["geo"])
+
+    excluded_codes = set(excluded["geo"])
+
+    merged_codes = set(merged["geo"])
+
+    assert len(merged) == 30
+
+    assert merged["geo"].is_unique
+
+    assert excluded["geo"].is_unique
+
+    assert included_codes.isdisjoint(excluded_codes)
+
+    assert included_codes | excluded_codes == merged_codes
+
+    assert len(included) + len(excluded) == 30
+
+    assert merged["year"].eq(SUPPLEMENTARY_YEAR).all()
+
+    assert excluded["year"].eq(SUPPLEMENTARY_YEAR).all()
+
+    assert excluded["exclusion_reason"].notna().all()
+
+
+# ============================================================
+# 7. Verify expected excluded countries
+# ============================================================
+
+def test_supplementary_expected_exclusions(
+    supplementary_outputs
+):
+
+    if SUPPLEMENTARY_YEAR != 2024:
+
+        pytest.skip("Reference exclusions apply to 2024.")
+
+    excluded = supplementary_outputs["excluded"]
+
+    expected = {
+        "AT", "BE", "CZ", "FR",
+        "DE", "LI", "NL", "NO"
+    }
+
+    assert set(excluded["geo"]) == expected
+
+    liechtenstein = excluded.loc[
+        excluded["geo"] == "LI"
+    ].iloc[0]
+
+    assert pd.isna(
+        liechtenstein["gdp_eur_capita"]
+    )
+
+    assert liechtenstein["exclusion_reason"] == (
+        "Missing GDP per capita"
+    )
+
+
+# ============================================================
+# 8. Verify matched-country membership
+# ============================================================
+
+def test_matched_country_membership(
+    supplementary_outputs
+):
+
+    primary = supplementary_outputs["primary"]
+
+    supplementary = supplementary_outputs["supplementary"]
+
+    membership = supplementary_outputs["membership"]
+
+    primary_codes = set(primary["geo"])
+
+    supplementary_codes = set(supplementary["geo"])
+
+    expected_shared = primary_codes & supplementary_codes
+
+    actual_shared = set(
+        membership.loc[
+            membership["included_both_years"],
+            "geo"
+        ]
+    )
+
+    assert membership["geo"].is_unique
+
+    assert set(membership["geo"]) == (
+        primary_codes | supplementary_codes
+    )
+
+    assert actual_shared == expected_shared
+
+    for row in membership.itertuples(index=False):
+
+        assert row.included_primary_year == (
+            row.geo in primary_codes
+        )
+
+        assert row.included_supplementary_year == (
+            row.geo in supplementary_codes
+        )
+
+    if (
+        PRIMARY_YEAR == 2023
+        and SUPPLEMENTARY_YEAR == 2024
+    ):
+
+        assert len(actual_shared) == 22
+
+        assert primary_codes - supplementary_codes == {
+            "LI"
+        }
+
+        assert supplementary_codes - primary_codes == set()
+
+
+# ============================================================
+# 9. Verify statistical result structure
+# ============================================================
+
+def test_supplementary_result_structure(
+    supplementary_outputs
+):
+
+    results = supplementary_outputs["results"]
+
+    required = {
+        "year",
+        "scenario",
+        "exposure",
+        "outcome",
+        "method",
+        "n",
+        "coefficient",
+        "p_value",
+        "ci_lower",
+        "ci_upper",
+        "confidence_level",
+        "bootstrap_iterations",
+        "bootstrap_valid",
+        "bootstrap_invalid",
+        "significant",
+        "excluded_countries"
+    }
+
+    assert required.issubset(results.columns)
+
+    assert len(results) == 24
+
+    assert set(results["scenario"]) == SCENARIOS
+
+    assert set(results["exposure"]) == set(EXPOSURES)
+
+    assert set(results["method"]) == set(METHODS)
+
+    assert results["outcome"].eq(OUTCOME).all()
+
+    assert not results.duplicated(
+        ["scenario", "exposure", "method"]
+    ).any()
+
+    for scenario in SCENARIOS:
+
+        subset = results.loc[
+            results["scenario"] == scenario
+        ]
+
+        assert len(subset) == 6
+
+        expected_year = int(
+            scenario.split("_")[-1]
+        )
+
+        assert subset["year"].eq(expected_year).all()
+
+
+# ============================================================
+# 10. Recalculate statistical estimates
+# ============================================================
+
+def test_supplementary_correlation_accuracy(
+    supplementary_outputs
+):
+
+    primary = supplementary_outputs["primary"]
+
+    supplementary = supplementary_outputs["supplementary"]
+
+    results = supplementary_outputs["results"]
+
+    shared = (
+        set(primary["geo"])
+        & set(supplementary["geo"])
+    )
+
+    datasets = {
+        f"full_{PRIMARY_YEAR}": primary,
+        f"full_{SUPPLEMENTARY_YEAR}": supplementary,
+        f"matched_{PRIMARY_YEAR}": primary.loc[
+            primary["geo"].isin(shared)
+        ],
+        f"matched_{SUPPLEMENTARY_YEAR}": supplementary.loc[
+            supplementary["geo"].isin(shared)
+        ]
+    }
+
+    for row in results.itertuples(index=False):
+
+        df = datasets[row.scenario]
+
+        x = df[row.exposure].to_numpy(dtype=float)
+
+        y = df[OUTCOME].to_numpy(dtype=float)
+
+        if row.method == "spearman":
+
+            reference = spearmanr(
+                x,
+                y,
+                alternative=STATISTICS["alternative"]
+            )
+
+        else:
+
+            reference = pearsonr(
+                x,
+                y,
+                alternative=STATISTICS["alternative"]
+            )
+
+        assert row.n == len(df)
+
+        assert row.coefficient == pytest.approx(
+            reference.statistic,
+            abs=1e-12,
+            rel=0
+        )
+
+        assert row.p_value == pytest.approx(
+            reference.pvalue,
+            abs=1e-12,
+            rel=1e-9
+        )
+
+        assert row.significant == (
+            row.p_value < STATISTICS["alpha"]
+        )
+
+
+# ============================================================
+# 11. Verify repeated primary-year results
+# ============================================================
+
+def test_primary_result_preservation(
+    supplementary_outputs
+):
+
+    original = supplementary_outputs["original"]
+
+    results = supplementary_outputs["results"]
+
+    repeated = results.loc[
+        results["scenario"] == f"full_{PRIMARY_YEAR}"
+    ]
+
+    comparison = original.merge(
+        repeated,
+        on=["year", "exposure", "method"],
+        suffixes=("_original", "_repeated"),
+        validate="one_to_one"
+    )
+
+    assert len(comparison) == 6
+
+    for column in [
+        "coefficient",
+        "p_value",
+        "ci_lower",
+        "ci_upper"
+    ]:
+
+        np.testing.assert_allclose(
+            comparison[f"{column}_original"],
+            comparison[f"{column}_repeated"],
+            atol=1e-12,
+            rtol=0
+        )
+
+
+# ============================================================
+# 12. Verify full and matched 2024 equivalence
+# ============================================================
+
+def test_matched_supplementary_equivalence(
+    supplementary_outputs
+):
+
+    primary = supplementary_outputs["primary"]
+
+    supplementary = supplementary_outputs["supplementary"]
+
+    results = supplementary_outputs["results"]
+
+    if not set(supplementary["geo"]).issubset(
+        set(primary["geo"])
+    ):
+
+        pytest.skip(
+            "Full and matched samples are not identical."
+        )
+
+    full = results.loc[
+        results["scenario"] == f"full_{SUPPLEMENTARY_YEAR}"
+    ].sort_values(
+        ["exposure", "method"]
+    ).reset_index(drop=True)
+
+    matched = results.loc[
+        results["scenario"] == f"matched_{SUPPLEMENTARY_YEAR}"
+    ].sort_values(
+        ["exposure", "method"]
+    ).reset_index(drop=True)
+
+    columns = [
+        "year",
+        "exposure",
+        "method",
+        "n",
+        "coefficient",
+        "p_value",
+        "ci_lower",
+        "ci_upper",
+        "bootstrap_valid",
+        "bootstrap_invalid",
+        "significant"
+    ]
+
+    pd.testing.assert_frame_equal(
+        full[columns],
+        matched[columns]
+    )
+
+
+# ============================================================
+# 13. Verify bootstrap accounting
+# ============================================================
+
+def test_supplementary_bootstrap_accounting(
+    supplementary_outputs
+):
+
+    results = supplementary_outputs["results"]
+
+    assert results["coefficient"].between(-1, 1).all()
+
+    assert results["p_value"].between(0, 1).all()
+
+    assert results["ci_lower"].between(-1, 1).all()
+
+    assert results["ci_upper"].between(-1, 1).all()
+
+    assert (
+        results["ci_lower"] <= results["ci_upper"]
+    ).all()
+
+    assert results["confidence_level"].eq(
+        STATISTICS["confidence_level"]
+    ).all()
+
+    assert results["bootstrap_iterations"].eq(
+        STATISTICS["bootstrap_iterations"]
+    ).all()
+
+    assert (
+        results["bootstrap_valid"]
+        + results["bootstrap_invalid"]
+        == results["bootstrap_iterations"]
+    ).all()
+
+    assert results["bootstrap_valid"].ge(2).all()
+
+    assert results["bootstrap_invalid"].ge(0).all()
+
+
+# ============================================================
+# 14. Verify supplementary figure formats
+# ============================================================
+
+def test_supplementary_figure_formats(
+    supplementary_outputs
+):
+
+    png = (
+        FIGURES / "12_year_comparison.png"
+    ).read_bytes()
+
+    pdf = (
+        FIGURES / "12_year_comparison.pdf"
+    ).read_bytes()
+
+    assert png.startswith(
+        b"\x89PNG\r\n\x1a\n"
+    )
+
+    assert pdf.startswith(b"%PDF-")
+
+    assert pdf.rstrip().endswith(b"%%EOF")
+
+    assert b"/CreationDate" not in pdf
+
+    assert b"/ModDate" not in pdf
+
+
+# ============================================================
+# 15. Verify original output preservation
+# ============================================================
+
+def test_original_file_preservation(
+    supplementary_outputs
+):
+
+    before = supplementary_outputs["before"]
+
+    after = supplementary_outputs["after"]
+
+    assert len(before) > 0
+
+    assert before == after
+
+    assert ROOT / "config.json" in before
+
+    assert PROCESSED / "analysis_dataset.csv" in before
+
+    assert RESULTS / "correlation_results.csv" in before
+
+```
+
+</details>
+
+###### Execution Commands
+
+```bash
+python -m py_compile tests/test_supplementary_year_analysis.py
+
+python -m pytest tests/test_supplementary_year_analysis.py --collect-only -q
+
+python -m pytest tests/test_supplementary_year_analysis.py -v
+
+python -m pytest tests/ -q
+```
+
+###### Expected Test Distribution
+
+| Test category | Expected tests |
+|---|---:|
+| Data cleaning and validation | 12 |
+| Descriptive statistics | 11 |
+| Descriptive visualisations | 8 |
+| Correlation and sensitivity analysis | 18 |
+| Permutation analysis | 10 |
+| Supplementary year analysis | 12 |
+| Total | 71 |
+
+###### Actual Automated Test Results
+
+Python syntax verification completed
+successfully without errors.
+
+Automated test collection returned:
+
+```text
+12 tests collected in 1.18s
+```
+
+The dedicated supplementary test module
+was executed successfully.
+
+```text
+12 passed in 4.69s
+```
+
+| Automated test | Actual result |
+|---|---|
+| test_supplementary_output_files | PASSED |
+| test_supplementary_dataset | PASSED |
+| test_supplementary_country_accounting | PASSED |
+| test_supplementary_expected_exclusions | PASSED |
+| test_matched_country_membership | PASSED |
+| test_supplementary_result_structure | PASSED |
+| test_supplementary_correlation_accuracy | PASSED |
+| test_primary_result_preservation | PASSED |
+| test_matched_supplementary_equivalence | PASSED |
+| test_supplementary_bootstrap_accounting | PASSED |
+| test_supplementary_figure_formats | PASSED |
+| test_original_file_preservation | PASSED |
+
+All 12 supplementary tests passed.
+
+###### Complete Project Test Suite Verification
+
+The complete automated test suite was
+executed using:
+
+```bash
+python -m pytest tests/ -q
+```
+
+Actual execution result:
+
+```text
+71 passed in 19.67s
+```
+
+| Test category | Tests passed | Tests failed |
+|---|---:|---:|
+| Data cleaning and validation | 12 | 0 |
+| Descriptive statistics | 11 | 0 |
+| Descriptive visualisations | 8 | 0 |
+| Correlation and sensitivity analysis | 18 | 0 |
+| Permutation analysis | 10 | 0 |
+| Supplementary year analysis | 12 | 0 |
+| Total | 71 | 0 |
+
+No failed or skipped tests were reported.
+
+The complete project test suite passed
+successfully following integration of
+the supplementary analytical pipeline.
+
+###### Final Source and Output Integrity Verification
+
+The recorded source and reference checksums
+were verified using:
+
+```bash
+shasum -a 256 -c data/raw/SHA256SUMS.txt
+
+shasum -a 256 -c data/reference/SHA256SUMS.txt
+
+shasum -a 256 -c /tmp/cern_2023_baseline_sha256.txt
+
+git diff --check
+```
+
+| Verification category | Result |
+|---|---|
+| Raw source files | 5/5 passed |
+| Recorded reference files | 1/1 passed |
+| Original analytical output files | 38/38 passed |
+| Git whitespace verification | Passed |
+
+All recorded checksums matched their
+corresponding files.
+
+No Git whitespace errors were reported.
+
+The supplementary analytical implementation
+and automated testing phase was completed
+successfully.
+
+##### Methodological Limitations
+
+The supplementary analysis assesses
+temporal consistency rather than
+establishing causal relationships.
+
+The two analytical years include many
+of the same countries and cannot be
+considered independent replications.
+
+Matched-country selection reduces
+differences in sample composition but
+does not eliminate confounding.
+
+No formal statistical test of changes
+in correlation coefficients between
+years is performed.
+
+Secondary associations remain exploratory.
+
+P-values are not adjusted for multiple
+comparisons.
+
+The original 2023 analysis remains
+the primary statistical analysis.
+
+#### 11. Scientific Interpretation
+
+##### Preliminary Interpretation of the 2023 Analysis
+
+The primary analysis did not identify a
+statistically significant association
+between healthcare expenditure as a
+percentage of GDP and reported chlamydia
+notification rates.
+
+The secondary analyses identified strong
+positive rank correlations involving
+healthcare expenditure per capita and
+GDP per capita.
+
+One possible explanation is that countries
+with greater economic and healthcare
+resources may have more extensive diagnostic
+testing, screening and surveillance systems.
+
+However, testing availability and surveillance
+intensity were not directly measured.
+
+The findings cannot establish that higher
+healthcare expenditure causes higher
+chlamydia infection rates.
+
+Healthcare expenditure per capita and GDP
+per capita are economically related indicators.
+
+Their separate bivariate associations cannot
+establish independent effects.
+
+The primary association was sensitive to
+group-level outlier exclusions.
+
+The secondary Spearman correlations were
+comparatively robust across the investigated
+sensitivity scenarios.
+
+##### Relationship Between Economic Indicators
+
+The correlation matrix analysis identified
+a strong association between healthcare
+expenditure per capita and GDP per capita.
+
+The Spearman coefficient was 0.9881 and
+the Pearson coefficient was 0.9404.
+
+This finding indicates that the two
+indicators capture substantially
+overlapping economic characteristics.
+
+The strong positive correlations between
+these indicators and reported chlamydia
+notification rates may therefore reflect
+shared economic characteristics rather
+than independent effects.
+
+Differences in diagnostic testing,
+screening availability and surveillance
+capacity remain possible explanations.
+
+These mechanisms were not directly
+measured in the present study.
+
+The findings should not be interpreted
+as evidence that greater healthcare
+expenditure causes more chlamydia
+infections.
+
+The exploratory bivariate methodology
+was retained without introducing a
+multivariable regression model.
+
+##### Limitations
+
+- Cross-sectional ecological study design.
+- Small analytical sample of 23 countries.
+- Exclusion of seven countries because of
+  incomplete data.
+- Differences in national testing and
+  surveillance practices.
+- Notification rates may not represent
+  true infection incidence or prevalence.
+- Potential socioeconomic confounding.
+- No multivariable adjustment.
+- Possible dependence between countries.
+- Approximate Spearman p-values.
+- Unadjusted exploratory comparisons.
+- Uncertainty associated with bootstrap
+  confidence intervals in a small sample.
+
+##### 11.1. Overview of Analytical Findings
+
+The project investigated associations
+between reported chlamydia notification
+rates and healthcare expenditure across
+EU/EEA countries.
+
+The primary analytical year was 2023,
+with 23 complete-case countries.
+
+The supplementary analytical year was
+2024, with 22 complete-case countries.
+
+The primary exposure was healthcare
+expenditure as a percentage of GDP.
+
+Healthcare expenditure per capita and
+GDP per capita were included as
+secondary exploratory exposures.
+
+Spearman rank correlation was selected
+as the primary statistical method.
+
+Pearson correlation was included as a
+complementary analytical method.
+
+##### 11.2. Primary Research Question
+
+The primary research question examined
+whether healthcare expenditure as a
+percentage of GDP was associated with
+reported chlamydia notification rates.
+
+The primary 2023 Spearman correlation
+produced the following results:
+
+| Statistical indicator | Result |
+|---|---:|
+| Sample size | 23 |
+| Spearman rho | 0.2974 |
+| Asymptotic p-value | 0.168107 |
+| Permutation p-value | 0.167008 |
+| 95% bootstrap CI lower limit | -0.2032 |
+| 95% bootstrap CI upper limit | 0.6614 |
+| Significance threshold | 0.05 |
+
+A positive monotonic association was
+observed.
+
+However, the association did not reach
+the predefined statistical significance
+threshold.
+
+The bootstrap confidence interval
+included zero and indicated substantial
+uncertainty surrounding the estimated
+association.
+
+The complementary Pearson correlation
+also demonstrated a positive association:
+
+r = 0.3532, p = 0.098271.
+
+The primary results therefore did not
+provide sufficient statistical evidence
+to reject the null hypothesis of no
+association.
+
+This does not establish that an underlying
+association is absent.
+
+##### 11.3. Secondary Research Questions
+
+Healthcare expenditure per capita and
+GDP per capita demonstrated strong
+positive Spearman correlations with
+reported chlamydia notification rates.
+
+| Exposure | Spearman rho | p-value | 95% bootstrap CI |
+|---|---:|---:|---|
+| Healthcare expenditure per capita | 0.8093 | 2.9233e-06 | 0.5578 to 0.9275 |
+| GDP per capita | 0.8053 | 3.5589e-06 | 0.5524 to 0.9270 |
+
+Both secondary associations were
+statistically significant at the
+nominal significance threshold of 0.05.
+
+Countries with higher expenditure per
+capita and higher GDP per capita
+generally demonstrated higher reported
+chlamydia notification rates.
+
+These findings describe country-level
+associations rather than causal effects.
+
+The secondary analyses were exploratory
+and were not adjusted for multiple
+statistical comparisons.
+
+##### 11.4. Interpretation of Healthcare Expenditure Indicators
+
+Healthcare expenditure as a percentage
+of GDP measures the relative proportion
+of national economic output allocated
+to healthcare.
+
+Healthcare expenditure per capita
+measures expenditure relative to the
+population size.
+
+These indicators represent different
+economic characteristics.
+
+A country may allocate a relatively
+small proportion of GDP to healthcare
+while maintaining high absolute
+healthcare expenditure per person.
+
+Conversely, a country with lower GDP
+per capita may allocate a substantial
+proportion of GDP to healthcare while
+maintaining lower absolute expenditure
+per person.
+
+The stronger observed association for
+healthcare expenditure per capita
+suggests that absolute economic
+resources may be more closely related
+to reported notification rates than
+the relative proportion of GDP allocated
+to healthcare.
+
+However, this interpretation remains
+exploratory.
+
+##### 11.5. Interrelationships Between Economic Indicators
+
+The correlation matrix identified a
+very strong association between
+healthcare expenditure per capita
+and GDP per capita.
+
+| Statistical method | Correlation |
+|---|---:|
+| Spearman | 0.9881 |
+| Pearson | 0.9404 |
+
+These indicators are economically and
+partly mathematically related.
+
+Consequently, their separate bivariate
+associations with chlamydia notification
+rates cannot be interpreted as independent
+effects.
+
+Multivariable regression was not
+implemented because of the small
+analytical sample and substantial
+collinearity between the secondary
+economic indicators.
+
+The project therefore retained its
+exploratory bivariate analytical design.
+
+##### 11.6. Outlier Sensitivity Analysis
+
+Potential outliers were identified
+using the interquartile range method.
+
+Denmark and Iceland were identified
+as potential upper outliers for
+chlamydia notification rates.
+
+Ireland, Luxembourg and Liechtenstein
+were identified as potential upper
+outliers for GDP per capita.
+
+All valid observations were retained
+in the primary analysis.
+
+Alternative exclusion scenarios were
+evaluated as supplementary sensitivity
+analyses.
+
+| Scenario | Sample size | Primary Spearman rho | p-value |
+|---|---:|---:|---:|
+| Main analysis | 23 | 0.2974 | 0.168107 |
+| Exclude outcome outliers | 21 | 0.1494 | 0.518188 |
+| Exclude GDP outliers | 20 | 0.6150 | 0.003900 |
+| Exclude all identified outliers | 18 | 0.5562 | 0.016518 |
+
+The primary association was sensitive
+to the exclusion of groups of countries.
+
+Excluding GDP outliers produced a
+stronger positive correlation.
+
+However, these supplementary findings
+do not replace the original primary
+analysis.
+
+The exclusions were investigated to
+evaluate sensitivity rather than to
+obtain statistically significant results.
+
+The secondary Spearman associations
+remained positive and statistically
+significant across the investigated
+outlier exclusion scenarios.
+
+##### 11.7. Leave-One-Out Influence Analysis
+
+Leave-one-out analysis evaluated the
+influence of removing each country
+individually.
+
+A total of 138 correlation estimates
+were generated.
+
+All investigated leave-one-out
+correlation coefficients remained
+positive.
+
+For the primary Spearman association,
+the coefficients ranged from approximately
+0.2095 to 0.3936.
+
+Luxembourg produced the largest
+absolute change in the primary
+Spearman correlation coefficient.
+
+Liechtenstein was particularly influential
+for the secondary Pearson correlations.
+
+The findings demonstrate that individual
+countries can influence the magnitude
+of estimated country-level associations.
+
+However, the overall positive direction
+of the associations remained consistent
+across the investigated individual
+country exclusions.
+
+##### 11.8. Permutation-Based Statistical Verification
+
+Permutation testing was performed
+using 100,000 outcome permutations
+per exposure.
+
+The same generated permutation indices
+were used for all three exposures.
+
+| Exposure | Asymptotic p-value | Permutation p-value |
+|---|---:|---:|
+| Healthcare expenditure (% GDP) | 0.168107 | 0.167008 |
+| Healthcare expenditure per capita | 2.9233e-06 | 1.99998e-05 |
+| GDP per capita | 3.5589e-06 | 1.99998e-05 |
+
+The primary association remained
+statistically non-significant.
+
+Both secondary associations remained
+statistically significant at the
+nominal 0.05 threshold.
+
+All three significance classifications
+agreed between asymptotic and
+permutation-based inference.
+
+The secondary permutation p-values
+were limited by the resolution of
+the Monte Carlo permutation procedure.
+
+Only one extreme permutation was
+observed for each secondary association.
+
+The permutation p-values therefore
+should not be interpreted as precise
+estimates of extremely small tail
+probabilities.
+
+Permutation testing also assumes
+exchangeability of observations.
+
+Potential dependence between European
+countries may limit this assumption.
+
+##### 11.9. Supplementary Analytical Year Verification
+
+The supplementary 2024 analysis
+evaluated descriptive temporal
+consistency of the observed associations.
+
+| Exposure | Full 2023 rho | Full 2024 rho |
+|---|---:|---:|
+| Healthcare expenditure (% GDP) | 0.2974 | 0.4153 |
+| Healthcare expenditure per capita | 0.8093 | 0.7992 |
+| GDP per capita | 0.8053 | 0.7670 |
+
+The primary association remained
+statistically uncertain in both years.
+
+The secondary exposures demonstrated
+strong positive rank correlations
+in both analytical years.
+
+Matched-country analysis restricted
+both years to the same 22 countries.
+
+| Exposure | Matched 2023 rho | Matched 2024 rho |
+|---|---:|---:|
+| Healthcare expenditure (% GDP) | 0.3913 | 0.4153 |
+| Healthcare expenditure per capita | 0.8058 | 0.7992 |
+| GDP per capita | 0.8012 | 0.7670 |
+
+The matched-country analysis demonstrated
+relatively small differences between
+year-specific Spearman coefficients.
+
+The exclusion of Liechtenstein from
+the matched 2023 dataset also reduced
+the apparent between-year differences
+in secondary Pearson correlations.
+
+These findings support descriptive
+temporal consistency.
+
+However, the same countries contributed
+to both analytical years.
+
+The supplementary analysis does not
+constitute independent replication.
+
+No formal statistical test of
+between-year correlation differences
+was performed.
+
+##### 11.10. Epidemiological Interpretation
+
+Reported chlamydia notification rates
+represent diagnosed and reported cases
+rather than the complete underlying
+burden of chlamydia infection.
+
+Differences in notification rates
+between countries may reflect differences
+in:
+
+- Underlying infection incidence.
+- Access to healthcare services.
+- Availability of diagnostic testing.
+- Screening policies.
+- Healthcare-seeking behaviour.
+- Surveillance system characteristics.
+- Reporting completeness.
+- Population demographic characteristics.
+
+Countries with greater economic
+resources may have greater capacity
+to detect, diagnose and report
+chlamydia infections.
+
+This provides a plausible explanation
+for the observed positive associations
+between economic resources and
+reported notification rates.
+
+However, diagnostic testing intensity,
+screening coverage and surveillance
+quality were not directly measured
+in this project.
+
+The proposed explanation therefore
+remains a hypothesis rather than
+an empirically demonstrated mechanism.
+
+Higher reported notification rates
+should not automatically be interpreted
+as evidence of poorer population
+sexual health.
+
+Similarly, lower notification rates
+should not automatically be interpreted
+as evidence of lower infection burden.
+
+##### 11.11. Methodological Strengths
+
+The project incorporated the following
+methodological strengths:
+
+- Publicly available institutional
+  data sources.
+- Explicit geographical scope.
+- Comparable analytical years.
+- Transparent complete-case strategy.
+- Standardised country identifiers.
+- Source data integrity verification.
+- Automated data cleaning and merging.
+- Descriptive statistical analysis.
+- Complementary correlation methods.
+- Paired bootstrap confidence intervals.
+- Outlier sensitivity analysis.
+- Leave-one-out influence analysis.
+- Permutation-based statistical verification.
+- Supplementary analytical year comparison.
+- Matched-country analysis.
+- Deterministic output generation.
+- Automated scientific visualisations.
+- Automated numerical verification.
+- Version-controlled development.
+- Extensive methodological documentation.
+
+These procedures improve transparency
+and computational reproducibility.
+
+They do not eliminate limitations
+inherent to the observational data.
+
+##### 11.12. Methodological Limitations
+
+###### Ecological Study Design
+
+The unit of analysis was the country
+rather than the individual.
+
+Country-level associations cannot
+be directly applied to individual
+patients or populations.
+
+The analysis is therefore subject
+to the ecological fallacy.
+
+###### Observational and Cross-Sectional Design
+
+The analytical years were examined
+using separate cross-sectional analyses.
+
+Temporal ordering and causal relationships
+cannot be established.
+
+###### Small Analytical Sample
+
+The primary analysis included 23
+countries and the supplementary
+analysis included 22 countries.
+
+The limited sample size reduces
+statistical precision and may increase
+sensitivity to individual observations.
+
+###### Missing Data and Selection Bias
+
+Seven countries were excluded from
+the primary analysis and eight from
+the supplementary analysis.
+
+Missing observations may not occur
+randomly across countries.
+
+The complete-case strategy may therefore
+introduce selection bias.
+
+The results cannot automatically
+be generalised to all EU/EEA countries.
+
+###### Surveillance and Reporting Heterogeneity
+
+Countries differ in diagnostic testing,
+screening policies, surveillance systems
+and reporting practices.
+
+Reported notification rates may not
+be directly comparable measures of
+underlying infection incidence.
+
+###### Unmeasured Confounding
+
+Potential confounding variables
+were not included in the analysis.
+
+These include population age structure,
+sexual behaviour, screening intensity,
+healthcare accessibility and socioeconomic
+characteristics.
+
+The observed associations may reflect
+these unmeasured factors.
+
+###### Economic Indicator Collinearity
+
+Healthcare expenditure per capita
+and GDP per capita were strongly
+correlated.
+
+Their independent contributions
+could not be established.
+
+###### Nominal Monetary Indicators
+
+The per-capita economic indicators
+were expressed in euros rather than
+purchasing power-adjusted units.
+
+Differences in national price levels
+and purchasing power were not accounted
+for.
+
+###### Country-Level Dependence
+
+European countries may share economic,
+geographical, institutional and
+epidemiological characteristics.
+
+The statistical independence and
+exchangeability assumptions may
+therefore be imperfect.
+
+###### Multiple Statistical Comparisons
+
+The project included multiple
+correlation and sensitivity analyses.
+
+No formal multiple-comparison
+adjustment was applied.
+
+Secondary and supplementary p-values
+should therefore be interpreted
+as exploratory.
+
+###### Bootstrap and Permutation Limitations
+
+Bootstrap confidence intervals
+were estimated using finite resampling.
+
+The small sample size may limit
+the accuracy of percentile bootstrap
+confidence intervals.
+
+Permutation p-values were estimated
+using a finite number of random
+permutations.
+
+Very small p-values were subject
+to Monte Carlo resolution limitations.
+
+###### Temporal Comparison Limitations
+
+The same countries contributed
+to both analytical years.
+
+The supplementary analysis cannot
+be interpreted as independent
+replication.
+
+No formal between-year statistical
+comparison was performed.
+
+###### Computational Reproducibility
+
+Repeated execution within the
+existing local computational
+environment produced identical
+verified output files.
+
+Fresh-environment and cross-platform
+reproducibility remain subject to
+subsequent verification.
+
+##### 11.13. Final Scientific Conclusion
+
+The project identified positive
+associations between healthcare
+expenditure indicators, GDP per
+capita and reported chlamydia
+notification rates across the
+included EU/EEA countries.
+
+The primary association between
+healthcare expenditure as a percentage
+of GDP and reported chlamydia
+notification rates remained
+statistically uncertain.
+
+Healthcare expenditure per capita
+and GDP per capita demonstrated
+strong positive exploratory rank
+correlations.
+
+These secondary association patterns
+remained broadly consistent across
+the investigated sensitivity analyses
+and supplementary analytical years.
+
+Differences in diagnostic testing,
+screening, healthcare accessibility
+and surveillance capacity may contribute
+to the observed associations.
+
+However, the available data cannot
+establish the mechanisms responsible
+for these findings.
+
+No causal relationship between
+healthcare expenditure and underlying
+chlamydia infection incidence can
+be established.
+
+The findings highlight the importance
+of interpreting reported infectious
+disease notification rates within
+their economic, healthcare and
+surveillance contexts.
+
+The project demonstrates the application
+of reproducible computational data
+analysis methods to an exploratory
+public health research question.
+
+#### 12. Troubleshooting
+
+##### Matplotlib Font Weight Warning
+
+During statistical visualisation generation,
+the following warning was reported:
+
+```text
+findfont: Failed to find font weight medium for DejaVu Sans, now using 400.
+```
+
+The warning originated from the requested
+font weight in the correlation matrix
+annotation code.
+
+Matplotlib substituted regular font weight
+instead of the requested medium weight.
+
+The warning did not prevent successful
+execution or figure generation.
+
+The original setting was:
+
+```python
+fontweight="medium"
+```
+
+The proposed correction was:
+
+```python
+fontweight="normal"
+```
+
+The correction explicitly requests the
+regular font weight that Matplotlib
+previously selected as a fallback.
+
+This modification does not affect the
+underlying statistical calculations.
+
+###### Resolution and Verification
+
+The font weight setting was changed from
+medium to normal.
+
+The corrected script passed Python syntax
+verification and executed successfully.
+
+The original font weight warning did not
+reappear.
+
+All eight statistical figure files and both
+correlation matrix CSV files were regenerated.
+
+Repeated-execution SHA-256 verification
+confirmed identical checksums for all ten
+output files.
+
+The troubleshooting issue was resolved
+without modifying the statistical methodology
+or underlying analytical calculations.
+
+###### Initial Correction Attempt and Additional Failure
+
+The initial correction attempted to restrict
+descriptive figure collection to filename
+prefixes 01 through 07.
+
+Following the modification, the descriptive
+visualisation test module was executed:
+
+```bash
+python -m pytest tests/test_visualisations.py -v
+```
+
+Actual result:
+
+```text
+8 failed in 5.14s
+```
+
+All eight tests reported the same error:
+
+```text
+TypeError: 'NoneType' object is not subscriptable
+```
+
+The shared pytest fixture returned None
+instead of the expected dictionary.
+
+Further investigation was performed using:
+
+```bash
+python -m pytest tests/test_visualisations.py -x -vv --tb=long
+
+cat tests/test_visualisations.py
+
+git diff -- tests/test_visualisations.py
+```
+
+The detailed diagnostic execution reported:
+
+```text
+1 failed in 5.28s
+```
+
+Execution stopped after the first failure
+because the -x option was specified.
+
+Inspection of the complete source code and
+Git diff identified two implementation issues:
+
+- The original return dictionary had been
+  accidentally removed.
+- The PDF file collection assignment was
+  incorrectly positioned outside the fixture
+  function.
+
+Despite these test failures, source validation,
+data cleaning and generation of all 14
+descriptive figure files completed successfully.
+
+The failure therefore originated from the
+testing framework rather than the analytical
+pipeline.
+
+###### Revised Correction
+
+The complete descriptive visualisation test
+file was revised to restore the original
+fixture return dictionary and correct
+Python indentation.
+
+A reusable tuple named descriptive_prefixes
+was introduced to restrict figure collection
+to prefixes 01 through 07.
+
+Both PNG and PDF collection operations were
+positioned inside the fixture function.
+
+The fixture explicitly returns:
+
+- The analytical dataset.
+- The expected descriptive figure filenames.
+- The collected descriptive PNG files.
+- The collected descriptive PDF files.
+
+All eight original automated test functions
+and their assertions were preserved.
+
+No statistical calculations, source data,
+analytical methodology or figure generation
+scripts were modified.
+
+###### Final Resolution Verification
+
+The revised descriptive visualisation test
+module passed Python syntax verification.
+
+The corrected module was executed:
+
+```bash
+python -m pytest tests/test_visualisations.py -v
+```
+
+Actual result:
+
+```text
+8 passed in 5.76s
+```
+
+The complete project test suite was executed:
+
+```bash
+python -m pytest tests/ -q
+```
+
+Actual result:
+
+```text
+49 passed in 11.25s
+```
+
+| Verification stage | Passed | Failed |
+|---|---:|---:|
+| Initial complete test suite | 46 | 3 |
+| Initial correction attempt | 0 | 8 |
+| Revised descriptive test module | 8 | 0 |
+| Final complete test suite | 49 | 0 |
+
+The integration issue was successfully
+resolved.
+
+The descriptive and statistical visualisation
+components now coexist within the shared
+figures directory while maintaining
+separate automated verification.
+
+All original descriptive test assertions
+were preserved.
+
+No changes to the statistical methodology,
+analytical dataset or calculated results
+were required.
+
+This troubleshooting process demonstrated
+the importance of modular testing, Python
+indentation, fixture return values and
+integration testing during incremental
+software development.
+
+Issue status: Resolved.
+
+##### Final Statistical Integration Verification
+
+The complete statistical pipeline
+was evaluated following integration
+of the supplementary analytical
+year analysis.
+
+| Verification | Final result |
+|---|---|
+| Correlation and sensitivity tests | 18 passed |
+| Permutation tests | 10 passed |
+| Supplementary year tests | 12 passed |
+| Complete project test suite | 71 passed |
+| Complete test execution time | 19.67 seconds |
+| Supplementary output reproducibility | 8/8 identical |
+| Original analytical output preservation | 38/38 unchanged |
+| Internal original file verification | 39/39 unchanged |
+| Recorded source and reference checksums | 6/6 passed |
+| Git whitespace verification | Passed |
+
+No additional execution errors
+were identified during supplementary
+analytical integration.
+
+The previously identified visualisation
+test integration issue remained resolved.
+
+The primary 2023 analytical outputs
+and configuration remained unchanged.
+
+The supplementary analytical year
+was successfully integrated without
+replacing the primary analytical
+results.
+
+##### Statistical Scope Completion Decision
+
+Following successful implementation
+and verification of the statistical
+analyses, the analytical scope was
+considered sufficient for the
+semester project.
+
+No additional statistical models
+were introduced.
+
+Subsequent development will focus on:
+
+- Automated pipeline reconstruction.
+- Fresh-environment verification.
+- Documentation quality assurance.
+- Scientific communication.
+- Final project submission.
+
+This decision was made to prioritise
+reproducibility, methodological clarity
+and successful project completion.
+
+#### 13. Day 6 Completion Summary
+
+Day 6 focused on implementation,
+verification and documentation of
+the project's statistical analytical
+pipeline.
+
+##### Completed Development Activities
+
+- Statistical configuration.
+- Spearman rank correlation.
+- Complementary Pearson correlation.
+- Paired bootstrap confidence intervals.
+- Outlier sensitivity analysis.
+- Leave-one-out influence analysis.
+- Statistical correlation matrices.
+- Statistical visualisations.
+- Automated statistical testing.
+- Visualisation test integration correction.
+- Permutation-based statistical verification.
+- Supplementary 2024 analysis.
+- Matched-country comparison.
+- Supplementary scientific visualisation.
+- Supplementary automated testing.
+- Repeated output reproducibility verification.
+- Original output integrity verification.
+- Final scientific interpretation.
+- Methodological limitations documentation.
+
+##### Final Analytical Indicators
+
+| Indicator | Result |
+|---|---:|
+| Analytical years | 2 |
+| Primary analytical countries | 23 |
+| Supplementary analytical countries | 22 |
+| Matched countries | 22 |
+| Main correlation estimates | 6 |
+| Outlier sensitivity estimates | 18 |
+| Leave-one-out estimates | 138 |
+| Supplementary correlation estimates | 24 |
+| Bootstrap evaluations across reported scenarios | 480000 |
+| Permutation evaluations across exposures | 300000 |
+| Scientific figure designs | 12 |
+| PNG figure exports | 12 |
+| PDF figure exports | 12 |
+| Generated analytical output files | 46 |
+| Automated tests passed | 71 |
+| Automated tests failed | 0 |
+
+##### Final Verification Status
+
+All implemented statistical analyses
+executed successfully.
+
+All 71 automated tests passed.
+
+All six recorded source and reference
+checksums were verified.
+
+The original 2023 analytical outputs
+remained unchanged following the
+supplementary analysis.
+
+Deterministic output generation was
+verified within the existing local
+computational environment.
+
+##### Remaining Development Activities
+
+The statistical analytical phase
+was completed.
+
+The following activities remain:
+
+- Implementation of rebuild.sh.
+- Complete pipeline reconstruction.
+- Fresh-clone verification.
+- Fresh-environment verification.
+- Final documentation audit.
+- One-page scientific report.
+- Final project presentation.
+- Short project video.
+- Final submission and pull request.
+
+##### Day 6 Status
+
+Statistical implementation and
+verification completed successfully.
+
+Git commit and remote repository
+synchronisation pending.
 
 ## 12. Data Attribution and Reuse Conditions
 

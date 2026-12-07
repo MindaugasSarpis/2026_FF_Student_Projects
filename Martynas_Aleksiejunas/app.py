@@ -23,3 +23,30 @@ if ikeltas_failas is not None:
     st.write("Number of rows:", data.shape[0])
     st.write("Number of columns:", data.shape[1])
     
+
+columns = data.columns.tolist()
+
+if len(columns) >= 2:
+    st.subheader("What we plottin?")
+
+    x_column = st.selectbox("Select X-axis column", columns, index=0)
+    y_column = st.selectbox("Select Y-axis column", columns, index=1)
+
+    if x_column == y_column:
+        st.warning("This is not how you plot something.")
+
+    else:
+        selected_data = data[[x_column, y_column]].copy()
+
+        for column in [x_column, y_column]:
+            selected_data[column] = pd.to_numeric(selected_data[column], errors='coerce')
+
+        selected_data = selected_data.dropna(subset=[x_column, y_column])
+
+        st.subheader("Selected data")
+        st.dataframe(selected_data)
+
+        st.write("valid measurement pairs:", len(selected_data))
+
+else:
+    st.warning("cmon man lock in, you need at least 2 columns to plot something.")

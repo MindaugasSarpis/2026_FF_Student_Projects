@@ -1,0 +1,23 @@
+entry  - how the leader came to power
+  Regular            by the country's own rules or established conventions (election, regular succession)
+  Irregular          against those rules (coup, revolt, assassination of the predecessor, etc.)
+  Foreign Imposition installed by a foreign power
+  Unknown            not known
+
+exit   - how the leader left power
+  Regular                      by the rules (lost an election, term ended, resigned in line with the rules)
+  Irregular                    forced out against the rules (coup, revolt, etc.)
+  Foreign                      removed by a foreign power
+  Natural Death                died of natural causes while in office
+  Retired Due to Ill Health    left office because of illness
+  Suicide                      died by suicide while in office
+  Still in Office              still ruling when the data ends (31 Dec 2015)
+  Unknown                      not known
+
+exitcode      - finer breakdown of how irregular/foreign exits happened (assassination,
+                removed by military/rebels/protest, with or without foreign support...).
+                Complete only for leaders who lost power after 1918.
+posttenurefate - what happened to the leader in the first year after leaving
+                (OK, Exile, Imprisonment, Death, Suicide, Still in Office, "Missing..." labels)
+Missing codes  - NA, -777, -888, -999
+num.*          - not described in the codebook; they look like numeric versions of the text columns (we'll check)

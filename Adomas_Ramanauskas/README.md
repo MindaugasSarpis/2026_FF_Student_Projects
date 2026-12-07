@@ -4,7 +4,7 @@ Semester project for "Best Research and Data Analysis Practices from CERN" (Autu
 
 ## Question
 
-idk, dar sugalvosiu
+Differences in irregular entries and exits of leadership posts across continents by decade 
 
 ## Data
 
@@ -23,6 +23,36 @@ idk, dar sugalvosiu
 - `data/processed/`: tables written by scripts
 - `scripts/`: one script per step
 - `results/`: figures and numbers written by scripts
+
+## Pre-registration (decisions made before the analysis)
+
+**Continents.** Archigos has no continent column, so I derive one from the
+country code (`ccode`) using the number blocks of the dataset: North America
+(0-99), South America (100-199), Europe (200-399), Africa (400-629),
+Middle East (630-699), Asia (700-899), Oceania (900+).
+
+**Rule.** Continents follow geography, not politics or culture, in line with
+the UN's standard regional scheme. A few countries fall in a block that
+contradicts this, so they are assigned by hand:
+
+| ccode | Country | Block says | Assigned |
+|---|---|---|---|
+| 651 | Egypt | Middle East | Africa |
+| 640 | Turkey | Middle East | Asia |
+| 352 | Cyprus | Europe | Asia |
+| 371, 372, 373 | Armenia, Georgia, Azerbaijan | Europe | Asia |
+
+**Borderline case kept as is.** Russia (365) spans two continents. It stays in
+Europe, which is also where the UN scheme places it. Sensitivity analysis:
+I will repeat the analysis with Russia in Asia and report both results.
+
+**Definitions.**
+- Irregular entry: `entry` is "Irregular" or "Foreign Imposition".
+- Irregular exit: `exit` is "Irregular" or "Foreign".
+- Excluded from exit shares: "Still in Office" and "Unknown" (the leader's
+  exit is not known). Excluded from entry shares: "Unknown".
+- "Natural Death" and "Retired Due to Ill Health" stay in the denominator as
+  not irregular. The data is taken at face value.
 
 ## How to rebuild
 

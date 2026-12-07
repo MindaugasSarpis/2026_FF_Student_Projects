@@ -20,4 +20,11 @@ print(crosstab)
 print("")
 print(country_sort)
 
-pd.cut()
+df["continent"] = pd.cut(df["ccode"], bins=[0, 100, 200, 400, 630, 700, 900, 1000], labels=["North America", "South America", "Europe", "Africa", "Middle East", "Asia", "Oceania"], right=False)
+
+df.loc[df["ccode"] == 651, "continent"] = "Africa" # egypt from middle east to africa
+df.loc[df["ccode"] == 640, "continent"] = "Asia" # turkey from middle east to asia
+df.loc[df["ccode"].isin([352, 371, 372, 373]), "continent"] = "Asia" # cyprus, armenia, georgia, azerbaijan from europe to asia
+
+print("")
+print(df["continent"].value_counts(dropna=False))

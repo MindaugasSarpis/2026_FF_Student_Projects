@@ -259,3 +259,40 @@ Agreement between the analytical solution and Brent's numerical solution verifie
 
 - https://volanta.app/
 - https://fly.volanta.app/flights/01a23704-047a-7030-ac73-2c5be1ed63c5/stats
+
+### International Standard Atmosphere
+
+- https://ntrs.nasa.gov/citations/19770009539
+- https://gso-sims-preview-doc-aws.s3-eu-west-1.amazonaws.com/iso-2533-1975-en.html
+
+### OpenAP Point-Mass Aircraft Performance Model
+
+- https://openap.dev/drag_thrust.html
+- https://raw.githubusercontent.com/junzis/openap/master/openap/data/aircraft/a321.yml
+- https://doi.org/10.3390/aerospace7080104
+
+### Aerodynamics and Atmospheric Physics
+
+- https://www.grc.nasa.gov/www/k-12/BGP/snddrv.html
+- https://www.grc.nasa.gov/www/winddocs/cfpost/appc.html
+- https://www.aircraftflightmechanics.com/AircraftPerformance/Airspeed.html
+- https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/dynamic-pressure/
+- https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation/
+- https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/
+- https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-coefficient/
+- https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-to-drag-ratio/
+- https://openstax.org/books/university-physics-volume-1/pages/7-key-equations
+
+### Fuel Performance and Aircraft Optimization
+
+- https://www.grc.nasa.gov/WWW/k-12/airplane/sfc.html
+- https://pressbooks.lib.vt.edu/aerodynamics/
+- https://aircraftflightmechanics.com/Linearisation/AircraftPerformance/RangeandEndurance.htmll
+
+### Uncertainty Propagation
+
+- https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-appendix-law-propagation-uncertainty
+
+### Unit Conversions
+
+- https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors

@@ -24,7 +24,7 @@ def convert_units(data, quantity, from_unit, to_unit):
    if from_unit not in units or to_unit not in units:
          raise ValueError(f"Unknown unit for {quantity}: {from_unit} or {to_unit}")
 
-   factor = units[to_unit] / units[from_unit]
+   factor = units[from_unit] / units[to_unit]
 
    converted_data = pd.to_numeric(data, errors="coerce") * factor
    return converted_data

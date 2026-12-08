@@ -65,16 +65,19 @@ Close the Serial Monitor before starting `auto_brightness.py` again.
 
 | Action | Does |
 |---|---|
-| Tap the GIF / lower half | next GIF |
+| Tap the GIF | next GIF or picture |
+| Tap the lower half | next weather view: next hours, today, next days (back to next hours after 2 min); closes the game summary card |
 | Tap the air card (top right) | next theme (14: ds, disco, nothing, acidwave, y2k, kdesign, dreamscape, halftone, hyperbloom, swiss, surreal, thermal, vaporwave, ascii), remembered after restarts |
-| Double tap | themed layout ⇄ full-screen GIF |
+| Hold the GIF (0.7 s) | full-screen GIF; hold anywhere to go back |
 | BOOT short press | screen off / on (everything keeps running; a tap also wakes it) |
 | BOOT hold 1 s | next theme |
 
-While a game runs (with `auto_brightness.py` running on the PC) the bottom strip shows FPS, lows, session time and mouse battery; otherwise it shows today's weather per hour. After 22:00 it shows tomorrow's.
+While a game runs (with `auto_brightness.py` running on the PC) the bottom strip shows FPS, lows, session time and mouse battery; otherwise it shows the weather forecast (the "today" view shows tomorrow after 22:00).
 
-If taps on the air card switch the GIF instead of the theme, the touch coordinates may be rotated on your board: the Serial Monitor prints `tap at x,y` for every tap. Tap the four corners and use those values to fix the mapping in the firmware. Holding BOOT for 1 s always works.
+If taps on the air card switch the GIF instead of the theme, the touch coordinates may be rotated on your board: the Serial Monitor prints `touch at x,y` for every tap. Tap the four corners and use those values to fix the mapping in the firmware. Holding BOOT for 1 s always works.
 
 ## Serial commands (Serial Monitor, then Enter)
 
-`T` next theme · `w` fetch weather now · `n` next GIF · `f` full screen · `b50` backlight 50 % (`ba` = auto) · `r` uptime / memory · `X` clear CO2 history
+`T` next theme · `K5` theme 5 · `V` next weather view · `w` fetch weather now · `n` next GIF · `f` full screen · `l` list media files · `b50` backlight 50 % (`ba` = auto) · `S` SCD30 settings · `r` uptime / memory
+
+Commands that change the sensor or delete data start with `!` so they can't be sent by accident: `!X` clear the CO2 graph history · `!c420` recalibrate the SCD30 to 420 ppm (only with the sensor in fresh outdoor air) · `!o60` temperature offset 0.60 °C · `!A120` altitude 120 m · `!m30` measurement interval 30 s. The last four are stored on the sensor.

@@ -134,7 +134,15 @@ The rest of the folder needs the hardware: the firmware runs on the board, and t
 
 **Firmware:** Arduino IDE or arduino-cli, board "ESP32S3 Dev Module" with OPI PSRAM and 16 MB flash. All steps are in [FLASHING.md](FLASHING.md). Copy `sd_card/config.example.txt` to the SD card as `config.txt` and fill it in.
 
-**PC program:** `python tools/auto_brightness.py COM18`, where COM18 is the board's serial port on my PC (yours will be different). It works on Windows and Linux (`bash tools/install_linux.sh` sets it up as a service).
+**PC program:** `python tools/auto_brightness.py COM18`, where COM18 is the board's serial port on my PC (yours will be different). It works on Windows and Linux (`bash tools/install_linux.sh` sets it up as a service). It changes the monitor's brightness over DDC/CI only when the target differs by more than 5 %, at most every 15 seconds, in small 2 % steps, using the median light of the last 20 seconds so a passing hand doesn't count. While the monitor is in HDR it leaves the brightness alone, and on KDE it goes through the desktop's own brightness setting so the taskbar slider stays in sync. Only one copy runs at a time, and it keeps retrying while the board is unplugged.
+
+## What the screen shows
+
+- **Air card (top right):** CO₂ in big digits (the mean of the last 2 minutes), temperature, humidity and light, and a graph of the last hours. The colours change at 1200 ppm (time to air the room) and at 2000 ppm. One line predicts when CO₂ will reach 1200 ppm at the current trend ("1200 in ~31 min"). During an airing it shows how long it has been going and how much CO₂ has dropped ("airing 6 min, -420").
+- **GIF box (top left):** plays GIFs and JPEG pictures from the `media` folder on the SD card (your own; none are included, `tools/prepare_media.py` resizes them), with the clock and date under it. A tap shows the next one; holding it for a moment switches to full screen, and holding anywhere switches back.
+- **Themes:** 14 designs; tapping the air card switches to the next one.
+- **Screen brightness:** the board dims its own backlight with the room light (15 % in the dark, full brightness from about 1,100 lux), and a blue-light filter keeps the colours slightly warm, warmer from 19:00 to 07:00. A short press on the BOOT button turns the screen off (a tap wakes it), holding it for 1 s switches the theme.
+- **Logging:** every reading, every airing and events like restarts are saved to the SD card. The PC program copies them to the PC every 12 hours, and `tools/weekly_report.py` turns them into a weekly report.
 
 ## Weather forecast
 
@@ -156,8 +164,8 @@ When I play, the bottom half of the screen switches from the weather forecast to
 
 - **Detecting a game:** once a second the PC program reads the frame times that RivaTuner Statistics Server (RTSS) records for the game in the foreground. On Linux, MangoHud logs every frame to a file and the program reads that instead.
 - **What it sends:** FPS, 1 % and 0.1 % lows, and how long the game has been running.
-- **What the screen shows:** a session timer instead of the clock, a big FPS number with the lows and an FPS graph, the wireless mouse's battery, and how much CO₂ and temperature changed since the game started.
-- **After the game:** the forecast comes back. After games of 5 minutes or more, a summary card is shown for 2 minutes.
+- **What the screen shows:** a session timer instead of the clock, a big FPS number with the lows and an FPS graph, the wireless mouse's battery, how much CO₂ and temperature changed since the game started, and a small bar of this week's play time.
+- **After the game:** the forecast comes back. After games of 5 minutes or more, a summary card is shown for 2 minutes (a tap closes it).
 
 ## Progress
 

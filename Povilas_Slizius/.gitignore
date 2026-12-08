@@ -1,0 +1,18 @@
+# secrets: Oura app credentials and login tokens
+.env
+.secrets/
+
+# heart-rate time series, if ever downloaded: not used and too big for GitHub
+data/raw/oura/heartrate.json
+
+# fake data the tests write
+tests/fake_raw/
+
+# made again by rebuild.sh (results/ IS committed: the course wants the results in the repository)
+data/processed/
+
+# Python and system clutter
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store

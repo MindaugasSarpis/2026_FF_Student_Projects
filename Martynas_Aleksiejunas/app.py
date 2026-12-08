@@ -3,7 +3,9 @@ import streamlit as st
 import matplotlib.pyplot as plt
 from data_loader import get_sheet_names, load_data
 from io import BytesIO
+import data_processing
 from plotting import papieskim
+from data_processing import unit_groups, convert_units, converted_axis_label
 
 
 st.title("Laboratory data analyzer")
@@ -43,10 +45,52 @@ if ikeltas_failas is not None:
             if selected_data.empty:
                 st.warning("No valid data points to plot after cleaning.")
             else:
+                st.subheader("Unit conversion")
+
+                plot_data = selected_data.copy()
+
+                x_default_label = str(x_column)
+                y_default_label = str(y_column)
+
+                quantity_options = ["No conversion"] + list(unit_groups.keys())
+
+                x_quantity = st.selectbox("Select quantity for X-axis", ["No conversion"] + list(unit_groups.keys()))
+                x_original = None
+                x_target = None
+
+                if x_quantity != "No conversion":
+                    x_units = list(unit_groups[x_quantity].keys())
+                    x_original = st.selectbox("Select original unit for X-axis", x_units)
+                    x_target = st.selectbox("Select target unit for X-axis", x_units)
+
+                plot_data[x_column] = convert_units(plot_data[x_column], x_quantity, x_original, x_target)
+
+                x_default_label = converted_axis_label(x_column, x_original, x_target)
+
+
+                y_quantity = st.selectbox("Select quantity for Y-axis", ["No conversion"] + list(unit_groups.keys()))
+                y_original = None
+                y_target = None 
+
+                if y_quantity != "No conversion":
+                    y_units = list(unit_groups[y_quantity].keys())
+                    y_original = st.selectbox("Select original unit for Y-axis", y_units)
+                    y_target = st.selectbox("Select target unit for Y-axis", y_units)
+
+                plot_data[y_column] = convert_units(plot_data[y_column], y_quantity, y_original, y_target)
+                y_default_label = converted_axis_label(y_column, y_original, y_target)
+
+                st.subheader("Data used for plotting")
+                st.dataframe(plot_data)
+                
+
+
+
+
                 st.subheader("Graph")
 
-                x_label = st.text_input("X-axis label", value=str(x_column))
-                y_label = st.text_input("Y-axis label", value=str(y_column))
+                x_label = st.text_input("X-axis label", value=x_default_label, key = f'x_label_{x_column}_{x_quantity}_{x_original}_{x_target}')
+                y_label = st.text_input("Y-axis label", value=y_default_label, key = f'y_label_{y_column}_{y_quantity}_{y_original}_{y_target}')
                 x_scale = st.selectbox("X-axis scale", ["linear", "log"], index=0)
                 y_scale = st.selectbox("Y-axis scale", ["linear", "log"], index=0)
 
@@ -57,13 +101,13 @@ if ikeltas_failas is not None:
                 y_lim = None
 
                 if manual_x:
-                    x_min = st.number_input("X-axis minimum", value=float(selected_data[x_column].min()))
-                    x_max = st.number_input("X-axis maximum", value=float(selected_data[x_column].max()))
+                    x_min = st.number_input("X-axis minimum", value=float(plot_data[x_column].min()))
+                    x_max = st.number_input("X-axis maximum", value=float(plot_data[x_column].max()))
                     x_lim = (x_min, x_max)
 
                 if manual_y:
-                    y_min = st.number_input("Y-axis minimum", value=float(selected_data[y_column].min()))
-                    y_max = st.number_input("Y-axis maximum", value=float(selected_data[y_column].max()))
+                    y_min = st.number_input("Y-axis minimum", value=float(plot_data[y_column].min()))
+                    y_max = st.number_input("Y-axis maximum", value=float(plot_data[y_column].max()))
                     y_lim = (y_min, y_max)
 
                 plot_type = st.radio("Select plot type", ("scatter", "line"), horizontal=True)
@@ -95,7 +139,7 @@ if ikeltas_failas is not None:
 
                 if not invalid_settings:
                     fig = papieskim(
-                        selected_data,
+                        plot_data,
                         x_column,
                         y_column,
                         plot_type=plot_type,

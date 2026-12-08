@@ -39,7 +39,9 @@ _fonts = {}
 
 def font(name, size):
     if (name, size) not in _fonts:
-        _fonts[name, size] = ImageFont.truetype(str(FONTS / name), int(size * S))
+        # basic layout: same text pixels on every PC (Linux Pillow may use Raqm otherwise)
+        _fonts[name, size] = ImageFont.truetype(str(FONTS / name), int(size * S),
+                                                layout_engine=ImageFont.Layout.BASIC)
     return _fonts[name, size]
 
 

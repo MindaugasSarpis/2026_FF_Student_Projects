@@ -250,7 +250,6 @@ Agreement between the analytical solution and Brent's numerical solution verifie
 ---
 
 ## 7. References
-## References
 
 ### Flight Simulation and Aircraft Systems
 

@@ -177,3 +177,76 @@ The resulting uncertainties for the principal experimental results are presented
 |---|---|
 | [A321_Analysis.ipynb](A321_Analysis.ipynb) | Complete Python analysis, numerical calculations, figures, and uncertainty propagation |
 | [Experimental_Data.xlsx](Experimental_Data.xlsx) | Original measurements, aircraft screenshots, Excel calculations, and uncertainty analysis |
+
+
+### Generated Scientific Figures
+
+The main figures produced during the investigation include:
+
+**Atmospheric Modeling**
+
+- Atmospheric temperature versus altitude.
+- Atmospheric pressure versus altitude.
+- Atmospheric density versus altitude.
+- Speed of sound versus altitude.
+- Inferred atmospheric temperature deviation from ISA.
+
+**Aerodynamic Analysis**
+
+- Dynamic pressure versus true airspeed.
+- Lift coefficient versus true airspeed.
+- Induced drag coefficient versus true airspeed.
+- Total drag coefficient versus true airspeed.
+- Induced, parasite, and total aerodynamic drag versus airspeed.
+- Aerodynamic drag versus dynamic pressure.
+- Lift-to-drag ratio versus true airspeed.
+- Aerodynamic power required versus true airspeed.
+
+**Fuel Performance Analysis**
+
+- Total fuel flow versus indicated and true airspeed.
+- Total fuel flow versus aerodynamic drag.
+- Total fuel flow versus dynamic pressure.
+- Fuel consumption per nautical mile versus indicated airspeed, true airspeed, and Mach number.
+- Fuel consumption per nautical mile versus dynamic pressure.
+- Specific air range versus airspeed.
+- Specific air range versus lift-to-drag ratio.
+- Estimated thrust-specific fuel consumption versus true airspeed and Mach number.
+
+**Numerical Optimization**
+
+- Endurance optimization using Brent's root-finding method.
+- Specific air range optimization using Brent's root-finding method.
+- Derivative zero crossings at each investigated altitude.
+- Comparison of experimental, analytical, and numerical optimal velocities.
+
+**Uncertainty Analysis**
+
+- Experimental and calculated quantities with propagated uncertainty bars.
+- Absolute and relative uncertainties of aerodynamic and fuel performance quantities.
+- Uncertainty of theoretical optimal velocities due to aircraft mass uncertainty.
+
+All generated figures are available in the Python notebook and the research report.
+
+---
+## 6. Limitations
+
+The experiment was conducted using a flight simulator rather than a physical aircraft. Atmospheric properties were calculated using the International Standard Atmosphere model, and aerodynamic forces were estimated using a simplified parabolic drag polar.
+
+Aircraft mass varied throughout the experiment. Consequently, the observed improvements in fuel efficiency cannot be attributed exclusively to increasing altitude.
+
+Engine thrust was not measured directly, and thrust-specific fuel consumption was therefore estimated from calculated aerodynamic drag.
+
+Measurement uncertainties were assigned based on apparent digital recording resolution rather than verified instrument accuracy specifications.
+
+Repeated measurements under identical flight conditions were not available, and the 10-knot sampling interval limits the precision of the experimentally determined optimal velocities.
+
+The analytical and numerical optimization assumes constant TSFC, steady straight-and-level flight, and fixed aerodynamic coefficients at each investigated altitude.
+
+Wave drag and additional aerodynamic resistance during banked turns were not explicitly included in the theoretical model.
+
+Agreement between the analytical solution and Brent's numerical solution verifies the mathematical implementation but does not independently validate the physical aircraft performance model.
+
+---
+
+## 7. References

@@ -2,7 +2,9 @@
 
 I built a small display for my desk. It shows the room's CO₂, temperature, humidity and light, the weather forecast and a GIF. It is an ESP32-S3 board with a 3.5" touchscreen, a CO₂ sensor (SCD30) and a light sensor (BH1750). It saves a reading about every 30 seconds to an SD card and tries to detect when I air the room. A program on my PC uses the light sensor to set my monitor's brightness and sends game stats to the screen while I play.
 
-![The screen design in all themes (normal and game layouts)](docs/images/themes_1.png)
+![The screen in 8 of the 14 themes: normal layout on the left, game layout on the right](docs/images/themes_1.png)
+
+The other 6 themes: [themes_2.png](docs/images/themes_2.png)
 
 For the analysis I took one weekend of the logs and asked three questions:
 
@@ -86,7 +88,7 @@ Tables: [CO₂ drops](results/part3_co2_drops.csv), [brightness points](results/
 - Only one weekend in one room in November; other seasons and situations will give different numbers.
 - The room is not really one well-mixed box. Outdoor air can reach the sensor first, so the fastest airing rates are probably too high.
 - There was no reference device, so Part 1 shows how consistent the sensors are, not how accurate. The light sensor's dome also makes the light readings lower.
-- The thresholds in the drop search are my own choice.
+- The 60 ppm / 3 min limit for the drop search in Part 3 is my own pick; a different limit would find more or fewer drops.
 
 ## Data
 
@@ -133,6 +135,18 @@ The rest of the folder needs the hardware: the firmware runs on the board, and t
 
 **PC program:** `python tools/auto_brightness.py COM18`, where COM18 is the board's serial port on my PC (yours will be different). It works on Windows and Linux (`bash tools/install_linux.sh` sets it up as a service).
 
+## Weather forecast
+
+The bottom half of the screen shows the forecast for the spot set in `config.txt` (from Windguru). Tapping it switches between three views, and after 2 minutes it goes back to the first one:
+
+- **Next hours:** the next 6 hours with big icons, temperature, cloud cover and rain.
+- **Today:** the whole day hour by hour (after 22:00 it shows tomorrow).
+- **Next days:** the next 6 days.
+
+![The three weather views: next hours, today, next days](docs/images/weather_views.png)
+
+The board works out sunrise and sunset itself from the location in `config.txt`, so night hours get a moon icon. Snow (rain at +1 °C or colder) and fog (humidity 97 % or more without rain) are worked out from the forecast numbers. A wind badge appears when it gets windy (gusts from 35 km/h or wind from 25 km/h), and turns red for gusts from 50 km/h.
+
 ## Game mode
 
 ![The same theme in the normal layout (left) and the game layout (right)](docs/images/game_mode.png)
@@ -166,4 +180,4 @@ When I play, the bottom half of the screen switches from the weather forecast to
 
 ## AI use
 
-I used Claude (Anthropic), an AI assistant, for the firmware, the PC tools and the analysis scripts. It wrote most of the code. I decided what the device and the analysis should do, made the design choices, tested everything on the hardware and checked the results.
+I used Claude (Anthropic), an AI assistant, for the firmware, the PC tools and the analysis scripts. It wrote most of the code and helped write this README. I decided what the device and the analysis should do, made the design choices, tested everything on the hardware and checked the results.

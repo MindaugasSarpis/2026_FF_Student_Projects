@@ -1,6 +1,6 @@
 import matplotlib.pyplot as plt
 
-def papieskim(data, x_column, y_column, plot_type="scatter"):
+def papieskim(data, x_column, y_column, plot_type="scatter", x_label=None, y_label=None, x_scale="linear", y_scale="linear", x_lim=None, y_lim=None):
     """creates a plot from the data"""
 
     fig, ax = plt.subplots(figsize=(7, 4.5))
@@ -14,8 +14,27 @@ def papieskim(data, x_column, y_column, plot_type="scatter"):
     elif plot_type == "line":
         ax.plot(x, y, marker='o', linestyle='-')
 
-    ax.set_xlabel(x_column)
-    ax.set_ylabel(y_column)
+    if x_label is None:
+        x_label = x_column
+    if y_label is None:
+        y_label = y_column
+
+    else:
+        raise valueError("Kažką pridirbai.")
+    
+
+    ax.set_xlabel(x_label)
+    ax.set_ylabel(y_label)
+
+    ax.set_xscale(x_scale)
+    ax.set_yscale(y_scale)
+
+
+    if x_lim is not None:
+        ax.set_xlim(x_lim(0), x_lim(1))
+
+    if y_lim is not None:
+        ax.set_ylim(y_lim(0), y_lim(1))
 
     ax.set_title(f"{y_column} vs {x_column}")
 
@@ -24,4 +43,3 @@ def papieskim(data, x_column, y_column, plot_type="scatter"):
     fig.tight_layout()
     return fig
 
-                   

@@ -250,10 +250,12 @@ Agreement between the analytical solution and Brent's numerical solution verifie
 ---
 
 ## 7. References
+## References
+
 ### Flight Simulation and Aircraft Systems
 
 - https://toliss.com/pages/a321
-- https://www.x-plane.com/product/desktop/
+- https://www.x-plane.com/desktop/how-x-plane-works/
 
 ### Original Experimental Flight and Data
 
@@ -262,36 +264,52 @@ Agreement between the analytical solution and Brent's numerical solution verifie
 
 ### International Standard Atmosphere
 
-- https://ntrs.nasa.gov/citations/19770009539
 - https://gso-sims-preview-doc-aws.s3-eu-west-1.amazonaws.com/iso-2533-1975-en.html
 
-### OpenAP Point-Mass Aircraft Performance Model
+### Airspeed and Atmospheric Physics
 
-- https://openap.dev/drag_thrust.html
-- https://raw.githubusercontent.com/junzis/openap/master/openap/data/aircraft/a321.yml
-- https://doi.org/10.3390/aerospace7080104
-
-### Aerodynamics and Atmospheric Physics
-
-- https://www.grc.nasa.gov/www/k-12/BGP/snddrv.html
-- https://www.grc.nasa.gov/www/winddocs/cfpost/appc.html
+- https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/role-of-the-mach-number/
+- https://www.grc.nasa.gov/www/k-12/VirtualAero/BottleRocket/airplane/sound.html
 - https://www.aircraftflightmechanics.com/AircraftPerformance/Airspeed.html
-- https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/dynamic-pressure/
-- https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation/
-- https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/
-- https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-coefficient/
-- https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-to-drag-ratio/
+- https://www.aircraftflightmechanics.com/Prerequisites/AircraftPerformance/Airspeed.html
+
+### Aircraft-Specific Aerodynamic Parameters
+
+- https://raw.githubusercontent.com/junzis/openap/master/openap/data/aircraft/a321.yml
+- https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/induced-drag-coefficient/
+
+### Aerodynamic Force and Power Models
+
+- https://openap.dev/drag_thrust.html#compute-the-aircraft-drag
 - https://openstax.org/books/university-physics-volume-1/pages/7-key-equations
 
-### Fuel Performance and Aircraft Optimization
+### Fuel Performance, Range and Endurance
 
 - https://www.grc.nasa.gov/WWW/k-12/airplane/sfc.html
-- https://pressbooks.lib.vt.edu/aerodynamics/
-- https://aircraftflightmechanics.com/Linearisation/AircraftPerformance/RangeandEndurance.htmll
+- https://www.aircraftflightmechanics.com/AircraftPerformance/RangeandEndurance.html
 
-### Uncertainty Propagation
+### Analytical Optimization
+
+- https://openstax.org/books/calculus-volume-1/pages/4-3-maxima-and-minima
+
+### Numerical Optimization — Brent's Method
+
+- https://doi.org/10.1093/comjnl/14.4.422
+- https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.brentq.html
+
+### Experimental Discrete Optimization
+
+- https://pandas.pydata.org/docs/reference/api/pandas.core.groupby.SeriesGroupBy.idxmin.html
+
+### Measurement Uncertainty and Error Propagation
 
 - https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-appendix-law-propagation-uncertainty
+- Vilnius University — *Tikslumo įvertinimas – bendros paklaidų formulės*, Sections 2–3, Equation (3).
+
+### Unit Conversions
+
+- https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8
+
 
 ### Unit Conversions
 

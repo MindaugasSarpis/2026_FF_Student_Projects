@@ -56,6 +56,6 @@ The analysis requires Python and the following libraries:
 - IPython
 - JupyterLab
 
-The code also works in ["Try_Jupyter"](https://jupyter.org/try#jupyterlab) available online without installing anything.
+The code also works in ["JupyterLite"](https://jupyter.org/try#jupyterlab) available online without installing anything.
 
 ## 3. Run the Analysis

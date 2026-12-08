@@ -1,0 +1,132 @@
+import os
+import glob
+from snakemake.exceptions import WorkflowError
+
+configfile: "configs/config.yml"
+
+INPUT_DIR = config["input_dir"]
+OUTPUT_DIR = config["output_dir"]
+
+aa_config = config["inputs"]["amino_acids"]
+aln_config = config["amino_acids"]["alignment"]
+mafft_config = aln_config["mafft"]
+tree_config = aln_config["tree"]#config["amino_acids"]["tree"]
+iqtree_config = tree_config["iqtree"]
+
+run_aln = aa_config["enabled"] and aln_config["enabled"]
+run_tree = aa_config["enabled"] and tree_config["enabled"]
+
+if run_tree and not run_aln:
+    raise WorkflowError("amino_acids.tree requires amino_acids.alignment to be enabled")
+
+def find_fasta(directory):
+    files = []
+    for ext in ("fasta", "fa", "faa"):
+        files.extend(glob.glob(f"{directory}/*.{ext}"))
+    if not files:
+        raise WorkflowError(f"No .fasta/.fa/.faa files found in '{directory}'")
+    return sorted(files)
+
+
+if run_aln:
+    if aa_config["separate"] == aa_config["together"]:
+        raise WorkflowError("Set exactly one of inputs.amino_acids.separate / together to true")
+
+    if mafft_config["model"] not in mafft_config["presets"]:
+        raise WorkflowError(f"Invalid mafft model: {mafft_config['model']}. Must be one of {mafft_config['presets']}")
+
+    if aa_config["separate"]:
+        alignnment_input = f"{OUTPUT_DIR}/amino_acids/cat/combined.fasta"
+
+    else:
+        together_files = find_fasta(f"{INPUT_DIR}/aa_cat")
+        if len(together_files) != 1:
+            raise WorkflowError(
+                f"Expected one FASTA file in '{INPUT_DIR}/aa_cat', "
+                f"found {len(together_files)}"
+            )
+        alignnment_input = together_files[0]
+
+
+all_t = []
+if run_aln:
+        all_t += [
+            f"{OUTPUT_DIR}/amino_acids/aligned.fasta",
+            f"{OUTPUT_DIR}/amino_acids/aln_stats.csv",
+        ]
+if run_tree:
+        all_t.append(f"{OUTPUT_DIR}/amino_acids/tree/aa_tree.treefile")
+
+rule all:
+    input:
+        all_t
+    
+
+if run_aln:
+    if aa_config["separate"]:
+        rule concatenate_amino_acids:
+            input:
+                find_fasta(f"{INPUT_DIR}/aa_sep")
+            output:
+                f"{OUTPUT_DIR}/amino_acids/cat/combined.fasta"
+            log:
+                f"{OUTPUT_DIR}/logs/concatenate_amino_acids.log"
+            shell:
+                "cat {input:q} > {output:q} 2> {log:q}"
+
+    rule align_aa:
+        input:
+            alignnment_input
+        output:
+            f"{OUTPUT_DIR}/amino_acids/aligned.fasta"
+        log:
+            f"{OUTPUT_DIR}/logs/align_aa.log"
+        params:
+            preset=mafft_config["presets"][mafft_config["model"]],
+            extra=mafft_config.get("extra_args", "")
+        threads:
+            mafft_config.get("threads") or config["global_resources"]["default_threads"]
+        conda:
+            "envs/mafft.yml"
+        shell:
+            "mafft {params.preset} {params.extra} --thread {threads} {input} > {output} 2> {log}"
+
+    rule calculate_aln_stats:
+        input:
+            rules.align_aa.output
+        output:
+            f"{OUTPUT_DIR}/amino_acids/aln_stats.csv"
+        log:
+            f"{OUTPUT_DIR}/logs/calculate_aln_stats.log"
+        params:
+            free_end_gaps = True
+        conda:
+            "envs/python.yml"
+        script:
+            "scripts/aln_stats.py"
+
+if run_tree:
+    rule aa_tree:
+        input:
+            rules.align_aa.output[0]
+        output:
+            f"{OUTPUT_DIR}/amino_acids/tree/aa_tree.treefile"
+        log:
+            f"{OUTPUT_DIR}/logs/aa_tree.log"
+        params:
+            prefix=lambda wildcards, output: output[0].removesuffix(".treefile"),
+            model=iqtree_config["model"],
+            seed=iqtree_config["seed"],
+            bootstrap=(
+                f"-B {iqtree_config['bootstrap']}" if iqtree_config["bootstrap"] else ""
+            ),
+            alrt=f"-alrt {iqtree_config['alrt']}" if iqtree_config["alrt"] else "",
+            extra=iqtree_config.get("extra_args", "")
+        threads:
+            iqtree_config.get("threads") or config["global_resources"]["default_threads"]
+        conda:
+            "envs/iqtree.yml"
+        shell:
+            "iqtree -s {input:q} --prefix {params.prefix:q} -m {params.model:q} "
+            "{params.bootstrap} {params.alrt} -seed {params.seed} "
+            "-T {threads} -redo {params.extra} > {log:q} 2>&1"

@@ -6,6 +6,8 @@ This project attempts to statistically compare different mediums of art and whet
 Mediums in this specific report are digital photography, analogue collage and analogue photography (film).
 
 Hypothesis: There exists temporal connection between medium's produced visual
+
+[**VIDEO OF PROOF OF RUNNING**](https://youtu.be/xpqyOK81Yew) 
 ### Requirements
 
 Python version: `3.14.4`

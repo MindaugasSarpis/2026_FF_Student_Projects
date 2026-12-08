@@ -40,12 +40,5 @@ The recorded quantities include:
 - Engine 1 fuel flow
 - Engine 2 fuel flow
 
-Aircraft configuration, fuel distribution, overhead panel configuration, flight instrumentation, and flight trajectory were documented using simulator screenshots.
-
-The original experimental data and Excel calculations are available in [Experimental_Data.xlsx](Experimental_Data.xlsx).
-
-The experimental dataset is also included directly in the Python notebook. **No external data download is required to reproduce the calculations.**
-
 The original flight trajectory and flight statistics are available through [Volanta](https://fly.volanta.app/flights/01a23704-047a-7030-ac73-2c5be1ed63c5/stats).
-
 ---

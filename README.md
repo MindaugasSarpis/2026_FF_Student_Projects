@@ -45,8 +45,9 @@ JSON and figure outputs under `results/`.
 │   ├── regression_table.csv
 │   └── figures/
 ├── report/
-│   ├── report.typ               # Typst source
-│   ├── report.pdf               # generated PDF
+│   ├── report.typ               # Typst source for both builds
+│   ├── report.pdf               # draft build, with the draft line
+│   ├── report-submission.pdf    # submission build, no draft line
 │   ├── refs.bib                 # bibliography
 │   └── interpretation-notes.md  # author working notes, not submitted
 ├── pyproject.toml               # metadata and dependencies (uv)
@@ -104,9 +105,22 @@ so it has no Typst package dependencies and no Typst lockfile. `uv.lock` remains
 the only lockfile in the repository. The PDF uses TeX Gyre Termes, a
 Times-compatible font, because Times New Roman is not installed on this machine.
 
-The checked-in PDF is a draft. The exam permits AI for code and feedback, not for
-report sections. Rewrite the prose, remove the draft line on the title page, and
-complete the AI-use statement before you submit.
+One source produces two PDFs. They differ only in the draft line on the title
+page:
+
+```bash
+# draft, for your own reading
+typst compile --root . report/report.typ report/report.pdf
+
+# submission, no draft line
+typst compile --root . --input draft=false report/report.typ report/report-submission.pdf
+```
+
+The checked-in `report.pdf` is the draft. `report-submission.pdf` is the file to
+put in the ZIP. Both build from `report/report.typ`, so the text cannot drift
+apart. The exam permits AI for code and feedback, not for report sections, so
+rewrite the prose in your own words and check the AI-use statement before you
+submit.
 
 `report/interpretation-notes.md` holds working notes for the author: the
 argument, the numbers behind each claim, the mechanisms, the policy reading and

@@ -31,6 +31,7 @@ uv run python scripts/05_decompose.py
 uv run python scripts/06_rif_robustness.py
 uv run python scripts/07_extended.py
 typst compile --root . report/report.typ report/report.pdf
+typst compile --root . --input draft=false report/report.typ report/report-submission.pdf
 ```
 
 On NixOS use a Nix Python and the gcc runtime:

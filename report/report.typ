@@ -2,7 +2,10 @@
 // This is an AI-assisted draft. The author must rewrite and verify the text.
 // Build: typst compile --root . report/report.typ report/report.pdf
 
-#let draft = true
+// Two builds come from this one source:
+//   draft (default):  typst compile --root . report/report.typ report/report.pdf
+//   submission:       typst compile --root . --input draft=false report/report.typ report/report-submission.pdf
+#let draft = if "draft" in sys.inputs { sys.inputs.draft != "false" } else { true }
 
 #let profile = json("../results/data_profile.json")
 #let desc = json("../results/descriptives.json")

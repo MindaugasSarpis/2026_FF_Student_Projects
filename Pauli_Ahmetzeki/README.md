@@ -14896,6 +14896,535 @@ No statistical implementation changes
 were required as a result of this
 documentation inspection.
 
+---
+
+## Post-Day 6 — Repository Synchronisation and Pull Request
+
+### 1. Purpose
+
+Following the completion of Day 6, an additional repository
+management activity was performed to synchronise the personal
+GitHub fork with the original course repository and make the
+current project available for review through a pull request.
+
+This activity was administrative and technical rather than
+analytical. It did not constitute the beginning of Day 7.
+
+The statistical analysis, datasets, visualisations, automated
+tests and scientific conclusions remained unchanged.
+
+### 2. Repository references
+
+Original course repository (upstream):
+
+https://github.com/MindaugasSarpis/2026_FF_Student_Projects
+
+Personal GitHub fork (origin):
+
+https://github.com/paulipalipeh/2026_FF_Student_Projects
+
+Project directory:
+
+`Pauli_Ahmetzeki/`
+
+Development branch:
+
+`main`
+
+### 3. Initial repository status
+
+The following commands were executed:
+
+```bash
+git status
+git remote -v
+git fetch upstream
+git rev-list --left-right --count upstream/main...main
+git diff --stat upstream/main...main
+git diff --name-only upstream/main...main
+```
+
+The working tree was clean, and the local main branch was
+synchronised with origin/main.
+
+The latest completed Day 6 commit was:
+
+```text
+39a9aab
+Day 6: Finalise permutation results, source integrity
+and project progress documentation
+```
+
+However, only the origin remote had been configured locally.
+
+### 4. Troubleshooting: missing upstream remote
+
+The initial attempt to fetch upstream produced the following
+error:
+
+```text
+fatal: 'upstream' does not appear to be a git repository
+fatal: Could not read from remote repository.
+```
+
+Subsequent comparison commands failed with:
+
+```text
+fatal: ambiguous argument 'upstream/main...main':
+unknown revision or path not in the working tree.
+```
+
+The cause was the absence of a locally configured upstream
+remote, rather than a problem with the project files.
+
+No project files or existing commits were modified by these
+failed commands.
+
+### 5. Configuration of the upstream remote
+
+The original course repository was registered as an additional
+Git remote:
+
+```bash
+git remote add upstream https://github.com/MindaugasSarpis/2026_FF_Student_Projects.git
+git remote -v
+```
+
+The resulting remote configuration was:
+
+| Remote | Repository |
+| --- | --- |
+| origin | paulipalipeh/2026_FF_Student_Projects |
+| upstream | MindaugasSarpis/2026_FF_Student_Projects |
+
+The upstream remote provides access to changes in the original
+course repository, while origin refers to the personal fork.
+
+The upstream repository was subsequently fetched:
+
+```bash
+git fetch upstream
+```
+
+The fetch completed successfully.
+
+A new remote-tracking branch was created:
+
+```text
+main -> upstream/main
+```
+
+Fetching downloaded repository objects and references without
+merging them into the local development branch.
+
+### 6. Branch divergence assessment
+
+The following command was executed:
+
+```bash
+git rev-list --left-right --count upstream/main...main
+```
+
+Actual output:
+
+```text
+32    11
+```
+
+Interpretation:
+
+- The original course repository contained 32 commits not
+  present in the local main branch.
+- The local main branch contained 11 commits not present
+  in upstream/main.
+
+This divergence resulted from independent development of
+the semester project and continued contributions to the
+shared course repository.
+
+### 7. Pull request file scope verification
+
+The following commands were executed:
+
+```bash
+git --no-pager diff --stat upstream/main...main
+
+git --no-pager diff --name-only upstream/main...main
+
+git --no-pager diff --name-only upstream/main...main | grep -v '^Pauli_Ahmetzeki/'
+
+git --no-pager log --oneline upstream/main..main
+
+git status
+```
+
+The --no-pager option was used because the initial long
+comparison output appeared to be displayed through Git's
+interactive pager.
+
+The complete comparison produced:
+
+```text
+84 files changed, 23144 insertions(+)
+```
+
+The command filtering files outside Pauli_Ahmetzeki/
+returned no output.
+
+This established that all proposed changes were restricted
+to the personal project directory.
+
+No unrelated course files or other students' project files
+were included in the proposed changes.
+
+The working tree remained clean.
+
+### 8. Development commits before synchronisation
+
+The following 11 commits were identified:
+
+| Commit | Description |
+| --- | --- |
+| 9461322 | Initialize project structure, environment and documentation |
+| 87d33f1 | Update README by removing project year and start date |
+| c94c7b4 | Day 2: Collect official datasets and document data acquisition and coverage |
+| 1087bee | Day 3: Validate source data, build cleaning pipeline and add automated tests |
+| 27d1834 | Day 3: Complete documentation and resolve formatting warnings |
+| 4bd5e24 | Day 4: Implement descriptive statistics and automated statistical tests |
+| 79afd41 | Day 5: Implement scientific visualisations and automated visualisation tests |
+| da8ccc1 | Day 5: Ensure deterministic PDF exports and complete reproducibility documentation |
+| f251905 | Day 6: Complete statistical analysis, permutation verification and supplementary year comparison |
+| 17d64d4 | Day 6: Complete statistical documentation and resolve remaining README placeholders |
+| 39a9aab | Day 6: Finalise permutation results, source integrity and project progress documentation |
+
+### 9. Creation of a safety backup branch
+
+Before synchronising the branches, a local backup branch
+was created:
+
+```bash
+git branch backup-before-upstream-sync
+git --no-pager branch -v
+```
+
+The backup branch pointed to:
+
+```text
+39a9aab
+```
+
+This preserved a direct reference to the completed Day 6
+project state before the upstream merge.
+
+The backup branch was retained as a precaution.
+
+### 10. Repository synchronisation strategy
+
+A merge-based synchronisation strategy was selected instead
+of rebasing the published development history.
+
+The reasons were:
+
+- Preserve all existing development commits.
+- Avoid rewriting published commit history.
+- Avoid requiring a force push.
+- Incorporate the latest upstream changes.
+- Maintain a traceable repository history.
+
+The following command was executed:
+
+```bash
+git merge upstream/main --no-edit
+```
+
+Actual result:
+
+```text
+Merge made by the 'ort' strategy.
+```
+
+The merge completed without conflicts.
+
+The merge incorporated upstream changes with the following
+summary:
+
+```text
+132 files changed, 14091 insertions(+),
+113714 deletions(-)
+```
+
+These changes originated from the original course repository.
+They included updates to other students' projects and the
+removal of previously stored data logs.
+
+They were not independent modifications made by this project.
+
+The resulting merge commit was:
+
+```text
+c48c18c
+Merge remote-tracking branch 'upstream/main'
+```
+
+The upstream commit incorporated during synchronisation was:
+
+```text
+67683af
+Merge pull request #44 from azvirb/main
+```
+
+### 11. Post-merge verification
+
+The following commands were executed:
+
+```bash
+git status
+
+git --no-pager log --oneline -5
+
+git rev-list --left-right --count upstream/main...main
+```
+
+Actual divergence:
+
+```text
+0    12
+```
+
+All 32 previously missing upstream commits had been
+incorporated.
+
+The 12 unique local commits consisted of the original
+11 development commits and one merge commit.
+
+The working tree was clean.
+
+### 12. Project integrity verification
+
+The tracked project files were compared against the
+pre-merge backup branch.
+
+```bash
+git --no-pager diff --stat backup-before-upstream-sync HEAD -- .
+
+git --no-pager diff --name-only backup-before-upstream-sync HEAD -- .
+```
+
+Both commands returned no output.
+
+These commands were executed from within the
+Pauli_Ahmetzeki project directory.
+
+The results established that no tracked files within
+the project directory had changed during synchronisation.
+
+The proposed pull request was then checked again:
+
+```bash
+git --no-pager diff --stat upstream/main...main
+
+git --no-pager diff --name-only upstream/main...main | grep -v '^Pauli_Ahmetzeki/'
+```
+
+The comparison remained:
+
+```text
+84 files changed, 23144 insertions(+)
+```
+
+The file scope filtering command again returned no output.
+
+Therefore, the upstream merge did not introduce unrelated
+changes into the proposed pull request.
+
+### 13. Publication of the synchronised repository
+
+The synchronised local branch was pushed to the personal fork:
+
+```bash
+git push origin main
+```
+
+Actual push result:
+
+```text
+39a9aab..c48c18c  main -> main
+```
+
+The push completed successfully without force pushing.
+
+Final repository verification commands:
+
+```bash
+git status
+
+git --no-pager log --oneline -5
+
+git rev-list --left-right --count upstream/main...main
+
+git rev-list --left-right --count origin/main...main
+```
+
+Actual results:
+
+```text
+Upstream divergence: 0    12
+Origin divergence:   0    0
+```
+
+The local and personal remote branches pointed to the same
+commit:
+
+```text
+c48c18c (HEAD -> main, origin/main, origin/HEAD)
+```
+
+The working tree was clean.
+
+### 14. Pull request creation
+
+A pull request was created in the original course repository
+to make the current project available for review.
+
+Pull request number:
+
+`#51`
+
+Pull request URL:
+
+https://github.com/MindaugasSarpis/2026_FF_Student_Projects/pull/51
+
+Pull request title:
+
+Pauli_Ahmetzeki: Chlamydia and healthcare expenditure
+in EU/EEA countries (in progress)
+
+Pull request configuration:
+
+| Setting | Value |
+| --- | --- |
+| Base repository | MindaugasSarpis/2026_FF_Student_Projects |
+| Base branch | main |
+| Head repository | paulipalipeh/2026_FF_Student_Projects |
+| Compare branch | main |
+| Initial commits | 12 |
+| Initial changed files | 84 |
+| Initial inserted lines | 23144 |
+| Status at verification | Open |
+
+The description was:
+
+> Semester project: analysing the association between
+> reported chlamydia notification rates and healthcare
+> expenditure across EU/EEA countries using ECDC and
+> Eurostat data for 2023 and 2024.
+>
+> Data collection, cleaning, descriptive statistics,
+> correlation analysis, sensitivity analyses and
+> visualisations have been completed. All 71 automated
+> tests have passed.
+>
+> Work in progress. I will continue adding commits for
+> the automated rebuild pipeline, reproducibility
+> verification and final submission materials.
+
+The title and description followed the concise,
+work-in-progress style observed in other students'
+pull requests.
+
+A draft pull request was initially considered.
+However, the created pull request was verified as Open.
+
+The project remained explicitly identified as unfinished.
+
+### 15. Scientific and technical integrity
+
+No changes were made to:
+
+- Original source datasets.
+- Processed analytical datasets.
+- Statistical analysis scripts.
+- Statistical results.
+- Visualisations.
+- Automated test implementations.
+- Statistical configuration.
+- Scientific interpretations or conclusions.
+
+The previously established Day 6 analytical state remained
+unchanged.
+
+The 71 automated tests had passed at the end of Day 6.
+They were not rerun specifically for this repository
+synchronisation activity because the tracked project
+files were verified to be unchanged.
+
+Full rebuild and fresh-environment verification remain
+scheduled for subsequent development stages.
+
+### 16. Repository management summary
+
+| Verification | Result |
+| --- | --- |
+| Upstream remote configured | Successful |
+| Upstream fetch | Successful |
+| Initial upstream divergence | 32 behind, 11 ahead |
+| Backup branch | Created |
+| Backup commit | 39a9aab |
+| Merge conflicts | None |
+| Merge commit | c48c18c |
+| Final upstream divergence | 0 behind, 12 ahead |
+| Final origin divergence | 0 behind, 0 ahead |
+| Project files altered by merge | None |
+| Unrelated files in pull request | None |
+| Push | Successful |
+| Pull request | #51 |
+| Working tree after push | Clean |
+
+### 17. Concepts learned
+
+This additional activity introduced or reinforced:
+
+- Git remotes.
+- The distinction between origin and upstream.
+- Remote-tracking branches.
+- Fetching without merging.
+- Branch divergence.
+- Three-dot Git comparisons.
+- Git output pagers.
+- File scope verification using grep.
+- Backup branches.
+- Merge-based repository synchronisation.
+- Preservation of published commit history.
+- Post-merge integrity verification.
+- Pull requests and collaborative code review.
+- The distinction between an open pull request and a
+  draft pull request.
+
+### 18. Development status
+
+Day 6 remains completed.
+
+The statistical analysis is complete within the currently
+defined project scope.
+
+The pull request is available for review and will receive
+subsequent commits pushed to the personal main branch while
+it remains open.
+
+Remaining project development activities include:
+
+- Automated rebuild pipeline.
+- Fresh-clone reproducibility verification.
+- Final documentation and quality audit.
+- One-page scientific report.
+- Presentation preparation.
+- Short project video.
+- Final submission.
+
+Day 7 has not yet started.
+
+---
+
 ## 12. Data Attribution and Reuse Conditions
 
 ### ECDC

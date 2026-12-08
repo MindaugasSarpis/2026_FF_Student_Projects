@@ -123,6 +123,7 @@ The rest of the folder needs the hardware: the firmware runs on the board, and t
 | `tools/export_weekend.py` | Exports one weekend of the raw logs to `data/` |
 | `tools/desklink/` | Source of the small Windows launcher that runs `auto_brightness.py` in the background |
 | `tools/install_linux.sh` | Linux setup for the PC program (permissions, venv, systemd user service) |
+| `tools/make_themes.py` | Draws the 14 theme backgrounds for the SD card (`sd_card/themes/`, about 8 MB, not committed) |
 | `tools/prepare_media.py`, `tools/sd_upload.py` | GIF preparation for the screen; file upload to the SD card over serial |
 | `tools/logs/README.md` | Format of the raw logs the board writes |
 | `sd_card/config.example.txt` | Settings template (WiFi, forecast spot, time zone, location) |
@@ -175,6 +176,7 @@ When I play, the bottom half of the screen switches from the weather forecast to
 - Display driver and touch: Freenove ESP32-S3 Display examples and libraries (FNK0104N: TFT_eSPI fork with the ST77922 driver, TJpg_Decoder).
 - Libraries: AnimatedGIF (Larry Bank), Sensirion I2C SCD30, BH1750 (Christopher Laws), ArduinoJson (Benoit Blanchon). PC side: pyserial, monitorcontrol, hidapi, pandas, numpy, Pillow, matplotlib.
 - Data for the screen: weather forecast from Windguru, through the same request its website uses (not an official API); game FPS from RivaTuner Statistics Server (Windows) and MangoHud (Linux).
+- Theme backgrounds use VT323 and Share Tech Mono (`tools/fonts/`, SIL Open Font License).
 - Fonts in `fonts.h`: Jost, Barlow Condensed, Libre Baskerville, Share Tech Mono, Orbitron, Nunito, Manrope, VT323 and Inter (Google Fonts, SIL Open Font License).
 - CO₂ limits: German Environment Agency (UBA). Sensor accuracy: Sensirion SCD30 datasheet.
 

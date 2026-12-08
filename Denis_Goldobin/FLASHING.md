@@ -5,17 +5,18 @@ You do this once now, and again only when the firmware changes. Takes ~15 minute
 ## 1. Put the files in place
 
 1. Get the project folder (this repository).
-2. Put the board's **microSD card** in your PC (USB card reader).
-3. Copy to the **root** of the SD card:
-   - `themes\` (one folder per theme, 14 themes, each with `normal.raw` and `game.raw`)
+2. Make the theme backgrounds: `python tools\make_themes.py` (needs Pillow and numpy, takes about 15 s). It writes `sd_card\themes\`: one folder per theme, 14 themes, each with `normal.raw` and `game.raw`.
+3. Put the board's **microSD card** in your PC (USB card reader).
+4. Copy to the **root** of the SD card:
+   - `sd_card\themes\` (the whole `themes` folder)
    - `sd_card\config.example.txt`, renamed to `config.txt`
    Your existing `media\` and `log\` folders on the card stay as they are.
-4. Open `config.txt` **on the SD card** in Notepad and fill in:
+5. Open `config.txt` **on the SD card** in Notepad and fill in:
    - `wifi_ssid` / `wifi_password`: your WiFi. It must be **2.4 GHz** (the ESP32 can't see 5 GHz-only networks). Mind upper/lower case.
    - `windguru_spot`: the number at the end of your spot's address, e.g. `https://www.windguru.cz/201` → `201`.
    - `spot_name`: whatever you want shown next to the wind.
-5. Optional, for the sharpest GIFs: re-run `python tools\prepare_media.py` and copy its output to `media\` on the card again. The GIF box is now 216×160; older 240-wide GIFs still work, just slightly shrunk.
-6. Put the SD card back in the board.
+6. Optional, for the sharpest GIFs: re-run `python tools\prepare_media.py` and copy its output to `media\` on the card again. The GIF box is now 216×160; older 240-wide GIFs still work, just slightly shrunk.
+7. Put the SD card back in the board.
 
 ## 2. Arduino IDE (once)
 

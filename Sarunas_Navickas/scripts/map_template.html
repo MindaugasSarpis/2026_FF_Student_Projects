@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>European aviation delays - interactive map</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+  :root { --ink:#1d2330; --muted:#6b7280; --line:#e3e6ec; --bg:#f4f5f7; --panel:#ffffff; --accent:#0b57d0; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; font:14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  #app { display:grid; grid-template-columns:minmax(0,1fr) 410px; height:100vh; }
+  #left { display:flex; flex-direction:column; min-width:0; }
+  #controls { display:flex; flex-wrap:wrap; gap:10px 14px; padding:10px 14px; background:var(--panel); border-bottom:1px solid var(--line); align-items:flex-end; }
+  .ctl { display:flex; flex-direction:column; gap:2px; }
+  .ctl label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  select, button { font:inherit; padding:5px 8px; border:1px solid #cdd2db; border-radius:6px; background:#fff; color:var(--ink); }
+  button { cursor:pointer; } button:hover { background:#f0f3f9; }
+  #metricDesc { padding:6px 14px; font-size:12px; color:var(--muted); background:var(--panel); border-bottom:1px solid var(--line); }
+  #mapwrap { position:relative; flex:1; min-height:300px; }
+  #map { position:absolute; inset:0; }
+  #badge { position:absolute; left:14px; top:10px; padding:4px 10px; border-radius:6px; background:rgba(255,255,255,.9); border:1px solid var(--line); font-weight:600; pointer-events:none; }
+  #notice { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); padding:10px 14px; border-radius:8px; background:#fff; border:1px solid var(--line); box-shadow:0 2px 10px rgba(0,0,0,.12); display:none; max-width:360px; text-align:center; pointer-events:none; }
+  #foot { padding:6px 14px; font-size:11px; color:var(--muted); background:var(--panel); border-top:1px solid var(--line); }
+  #panel { background:var(--panel); border-left:1px solid var(--line); overflow-y:auto; padding:14px 16px 24px; }
+  #panel h2 { margin:0 0 2px; font-size:20px; }
+  #panel h3 { margin:16px 0 4px; font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  #sub { color:var(--muted); font-size:12px; margin-bottom:6px; }
+  table { border-collapse:collapse; width:100%; }
+  td, th { padding:4px 6px; border-bottom:1px solid var(--line); text-align:left; font-size:13px; }
+  th { font-size:11px; color:var(--muted); font-weight:600; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  td.unit { color:var(--muted); font-size:11px; white-space:nowrap; }
+  #kpi tr { cursor:pointer; } #kpi tr:hover { background:#f6f8fc; }
+  #kpi tr.sel { background:#e8f0fe; font-weight:600; }
+  #rank { margin-top:6px; font-size:12px; color:var(--muted); }
+  .chart { width:100%; height:215px; }
+  .hint { font-size:11px; color:var(--muted); margin-top:4px; }
+  @media (max-width:900px) { #app { grid-template-columns:1fr; height:auto; } #mapwrap { height:62vh; flex:none; } #panel { border-left:none; border-top:1px solid var(--line); } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="left">
+    <div id="controls">
+      <div class="ctl"><label for="selMetric">Indicator</label><select id="selMetric"></select></div>
+      <div class="ctl"><label for="selFrom">From year</label><select id="selFrom"></select></div>
+      <div class="ctl"><label for="selTo">To year</label><select id="selTo"></select></div>
+      <div class="ctl"><label for="selMonth">Months</label><select id="selMonth"></select></div>
+      <div class="ctl"><label for="selCountry">Country</label><select id="selCountry"></select></div>
+      <div class="ctl"><label>&nbsp;</label><button id="btnPlay" type="button">&#9654; Play years</button></div>
+      <div class="ctl"><label>&nbsp;</label><button id="btnReset" type="button">Reset</button></div>
+    </div>
+    <div id="metricDesc"></div>
+    <div id="mapwrap"><div id="map"></div><div id="badge"></div><div id="notice"></div></div>
+    <div id="foot"></div>
+  </div>
+  <aside id="panel">
+    <h2 id="pTitle"></h2>
+    <div id="sub"></div>
+    <h3>All indicators for this selection <span style="text-transform:none;letter-spacing:0">(click a row to map it)</span></h3>
+    <table id="kpi"></table>
+    <div id="rank"></div>
+    <h3 id="hYear"></h3>
+    <div id="chartYear" class="chart"></div>
+    <h3 id="hSeason"></h3>
+    <div id="chartSeason" class="chart"></div>
+    <h3 id="hTop"></h3>
+    <table id="top"></table>
+    <div class="hint" id="topHint"></div>
+  </aside>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function () {
+'use strict';
+
+var D = JSON.parse(document.getElementById('data').textContent);
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var MON_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var METRICS = D.metrics;
+var BY_ID = {};
+var MIN_DEN_ENTITY = 100;          // minimum flights before an airport / ANSP is ranked
+
+METRICS.forEach(function (m) {
+  BY_ID[m.id] = m;
+  if (m.perday) {                   // the same "days" array is the denominator for everybody
+    m.cden = {}; Object.keys(m.cnum).forEach(function (k) { m.cden[k] = m.den_shared; });
+    m.eden = m.enum.map(function () { return m.den_shared; });
+  }
+});
+
+var S = { metric: METRICS[0].id, from: D.y0, to: D.y1, month: 'all', country: '', timer: null };
+var mapBound = false, scaleCache = {};
+
+/* ---------- helpers ---------- */
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function cur() { return BY_ID[S.metric]; }
+function fmt(v, d) { return v === null || v === undefined || !isFinite(v) ? '\u2013' : Number(v).toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d}); }
+function fmtInt(v) { return Math.round(v).toLocaleString('en-US'); }
+function ratio(n, d) { return d > 0 ? n / d : null; }
+function months(sel) {
+  if (sel === 'all') return [1,2,3,4,5,6,7,8,9,10,11,12];
+  if (sel === 'djf') return [12,1,2];
+  if (sel === 'mam') return [3,4,5];
+  if (sel === 'jja') return [6,7,8];
+  if (sel === 'son') return [9,10,11];
+  return [parseInt(sel, 10)];
+}
+function monthLabel(sel) {
+  var map = {all:'all months', djf:'winter (Dec\u2013Feb)', mam:'spring (Mar\u2013May)', jja:'summer (Jun\u2013Aug)', son:'autumn (Sep\u2013Nov)'};
+  return map[sel] || MON_LONG[parseInt(sel, 10) - 1];
+}
+function idx(y0, y1, ms) {
+  var out = [];
+  for (var y = y0; y <= y1; y++) for (var i = 0; i < ms.length; i++) out.push((y - D.y0) * 12 + ms[i] - 1);
+  return out;
+}
+function sumAt(arr, ix) { var s = 0; for (var i = 0; i < ix.length; i++) s += arr[ix[i]]; return s; }
+function aggC(m, iso, ix) { return m.cnum[iso] ? [sumAt(m.cnum[iso], ix), sumAt(m.cden[iso], ix)] : [0, 0]; }
+function aggEurope(m, ix) {
+  var n = 0, d = 0;
+  Object.keys(m.cnum).forEach(function (k) { n += sumAt(m.cnum[k], ix); if (!m.perday) d += sumAt(m.cden[k], ix); });
+  if (m.perday) d = sumAt(m.den_shared, ix);
+  return [n, d];
+}
+function aggSel(m, iso, ix) { return iso ? aggC(m, iso, ix) : aggEurope(m, ix); }
+function countryValues(m, ix) {
+  var out = {};
+  Object.keys(D.countries).forEach(function (iso) { var a = aggC(m, iso, ix); out[iso] = {n:a[0], d:a[1], v:ratio(a[0], a[1])}; });
+  return out;
+}
+function niceCeil(x) {
+  if (!(x > 0)) return 1;
+  var e = Math.pow(10, Math.floor(Math.log10(x))), r = x / e;
+  var nm = r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10;
+  return nm * e;
+}
+function scaleMax(m, ms) {                    // fixed colour scale: 95th percentile of single-year country values
+  var key = m.id + '|' + ms.join(',');
+  if (scaleCache[key]) return scaleCache[key];
+  var vals = [];
+  for (var y = m.first; y <= m.last; y++) {
+    var ix = idx(y, y, ms);
+    Object.keys(D.countries).forEach(function (iso) { var a = aggC(m, iso, ix), v = ratio(a[0], a[1]); if (v !== null && isFinite(v)) vals.push(v); });
+  }
+  var z = 1;
+  if (vals.length) { vals.sort(function (a, b) { return a - b; }); z = niceCeil(Math.max(vals[Math.floor(0.95 * (vals.length - 1))], 1e-9)); }
+  scaleCache[key] = z;
+  return z;
+}
+function periodLabel() { return (S.from === S.to ? String(S.from) : S.from + '\u2013' + S.to) + ' \u00b7 ' + monthLabel(S.month); }
+function baseName(iso) { return iso ? D.countries[iso] : 'All of Europe (everything in the data)'; }
+
+/* ---------- controls ---------- */
+function fillSelect(id, opts, value) {
+  var el = document.getElementById(id);
+  el.innerHTML = opts.map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join('');
+  el.value = value;
+}
+function buildControls() {
+  var yrs = []; for (var y = D.y0; y <= D.y1; y++) yrs.push([y, String(y)]);
+  fillSelect('selMetric', METRICS.map(function (m) { return [m.id, m.label]; }), S.metric);
+  fillSelect('selFrom', yrs, S.from);
+  fillSelect('selTo', yrs, S.to);
+  var mo = [['all', 'All months']];
+  MON_LONG.forEach(function (n, i) { mo.push([String(i + 1), n]); });
+  mo.push(['djf', 'Winter (Dec, Jan, Feb)'], ['mam', 'Spring (Mar\u2013May)'], ['jja', 'Summer (Jun\u2013Aug)'], ['son', 'Autumn (Sep\u2013Nov)']);
+  fillSelect('selMonth', mo, S.month);
+  var co = [['', 'All of Europe']];
+  Object.keys(D.countries).sort(function (a, b) { return D.countries[a].localeCompare(D.countries[b]); })
+    .forEach(function (iso) { co.push([iso, D.countries[iso]]); });
+  fillSelect('selCountry', co, S.country);
+
+  document.getElementById('selMetric').onchange = function (e) { S.metric = e.target.value; stopPlay(); renderAll(); };
+  document.getElementById('selFrom').onchange = function (e) { S.from = parseInt(e.target.value, 10); if (S.to < S.from) { S.to = S.from; document.getElementById('selTo').value = S.to; } stopPlay(); renderAll(); };
+  document.getElementById('selTo').onchange = function (e) { S.to = parseInt(e.target.value, 10); if (S.from > S.to) { S.from = S.to; document.getElementById('selFrom').value = S.from; } stopPlay(); renderAll(); };
+  document.getElementById('selMonth').onchange = function (e) { S.month = e.target.value; stopPlay(); renderAll(); };
+  document.getElementById('selCountry').onchange = function (e) { selectCountry(e.target.value); };
+  document.getElementById('btnPlay').onclick = togglePlay;
+  document.getElementById('btnReset').onclick = function () {
+    stopPlay(); S.from = D.y0; S.to = D.y1; S.month = 'all'; S.country = '';
+    document.getElementById('selFrom').value = S.from; document.getElementById('selTo').value = S.to;
+    document.getElementById('selMonth').value = 'all'; document.getElementById('selCountry').value = '';
+    renderAll();
+  };
+}
+function selectCountry(iso) { S.country = iso; document.getElementById('selCountry').value = iso; renderAll(); }
+function setYears(y) {
+  S.from = S.to = y;
+  document.getElementById('selFrom').value = y; document.getElementById('selTo').value = y;
+}
+function stopPlay() {
+  if (S.timer) { clearInterval(S.timer); S.timer = null; }
+  document.getElementById('btnPlay').innerHTML = '&#9654; Play years';
+}
+function togglePlay() {
+  if (S.timer) { stopPlay(); return; }
+  var m = cur(), y = m.first;
+  setYears(y); renderAll();
+  document.getElementById('btnPlay').innerHTML = '&#9208; Pause';
+  S.timer = setInterval(function () {
+    y += 1;
+    if (y > m.last) { stopPlay(); return; }
+    setYears(y); renderAll();
+  }, 1400);
+}
+
+/* ---------- map ---------- */
+function renderMap() {
+  var m = cur(), ms = months(S.month), ix = idx(S.from, S.to, ms), vals = countryValues(m, ix);
+  var hasL = [], hasZ = [], hasT = [], noL = [], noT = [];
+  Object.keys(D.countries).sort().forEach(function (iso) {
+    var o = vals[iso], nm = D.countries[iso];
+    if (o.v !== null) {
+      hasL.push(iso); hasZ.push(o.v);
+      hasT.push('<b>' + esc(nm) + '</b><br>' + fmt(o.v, m.digits) + ' ' + esc(m.unit) + '<br>' +
+                (m.perday ? 'Total: ' + fmtInt(o.n) + ' flights' : 'Based on ' + fmtInt(o.d) + ' ' + esc(m.basis)));
+    } else { noL.push(iso); noT.push('<b>' + esc(nm) + '</b><br>No data for this selection'); }
+  });
+  var zmax = scaleMax(m, ms);
+  var line = {color:'#ffffff', width:0.6};
+  var traces = [
+    {type:'choropleth', locationmode:'ISO-3', locations:noL, z:noL.map(function () { return 0; }), text:noT, hoverinfo:'text',
+     colorscale:[[0,'#dcdfe5'],[1,'#dcdfe5']], showscale:false, marker:{line:line}},
+    {type:'choropleth', locationmode:'ISO-3', locations:hasL, z:hasZ, text:hasT, hoverinfo:'text',
+     colorscale:'YlOrRd', zmin:0, zmax:zmax, marker:{line:line},
+     colorbar:{title:{text:m.unit, side:'right'}, thickness:12, len:0.7, x:0.985}},
+    {type:'choropleth', locationmode:'ISO-3', locations:S.country ? [S.country] : [], z:S.country ? [0] : [],
+     colorscale:[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,0)']], showscale:false, hoverinfo:'skip', marker:{line:{color:'#0b57d0', width:3}}}
+  ];
+  var layout = {
+    margin:{l:0, r:0, t:0, b:0}, paper_bgcolor:'rgba(0,0,0,0)', uirevision:'keep',
+    geo:{scope:'europe', resolution:50, showland:true, landcolor:'#f3f4f6', showocean:true, oceancolor:'#e6eef7',
+         showcountries:true, countrycolor:'#c9ced6', showlakes:false, showframe:false, bgcolor:'rgba(0,0,0,0)',
+         lonaxis:{range:[-26, 48]}, lataxis:{range:[33, 72]}}
+  };
+  var config = {responsive:true, displaylogo:false, scrollZoom:true, modeBarButtonsToRemove:['select2d','lasso2d']};
+  var gd = document.getElementById('map');
+  Plotly.react(gd, traces, layout, config).then(function () {
+    if (!mapBound) {
+      mapBound = true;
+      gd.on('plotly_click', function (ev) {
+        var p = ev && ev.points && ev.points[0];
+        if (p && p.location) selectCountry(p.location === S.country ? '' : p.location);
+      });
+    }
+  });
+  document.getElementById('badge').textContent = periodLabel();
+  var n = document.getElementById('notice');
+  if (!hasL.length) {
+    n.style.display = 'block';
+    n.textContent = 'No data for "' + m.short + '" in this period. Data are available ' + m.first + '\u2013' + m.last + '.';
+  } else { n.style.display = 'none'; }
+  return vals;
+}
+
+/* ---------- side panel ---------- */
+function yearSeries(m, iso, ms) {
+  var xs = [], ys = [];
+  for (var y = D.y0; y <= D.y1; y++) { var a = aggSel(m, iso, idx(y, y, ms)); xs.push(y); ys.push(ratio(a[0], a[1])); }
+  return {xs:xs, ys:ys};
+}
+function seasonSeries(m, iso) {
+  var ys = [];
+  for (var mo = 1; mo <= 12; mo++) { var a = aggSel(m, iso, idx(S.from, S.to, [mo])); ys.push(ratio(a[0], a[1])); }
+  return ys;
+}
+var CH_LAYOUT = {margin:{l:44, r:8, t:6, b:28}, height:215, font:{size:11}, paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)',
+                 legend:{orientation:'h', y:-0.22}, yaxis:{gridcolor:'#e9ecf1', zeroline:false}, xaxis:{gridcolor:'#e9ecf1'}};
+var CH_CONFIG = {displayModeBar:false, responsive:true};
+function layoutWith(extra) { var o = JSON.parse(JSON.stringify(CH_LAYOUT)); for (var k in extra) o[k] = extra[k]; return o; }
+
+function renderPanel(vals) {
+  var m = cur(), ms = months(S.month), ix = idx(S.from, S.to, ms), iso = S.country;
+  document.getElementById('pTitle').textContent = baseName(iso);
+  document.getElementById('sub').textContent = periodLabel();
+
+  /* KPI table */
+  var html = '<tr><th>Indicator</th><th class="num">Value</th><th>Unit</th></tr>';
+  METRICS.forEach(function (mm) {
+    var a = aggSel(mm, iso, ix), v = ratio(a[0], a[1]);
+    html += '<tr data-m="' + esc(mm.id) + '"' + (mm.id === S.metric ? ' class="sel"' : '') + '><td>' + esc(mm.short) +
+            '</td><td class="num">' + fmt(v, mm.digits) + '</td><td class="unit">' + esc(mm.unit) + '</td></tr>';
+  });
+  var kpi = document.getElementById('kpi');
+  kpi.innerHTML = html;
+  Array.prototype.forEach.call(kpi.querySelectorAll('tr[data-m]'), function (tr) {
+    tr.onclick = function () { S.metric = tr.getAttribute('data-m'); document.getElementById('selMetric').value = S.metric; stopPlay(); renderAll(); };
+  });
+
+  /* rank */
+  var rk = document.getElementById('rank');
+  if (iso && vals[iso] && vals[iso].v !== null) {
+    var list = Object.keys(vals).filter(function (k) { return vals[k].v !== null; })
+      .sort(function (a, b) { return vals[b].v - vals[a].v; });
+    rk.textContent = D.countries[iso] + ' ranks ' + (list.indexOf(iso) + 1) + ' of ' + list.length + ' countries for "' + m.short + '" (1 = highest).';
+  } else if (iso) { rk.textContent = 'No value for "' + m.short + '" in this selection.'; }
+  else { rk.textContent = 'Click a country on the map (click it again to deselect).'; }
+
+  /* by year */
+  document.getElementById('hYear').textContent = m.short + ' by year' + (S.month === 'all' ? '' : ' (' + monthLabel(S.month) + ')');
+  var ys = yearSeries(m, iso, ms), eu = yearSeries(m, '', ms);
+  var inRange = ys.xs.map(function (y) { return y >= S.from && y <= S.to ? '#0b57d0' : '#b9cbef'; });
+  var tr1 = [{type:'bar', x:ys.xs, y:ys.ys, name:iso ? D.countries[iso] : 'Europe', marker:{color:inRange}}];
+  if (iso) tr1.push({type:'scatter', mode:'lines+markers', x:eu.xs, y:eu.ys, name:'Europe', line:{color:'#e0612b', width:2}, marker:{size:5}});
+  Plotly.react('chartYear', tr1, layoutWith({yaxis:{gridcolor:'#e9ecf1', zeroline:false, title:{text:m.unit, font:{size:10}}}, xaxis:{dtick:1, tickangle:-45, gridcolor:'#e9ecf1'}}), CH_CONFIG);
+
+  /* seasonality */
+  document.getElementById('hSeason').textContent = 'Seasonality, ' + (S.from === S.to ? S.from : S.from + '\u2013' + S.to);
+  var sc = seasonSeries(m, iso), se = seasonSeries(m, '');
+  var tr2 = [{type:'scatter', mode:'lines+markers', x:MON, y:sc, name:iso ? D.countries[iso] : 'Europe', line:{color:'#0b57d0', width:2.5}, marker:{size:6}}];
+  if (iso) tr2.push({type:'scatter', mode:'lines', x:MON, y:se, name:'Europe', line:{color:'#e0612b', width:2, dash:'dot'}});
+  Plotly.react('chartSeason', tr2, layoutWith({yaxis:{gridcolor:'#e9ecf1', zeroline:false, title:{text:m.unit, font:{size:10}}}}), CH_CONFIG);
+
+  /* top airports / ANSPs */
+  var rows = [];
+  m.ents.forEach(function (e, i) {
+    if (iso && e.iso !== iso) return;
+    var n = sumAt(m.enum[i], ix), d = sumAt(m.eden[i], ix);
+    var v = ratio(n, d);
+    if (v === null) return;
+    if (!m.perday && d < MIN_DEN_ENTITY) return;
+    rows.push({name:e.name, id:e.id, v:v, d:d, n:n});
+  });
+  rows.sort(function (a, b) { return b.v - a.v; });
+  rows = rows.slice(0, 10);
+  document.getElementById('hTop').textContent = 'Highest ' + m.entity + 's \u2013 ' + (iso ? D.countries[iso] : 'Europe');
+  var th = '<tr><th>#</th><th>' + esc(m.entity) + '</th><th class="num">' + esc(m.unit) + '</th><th class="num">' + esc(m.perday ? 'total flights' : m.basis) + '</th></tr>';
+  document.getElementById('top').innerHTML = rows.length ? th + rows.map(function (r, i) {
+    var label = m.entity === 'Airport' ? esc(r.name) + ' <span style="color:#6b7280">(' + esc(r.id) + ')</span>' : esc(r.name);
+    return '<tr><td>' + (i + 1) + '</td><td>' + label + '</td><td class="num">' + fmt(r.v, m.digits) + '</td><td class="num">' + fmtInt(m.perday ? r.n : r.d) + '</td></tr>';
+  }).join('') : '<tr><td>No ' + esc(m.entity.toLowerCase()) + ' data for this selection.</td></tr>';
+  document.getElementById('topHint').textContent = m.perday ? '' : 'Only ' + m.entity.toLowerCase() + 's with at least ' + MIN_DEN_ENTITY + ' ' + m.basis + ' in the period are ranked.';
+}
+
+function renderAll() {
+  var m = cur();
+  document.getElementById('metricDesc').textContent = m.desc + ' Data available ' + m.first + '\u2013' + m.last + '.';
+  var vals = renderMap();
+  renderPanel(vals);
+}
+
+document.getElementById('foot').textContent =
+  'Source: EUROCONTROL / Aviation Intelligence Portal (ansperformance.eu). Data up to ' + D.data_until +
+  '; the latest year is incomplete. Airport denominators: ' + D.denominator + '. Map generated ' + D.generated + '.';
+buildControls();
+renderAll();
+})();
+</script>
+</body>
+</html>

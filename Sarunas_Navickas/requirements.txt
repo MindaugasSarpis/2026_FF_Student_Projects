@@ -1,2 +1,4 @@
 python packages:
 requests 
+numpy
+pandas

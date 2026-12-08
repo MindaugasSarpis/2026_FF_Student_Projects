@@ -12,3 +12,6 @@ __pycache__/
 # virtual environments
 .venv/
 venv/
+
+# for personal testing
+Testing/

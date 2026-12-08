@@ -19,8 +19,6 @@ def papieskim(data, x_column, y_column, plot_type="scatter", x_label=None, y_lab
     if y_label is None:
         y_label = y_column
 
-    else:
-        raise valueError("Kažką pridirbai.")
     
 
     ax.set_xlabel(x_label)
@@ -31,10 +29,10 @@ def papieskim(data, x_column, y_column, plot_type="scatter", x_label=None, y_lab
 
 
     if x_lim is not None:
-        ax.set_xlim(x_lim(0), x_lim(1))
+        ax.set_xlim(x_lim[0], x_lim[1])
 
     if y_lim is not None:
-        ax.set_ylim(y_lim(0), y_lim(1))
+        ax.set_ylim(y_lim[0], y_lim[1])
 
     ax.set_title(f"{y_column} vs {x_column}")
 

@@ -1,8 +1,4 @@
-﻿---
-marp: false
- 
----
-# The Project Photo Data Exploration 
+﻿# The Project Photo Data Exploration 
 ---
  ## About
 This project attempts to statistically compare different mediums of art and whether there is a correlation of "what is captured" visually between them. 
@@ -18,18 +14,15 @@ All the depenedencies can be found in the `requirements.txt`
 ## How To Run 
 ### Data
 - The Data is my personal photography and collages
-- Original Data is not accesible due to privacy concerns but the already proccessed data with sensitive info removed is available at `./Data/Proccessed/processed_image_data_ONLINE.pkl`
+- Original Data is not accesible due to privacy concerns but the already proccessed data with sensitive info removed is available at `./Data/Proccessed/processed_image_data.pkl`
 - The Data loading function accepts and can handle extensions: `.png .tiff .tif .jpg .jpeg `
-### Run Raw Data Analysis
+### Run Project
 1. Due to reasons mentioned afore no pictures are provided. For your own pictures you can place them in `./Data/Raw/{medium}` where 
 medium is either Digital, Film, Collage. Otherwise there are example images provided in `./Data/Raw/MOCK`
 
 2. To rebuild the project run `chmod +x {DIR_REBUILD}` where `{DIR_REBUILD}` is path from current working directory to the `rebuild.sh`.
 
-3.  `./Data/Raw/` run `{DIR_REBUILD} --full` else skip `--full`
-### Run Further Data Analysis
-1. To produce the plots in terminal run `python3.14 ./Scripts/Processed_Data_Analysis.py`
-2. To overwrite the table in the **Results** uncomment lines `156` and `157`
+3.  If you have your data in `./Data/Raw/` run `{DIR_REBUILD} --full` else skip `--full`
 ---
 ## Results
 
@@ -63,3 +56,22 @@ medium is either Digital, Film, Collage. Otherwise there are example images prov
 | Collage vs Film    |                 30 | 22.8862 $\pm$ 0.951084 | 23.6679 $\pm$ 2.90609      | 3.61962 $\pm$ 0.273121      | 4.39165 $\pm$ 1.03705            |
 | Collage vs Film    |                 60 | 25.7489 $\pm$ 0.944245 | 23.5697 $\pm$ 2.62804      | 3.73761 $\pm$ 0.244762      | 4.36911 $\pm$ 0.890292           |
 <!-- RESULTS_END -->"
+---
+In the most simple sense every image is being compared to another either by **nearest** or **backward** method.
+- nearest - takes a picture from *target* data and compares it to the closest pictures in the *reference* dataframe with some tolerance how big the comparison window can be (*tolerance*)
+- bakward - - takes a picture from *target* data and compares it to the previous pictures in the *reference* dataframe with some tolerance how big the comparison window can be (*tolerance*)
+- note!({*target*} vs {*reference*})
+
+Here's an example of Film vs Digital, tolerance = 10 days  ![](Results/Plots/Film_vs_Digital_tolerance_10_days.png)
+
+When script compares the images it compares it to their intrinsic pallete spread difference and how different are the 3 dominant colours between the pictures. Monte Carlo method here serves as help to figure out wheter there even is temporal relationship. They way it works is that it randomly reasign the dominant colours and pallete spread to images (in this last analysis only the date is left as some sort of index for an image).
+
+The original dataframe analysis with non randomized qualities is assigned its mean for each observable ($\Delta \mathrm{E}$, and $\Delta \mathrm{Pallete\space spread}$) and then it is compared with the mean of the means of 1000 Monte Carlo shuffles. The idea is that if the original order of the data is 'special' one should see that it is distinguishable from shuffled data. For example: ![](Results/Plots/Monte_Carlo_Film_vs_Digital_tolerance_10_days.png) One can see that the original mean in any case is below the shuffled mean and hence it suggests that analytically original order is significant. As another example: ![](Results/Plots/Monte_Carlo_Collage_vs_Film_tolerance_10_days.png) the original mean sort of overlaps with the shuffled mean and it suggests that original order may not be of significance.
+## Conlusion (?)
+For the sake of simplicity only 'backward' method is considered and tolerance of 10 days
+
+| Comparison         |  Temporal relationship  $\Delta E$ | Temporal relationship  $\Delta \mathrm{Pallet \space Spread}$|
+|:-------------------|-------------------:|-------------------:|
+| Film vs Digital    |         YES         |     YES               |
+| Collage vs Digital |          NO        |     YES(?)           |
+| Collage vs Film |                NO    |    NO                |

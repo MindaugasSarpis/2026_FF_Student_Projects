@@ -1,4 +1,4 @@
-# PC tools in tools/ (Python 3.9+; pinned to the versions tested on Python 3.15)
+# PC tools in tools/ (Python 3.9+; pinned to the versions tested on Python 3.14)
 pyserial==3.5             # serial link to the board
 monitorcontrol==4.2.0     # monitor brightness over DDC/CI
 hidapi==0.15.0            # wireless mouse battery (optional)

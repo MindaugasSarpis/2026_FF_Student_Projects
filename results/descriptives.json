@@ -4,6 +4,7 @@
     "local_units": 4446,
     "weighted_mean_hours": 166.585,
     "share_part_time": 0.1478,
+    "weighted_share_part_time": 0.1658,
     "share_at_183_hours": 0.3995,
     "weighted_share_at_183_hours": 0.3925
   },
@@ -16,7 +17,8 @@
         "mean_hours": 164.26277372262774,
         "median_hours": 183.0,
         "sd_hours": 45.36657313211249,
-        "part_time_share": 0.18741238458935564
+        "part_time_share": 0.18741238458935564,
+        "weighted_part_time_share": 0.20567039925192857
       },
       {
         "sex": "M",
@@ -25,7 +27,8 @@
         "mean_hours": 172.6163018330664,
         "median_hours": 183.0,
         "sd_hours": 38.59727608698813,
-        "part_time_share": 0.11131873998932194
+        "part_time_share": 0.11131873998932194,
+        "weighted_part_time_share": 0.12296948636934475
       }
     ],
     "age_group": [
@@ -36,7 +39,8 @@
         "mean_hours": 169.80849701110162,
         "median_hours": 183.0,
         "sd_hours": 38.88613874436251,
-        "part_time_share": 0.14538855678906917
+        "part_time_share": 0.14538855678906917,
+        "weighted_part_time_share": 0.16774129340602126
       },
       {
         "age_group": "30-39",
@@ -45,7 +49,8 @@
         "mean_hours": 170.46153846153845,
         "median_hours": 183.0,
         "sd_hours": 40.89898990439682,
-        "part_time_share": 0.12648136177547942
+        "part_time_share": 0.12648136177547942,
+        "weighted_part_time_share": 0.1490599751802072
       },
       {
         "age_group": "40-49",
@@ -54,7 +59,8 @@
         "mean_hours": 169.93036832608004,
         "median_hours": 183.0,
         "sd_hours": 41.51241126361514,
-        "part_time_share": 0.1297102218448148
+        "part_time_share": 0.1297102218448148,
+        "weighted_part_time_share": 0.13900876741646923
       },
       {
         "age_group": "50-59",
@@ -63,7 +69,8 @@
         "mean_hours": 169.148682247638,
         "median_hours": 183.0,
         "sd_hours": 42.33484828549014,
-        "part_time_share": 0.14341123818995524
+        "part_time_share": 0.14341123818995524,
+        "weighted_part_time_share": 0.16004539635684648
       },
       {
         "age_group": "60+",
@@ -72,7 +79,8 @@
         "mean_hours": 159.44689299186024,
         "median_hours": 183.0,
         "sd_hours": 49.58021766083062,
-        "part_time_share": 0.23406789755807028
+        "part_time_share": 0.23406789755807028,
+        "weighted_part_time_share": 0.25959150632725747
       }
     ],
     "education": [
@@ -83,7 +91,8 @@
         "mean_hours": 168.82926829268294,
         "median_hours": 183.0,
         "sd_hours": 40.93023993544091,
-        "part_time_share": 0.15710186513629842
+        "part_time_share": 0.15710186513629842,
+        "weighted_part_time_share": 0.1664991063894813
       },
       {
         "education": "G2",
@@ -92,7 +101,8 @@
         "mean_hours": 173.3288084464555,
         "median_hours": 183.0,
         "sd_hours": 36.080261764124494,
-        "part_time_share": 0.11467617349970291
+        "part_time_share": 0.11467617349970291,
+        "weighted_part_time_share": 0.11974234537231793
       },
       {
         "education": "G3",
@@ -101,7 +111,8 @@
         "mean_hours": 169.22983105971633,
         "median_hours": 183.0,
         "sd_hours": 41.08232511354592,
-        "part_time_share": 0.13641702050772428
+        "part_time_share": 0.13641702050772428,
+        "weighted_part_time_share": 0.16302416888755103
       },
       {
         "education": "G4",
@@ -110,7 +121,8 @@
         "mean_hours": 156.106337149983,
         "median_hours": 183.0,
         "sd_hours": 53.70976662828231,
-        "part_time_share": 0.24271624532365946
+        "part_time_share": 0.24271624532365946,
+        "weighted_part_time_share": 0.27166476303768605
       }
     ],
     "firm_size": [
@@ -121,7 +133,8 @@
         "mean_hours": 152.1123137254902,
         "median_hours": 183.0,
         "sd_hours": 55.658487388268796,
-        "part_time_share": 0.27105882352941174
+        "part_time_share": 0.27105882352941174,
+        "weighted_part_time_share": 0.23279334760187836
       },
       {
         "firm_size": "50_249",
@@ -130,7 +143,8 @@
         "mean_hours": 174.14499612102404,
         "median_hours": 183.0,
         "sd_hours": 33.40475370655354,
-        "part_time_share": 0.10589604344453064
+        "part_time_share": 0.10589604344453064,
+        "weighted_part_time_share": 0.14736120798466337
       },
       {
         "firm_size": "GT_250",
@@ -139,7 +153,8 @@
         "mean_hours": 176.5489356845289,
         "median_hours": 183.0,
         "sd_hours": 32.01685364346316,
-        "part_time_share": 0.0889117160303601
+        "part_time_share": 0.0889117160303601,
+        "weighted_part_time_share": 0.09851337556209439
       }
     ],
     "contract_time": [
@@ -150,7 +165,8 @@
         "mean_hours": 184.44285558938668,
         "median_hours": 183.0,
         "sd_hours": 10.73681145929008,
-        "part_time_share": 0.0
+        "part_time_share": 0.0,
+        "weighted_part_time_share": 0.0
       },
       {
         "contract_time": "PT",
@@ -159,7 +175,8 @@
         "mean_hours": 77.32904844019438,
         "median_hours": 91.0,
         "sd_hours": 39.982236427526644,
-        "part_time_share": 1.0
+        "part_time_share": 1.0,
+        "weighted_part_time_share": 1.0
       }
     ]
   },

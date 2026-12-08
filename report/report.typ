@@ -9,8 +9,30 @@
 #let reg = json("../results/regressions.json")
 #let dec = json("../results/decomposition.json")
 #let rob = json("../results/rif_robustness.json")
+#let ext = json("../results/extended.json")
+
+#let r2_comp = ext.firm_effects.r2_composition
+#let r2_unit = ext.firm_effects.r2_composition_plus_local_unit
+#let r2_inc = ext.firm_effects.increment
+#let r2_inc_share = ext.firm_effects.share_of_unexplained_variance_from_units
+#let above183 = ext.mass_points.share_above_183_monthly
+#let above200 = ext.mass_points.share_above_200_monthly
+#let above45 = ext.mass_points.share_above_45_weekly
+#let cf_hours = ext.part_time_counterfactual.hours_gained_if_male_part_time_rate
+#let cf_gap = ext.part_time_counterfactual.counterfactual_gap
+#let cf_closed = ext.part_time_counterfactual.share_of_gap_closed
+#let ft_w = ext.part_time_counterfactual.women_full_time_weekly_hours
+#let pt_w_h = ext.part_time_counterfactual.women_part_time_weekly_hours
+#let g_age = ext.gap_by_age
+#let g_edu = ext.gap_by_education
 
 #let fmt(x, d: 1) = str(calc.round(x, digits: d))
+#let fmt2(x) = {
+  let s = fmt(x, d: 2)
+  if not s.contains(".") { s + ".00" }
+  else if s.split(".").at(1).len() == 1 { s + "0" }
+  else { s }
+}
 #let pct(x, d: 1) = fmt(x * 100, d: d) + "%"
 #let pval(x) = if x < 0.001 { "<0.001" } else { fmt(x, d: 3) }
 #let ptext(x) = if x < 0.001 { "p < 0.001" } else { "p = " + fmt(x, d: 3) }
@@ -42,8 +64,8 @@
 #let ind_contrib = dec.oaxaca.detailed_explained.industry
 #let ten_contrib = dec.oaxaca.detailed_explained.tenure
 
-#let pt_women = desc.by_group.sex.at(0).part_time_share
-#let pt_men = desc.by_group.sex.at(1).part_time_share
+#let pt_women = desc.by_group.sex.at(0).weighted_part_time_share
+#let pt_men = desc.by_group.sex.at(1).weighted_part_time_share
 #let age60 = desc.by_group.age_group.at(4).weighted_mean_hours / 4.345
 #let age30 = desc.by_group.age_group.at(1).weighted_mean_hours / 4.345
 #let edu4 = desc.by_group.education.at(3).weighted_mean_hours / 4.345
@@ -125,7 +147,7 @@ Paid hours vary much more than a single full-time schedule. This report uses the
 hours worked across contracts, firms and workers. The weighted mean is
 #fmt(mean_weekly, d: 1) paid hours per week. About #pct(desc.sample.weighted_share_at_183_hours, d: 0)
 of employees work exactly 183 hours in October, and
-#pct(desc.sample.share_part_time, d: 1) work part-time. Local units differ
+#pct(desc.sample.weighted_share_part_time, d: 1) work part-time. Local units differ
 widely. The 10th percentile of unit mean hours is #fmt(firm_p10, d: 1) weekly
 hours and the 90th is #fmt(firm_p90, d: 1), and #pct(between, d: 0) of the
 variance in hours is between units. The gender gap in weekly hours is
@@ -191,14 +213,16 @@ is in `results/prepare_audit.json`.
 
 == Empirical approach
 
-The analysis has four parts. First, it describes the distribution of weekly
+The analysis has five parts. First, it describes the distribution of weekly
 hours and group means. A quantile is a point in the distribution, such as the
 25th percentile. Second, it splits the variance of hours into a between-unit and
 a within-unit part. Third, it decomposes the gender gap at the mean with the
 Oaxaca-Blinder method, #cite(<oaxaca1973>, form: "prose") and
 #cite(<blinder1973>, form: "prose"). Fourth, it estimates weighted regressions
 of hours on worker and firm characteristics, with cluster-robust standard errors
-by local unit. The SES also underpins Eurostat's decomposition of the
+by local unit, and compares the share of variance explained with and without
+local-unit effects. Fifth, it recomputes the mean gap under a counterfactual
+part-time rate for women. The SES also underpins Eurostat's decomposition of the
 unadjusted gender pay gap #cite(<eurostat2018>).
 
 The decomposition splits the mean gap into an explained part and an unexplained
@@ -231,12 +255,12 @@ per month). The median is #fmt(median_weekly, d: 1) weekly hours
 (#fmt(profile.hours.overall.p50, d: 0) per month). The distribution has a large
 mass at the median: #pct(desc.sample.weighted_share_at_183_hours, d: 1) of
 weighted employees report exactly 183 monthly hours. Part-time work covers
-#pct(desc.sample.share_part_time, d: 1) of the sample. Full-time workers average
+#pct(desc.sample.weighted_share_part_time, d: 1) of weighted employees. Full-time workers average
 #fmt(ft_weekly, d: 1) weekly hours and part-time workers average
 #fmt(pt_weekly, d: 1).
 
 #figure(
-  image("../results/figures/hours_distribution.png", width: 100%),
+  image("../results/figures/hours_distribution.png", width: 78%),
   caption: [Paid hours in October, all employees and by contractual working time. Source: @ses2018.],
 )
 
@@ -244,6 +268,13 @@ Figure 1 shows two regimes. Full-time work creates a narrow peak near 42 weekly
 hours. Part-time work creates a wide spread below it. The peak is not a smooth
 labor-supply response. It reflects standard full-time schedules. The part-time
 spread is the main source of variation in the lower half of the distribution.
+
+The upper tail is smaller but not empty. About #pct(above183, d: 0) of employees
+work more than 183 hours in October, #pct(above200, d: 1) work more than 200, and
+#pct(above45, d: 1) exceed 45 hours in a week. A large mass at the standard
+schedule and a thin long-hours tail are what a schedule-driven labor market looks
+like: hours are set by contractual norms and overtime, not only by individual
+choice.
 
 #figure(
   table(
@@ -256,7 +287,7 @@ spread is the main source of variation in the lower half of the distribution.
     [Local units], [4,446],
     [Weighted mean weekly hours], [#fmt(mean_weekly, d: 1)],
     [Median weekly hours], [#fmt(median_weekly, d: 1)],
-    [Part-time share], [#pct(desc.sample.share_part_time, d: 1)],
+    [Part-time share], [#pct(desc.sample.weighted_share_part_time, d: 1)],
     [Share at 183 monthly hours], [#pct(desc.sample.weighted_share_at_183_hours, d: 1)],
     [Full-time mean weekly hours], [#fmt(ft_weekly, d: 1)],
     [Part-time mean weekly hours], [#fmt(pt_weekly, d: 1)],
@@ -274,6 +305,13 @@ average below 120 monthly hours, and #desc.firm_level.units_above_200_hours
 average above 200. About #pct(between, d: 0) of the variance in weekly hours is
 between units. The remaining #pct(1 - between, d: 0) is within units. The median
 within-unit standard deviation is #fmt(within_sd, d: 1) weekly hours.
+
+Regression evidence points the same way. Worker and job composition explains
+#pct(r2_comp, d: 0) of the variance in weekly hours. Giving each local unit its
+own intercept raises the share to #pct(r2_unit, d: 0). The
+#fmt(r2_inc * 100, d: 1)-point gain is #pct(r2_inc_share, d: 0) of the variance
+that composition leaves unexplained. Workplaces therefore differ beyond the
+workers they employ, but composition already carries most of the difference.
 
 #figure(
   image("../results/figures/firm_hours_distribution.png", width: 74%),
@@ -341,10 +379,28 @@ unexplained part. The robustness table checks the mean decomposition against oth
 assumptions. The part-time contribution stays close to the raw gap under a male
 reference, without weights, and with an alternative part-time definition.
 
-#figure(
-  image("../results/figures/oaxaca_contributions.png", width: 78%),
-  caption: [Explained contributions to the mean gender gap in weekly paid hours. Source: author calculations from @ses2018.],
-)
+The gap is not confined to one age band or one education group (Figure 4). It is
+#fmt2(g_age.at(0).gap_weekly_hours) hours at ages 14 to 29,
+#fmt2(g_age.at(1).gap_weekly_hours) at 30 to 39,
+#fmt2(g_age.at(2).gap_weekly_hours) at 40 to 49,
+#fmt2(g_age.at(3).gap_weekly_hours) at 50 to 59 and
+#fmt2(g_age.at(4).gap_weekly_hours) at 60 and above. By education it falls
+from #fmt2(g_edu.at(0).gap_weekly_hours) hours for the least educated to
+#fmt2(g_edu.at(3).gap_weekly_hours) for the most educated. This pattern is
+hard to reconcile with a pure childcare story, because the part-time difference
+is present at every age and is widest among young workers and near retirement.
+
+A counterfactual shows how much of the mean gap rests on this margin. If women
+had the male part-time rate and kept their own hours within each contract type,
+mean weekly hours would rise by #fmt(cf_hours, d: 1) and the gap would fall to
+#fmt2(cf_gap), closing #pct(cf_closed, d: 0) of the raw difference. The
+counterfactual and the decomposition both leave a residual gap close to zero.
+
+The unexplained aggregate is close to zero. The detailed unexplained terms
+offset each other, and they depend on the omitted category. The report therefore
+does not interpret them separately. The result does not mean that employers
+treat women and men equally. It means that the measured characteristics,
+especially contract type, account for the average gap in this sample.
 
 #figure(
   table(
@@ -361,11 +417,10 @@ reference, without weights, and with an alternative part-time definition.
   caption: [Robustness of the mean Oaxaca decomposition. The alternative part-time definition uses `B271` below 100.],
 )
 
-The unexplained aggregate is close to zero. The detailed unexplained terms
-offset each other, and they depend on the omitted category. The report therefore
-does not interpret them separately. The result does not mean that employers
-treat women and men equally. It means that the measured characteristics,
-especially contract type, account for the average gap in this sample.
+#figure(
+  image("../results/figures/part_time_by_age.png", width: 68%),
+  caption: [Part-time share by sex and age group. Source: author calculations from @ses2018.],
+)
 
 == Other worker and firm groups
 
@@ -377,7 +432,7 @@ with 1 to 49 employees average #fmt(small, d: 1) hours, compared with
 #fmt(large, d: 1) in firms with 250 or more employees.
 
 #figure(
-  image("../results/figures/hours_by_group.png", width: 100%),
+  image("../results/figures/hours_by_group.png", width: 70%),
   caption: [Weighted mean paid hours by worker and firm groups. Source: @ses2018.],
 )
 
@@ -435,18 +490,24 @@ because full-time jobs are scarce. All three stories fit the same cross-section.
 = Conclusions
 
 The report finds large and structured heterogeneity in hours worked in Lithuania.
-Hours cluster at full-time, but #pct(desc.sample.share_part_time, d: 1) of
+Hours cluster at full-time, but #pct(desc.sample.weighted_share_part_time, d: 1) of
 employees work part-time. Firms differ widely, and #pct(between, d: 0) of the
 variance in hours is between local units. The gender gap is #fmt(gap, d: 1)
 weekly hours on average and #fmt(q25, d: 1) hours at the 25th percentile.
 Part-time composition explains almost all of the mean gap. Wages explain little
 of the variation in hours.
 
-The results have policy implications. Affordable childcare can reduce the
-part-time penalty for women. Part-time jobs with proportional pay and benefits
-can make shorter hours less costly. Predictable schedules can reduce involuntary
-part-time work. Firm-level reviews of hours can reveal gaps between full-time and
-part-time workers.
+The results point to specific margins for policy. Part-time work is the main one.
+Women have a part-time rate of #pct(pt_women, d: 1) against #pct(pt_men, d: 1) for
+men, a part-time job averages #fmt(pt_w_h, d: 1) weekly hours against
+#fmt(ft_w, d: 1) for a full-time woman, and equalising the rates would close
+#pct(cf_closed, d: 0) of the mean gap. Policies that lower the cost of full-time
+work for women, such as affordable childcare and care that matches working hours,
+act on that margin. Policies that improve part-time jobs, such as proportional
+pay, benefits and promotion, lower the cost of shorter hours for those who stay
+part-time. Because #pct(above183, d: 0) of employees work more than the standard
+month, hours regulation and overtime enforcement matter for the long-hours tail.
+Firm-level hours audits can show where full-time and part-time jobs diverge.
 
 The analysis has limits. It uses one cross-section, so it cannot identify causal
 effects. Hours refer to October. The data are employer-reported. Selection into

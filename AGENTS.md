@@ -29,6 +29,7 @@ uv run python scripts/03_descriptives.py
 uv run python scripts/04_regressions.py
 uv run python scripts/05_decompose.py
 uv run python scripts/06_rif_robustness.py
+uv run python scripts/07_extended.py
 typst compile --root . report/report.typ report/report.pdf
 ```
 
@@ -59,8 +60,7 @@ uv run --python "$PY/bin/python3.15" python scripts/02_profile.py
   `results/figures/*` or `report/report.pdf`; all are generated.
 - The report PDF is a draft. The exam permits AI for code and feedback, not for
   report sections. The author rewrites the prose and completes the AI-use
-  statement.
-- Do not describe OLS coefficients as causal effects; the data are a single
+  statement.- Do not describe OLS coefficients as causal effects; the data are a single
   cross-section.
 - Do not drop observations silently; record exclusions in
   `results/prepare_audit.json`.

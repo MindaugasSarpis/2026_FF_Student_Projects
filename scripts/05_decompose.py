@@ -166,6 +166,7 @@ def main() -> None:
             fontsize=8,
             color="#333333",
         )
+    ax.set_ylim(0, max(gaps) * 1.18)
     ax.set_ylabel("Male minus female hours")
     ax.set_xlabel("Quantile of weekly paid hours")
     ax.set_title("The gender gap is at the bottom of the distribution")
@@ -173,7 +174,7 @@ def main() -> None:
     fig.savefig(FIGURES / "gender_gap_quantiles.png")
     plt.close(fig)
 
-    fig, ax = plt.subplots(figsize=(4.8, 3.0))
+    fig, ax = plt.subplots(figsize=(5.0, 3.0))
     items = [
         (key.replace("_", " ").capitalize(), value)
         for key, value in explained_terms.items()
@@ -195,6 +196,8 @@ def main() -> None:
             fontsize=8,
             color="#333333",
         )
+    span = max(abs(min(values)), abs(max(values)))
+    ax.set_xlim(-span - 0.35, span + 0.18)
     ax.set_xlabel("Contribution to the weekly hours gap")
     ax.set_title("Part-time work explains most of the mean gap")
     fig.tight_layout()

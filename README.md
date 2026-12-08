@@ -32,19 +32,23 @@ JSON and figure outputs under `results/`.
 │   ├── 03_descriptives.py       # hours heterogeneity tables and figures
 │   ├── 04_regressions.py        # OLS and within-firm hours regressions
 │   ├── 05_decompose.py          # Oaxaca decomposition and quantile gaps
-│   └── 06_rif_robustness.py     # RIF quantile check and robustness table
+│   ├── 06_rif_robustness.py     # RIF quantile check and robustness table
+│   └── 07_extended.py           # mass points, lifecycle part-time, firm effects
 ├── results/
 │   ├── prepare_audit.json
 │   ├── data_profile.json
 │   ├── descriptives.json
 │   ├── regressions.json
 │   ├── decomposition.json
+│   ├── rif_robustness.json
+│   ├── extended.json
 │   ├── regression_table.csv
 │   └── figures/
 ├── report/
 │   ├── report.typ               # Typst source
 │   ├── report.pdf               # generated PDF
-│   └── refs.bib                 # bibliography
+│   ├── refs.bib                 # bibliography
+│   └── interpretation-notes.md  # author working notes, not submitted
 ├── pyproject.toml               # metadata and dependencies (uv)
 ├── uv.lock                      # committed lockfile; `uv sync` builds .venv
 └── README.md
@@ -82,6 +86,7 @@ uv run python scripts/03_descriptives.py  # results/descriptives.json + figures
 uv run python scripts/04_regressions.py   # results/regressions.json + table
 uv run python scripts/05_decompose.py     # results/decomposition.json + figures
 uv run python scripts/06_rif_robustness.py # results/rif_robustness.json
+uv run python scripts/07_extended.py     # results/extended.json + lifecycle figure
 ```
 
 ## Report
@@ -102,6 +107,11 @@ Times-compatible font, because Times New Roman is not installed on this machine.
 The checked-in PDF is a draft. The exam permits AI for code and feedback, not for
 report sections. Rewrite the prose, remove the draft line on the title page, and
 complete the AI-use statement before you submit.
+
+`report/interpretation-notes.md` holds working notes for the author: the
+argument, the numbers behind each claim, the mechanisms, the policy reading and
+the questions a grader may ask. It is not part of the PDF and not part of the
+submission. Delete it from the ZIP if you prefer.
 
 ## Submission
 

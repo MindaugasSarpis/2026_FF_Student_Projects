@@ -38,6 +38,10 @@ def summarize(df: pl.DataFrame, group: str, order: list[str] | None = None) -> l
             pl.col(HOURS).median().alias("median_hours"),
             pl.col(HOURS).std().alias("sd_hours"),
             pl.col("part_time").mean().alias("part_time_share"),
+            (
+                (pl.col("part_time").cast(pl.Float64) * pl.col(WEIGHT)).sum()
+                / pl.col(WEIGHT).sum()
+            ).alias("weighted_part_time_share"),
         )
         .sort(group)
         .to_dicts()
@@ -108,6 +112,13 @@ def main() -> None:
             "local_units": int(df["firm_id"].n_unique()),
             "weighted_mean_hours": round(overall, 3),
             "share_part_time": round(float(df["part_time"].mean()), 4),
+            "weighted_share_part_time": round(
+                float(
+                    df.filter(pl.col("part_time"))[WEIGHT].sum()
+                    / df[WEIGHT].sum()
+                ),
+                4,
+            ),
             "share_at_183_hours": round(float((df[HOURS] == 183).mean()), 4),
             "weighted_share_at_183_hours": round(
                 float(
@@ -241,7 +252,7 @@ def main() -> None:
 
     print(
         f"descriptives: weighted mean hours {overall:.1f}; "
-        f"part-time share {payload['sample']['share_part_time']:.1%}; "
+        f"part-time share {payload['sample']['weighted_share_part_time']:.1%} weighted; "
         f"unit-mean hours p10-p90 "
         f"{payload['firm_level']['p10']:.0f}-{payload['firm_level']['p90']:.0f}"
     )

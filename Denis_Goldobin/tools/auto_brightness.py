@@ -4,7 +4,7 @@ what you like.
 Run:  python auto_brightness.py [COM18]
       python auto_brightness.py --mouse    (test: read the mouse battery once)
 On Windows, DeskLink.exe can run it (build it from tools/desklink/DeskLink.cs):
-pythonw in the background under the DeskLink name and icon, started with
+Python in the background under the DeskLink name and icon, started with
 Windows once you say yes on its first double-click. Without a console the
 output goes to logs/desklink.log. Only one copy runs at a time; it keeps
 retrying while the board is unplugged or being flashed.

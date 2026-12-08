@@ -100,7 +100,7 @@ Tables: [CO₂ drops](results/part3_co2_drops.csv), [brightness points](results/
 
 ## How to run
 
-Python 3.9 or newer. From the root of the cloned repository:
+Python 3.12 or newer (the pinned numpy needs it). From the root of the cloned repository (on a Mac, type `python3` and `pip3`):
 
 ```
 cd Denis_Goldobin

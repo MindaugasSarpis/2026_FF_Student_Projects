@@ -252,11 +252,8 @@ Agreement between the analytical solution and Brent's numerical solution verifie
 ## 7. References
 ### Flight Simulation and Aircraft Systems
 
-- https://toliss.com/
 - https://toliss.com/pages/a321
 - https://www.x-plane.com/
-- https://www.x-plane.com/desktop/how-x-plane-works/
-- https://www.x-plane.com/manuals/desktop/
 
 ### Original Experimental Flight and Data
 

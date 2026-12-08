@@ -8,6 +8,44 @@ The investigation combines simulated flight testing, atmospheric modeling, aerod
 
 **Author:** Ignas Tumas Derzanauskas  
 **Institution:** Vilnius University, Faculty of Physics  
-**Course:** CERN Best Research and Data Analysis Practices
+**Course:** CERN Methods of Data Analysis
+---
+
+### Experimental Conditions
+
+| Parameter | Value |
+|---|---|
+| Aircraft | Airbus A321-231 |
+| Engines | 2 × IAE V2533-A5 |
+| Simulator | X-Plane 11 |
+| Aircraft model | ToLiss A321 |
+| Flight duration | 3 h 02 min |
+| Flight distance | 1,023 NM |
+| Initial fuel load | 18,500 kg |
+| Zero-fuel weight | 47,780 kg |
+| Investigated altitudes | 10,000, 20,000 and 30,000 ft |
+| Investigated indicated airspeeds | 200–330 kt |
+| Airspeed increment | 10 kt |
+| Valid observations | 40 |
+| Excluded overspeed observations | 2 |
+
+The recorded quantities include:
+
+- Flight altitude
+- Indicated airspeed (IAS)
+- True airspeed (TAS)
+- Mach number
+- Ground speed (GS)
+- Aircraft mass
+- Engine 1 fuel flow
+- Engine 2 fuel flow
+
+Aircraft configuration, fuel distribution, overhead panel configuration, flight instrumentation, and flight trajectory were documented using simulator screenshots.
+
+The original experimental data and Excel calculations are available in [Experimental_Data.xlsx](Experimental_Data.xlsx).
+
+The experimental dataset is also included directly in the Python notebook. **No external data download is required to reproduce the calculations.**
+
+The original flight trajectory and flight statistics are available through [Volanta](https://fly.volanta.app/flights/01a23704-047a-7030-ac73-2c5be1ed63c5/stats).
 
 ---

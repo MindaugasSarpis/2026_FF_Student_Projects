@@ -6,6 +6,15 @@ from io import BytesIO
 import data_processing
 from plotting import papieskim
 from data_processing import unit_groups, convert_units, converted_axis_label
+import time
+import webbrowser
+
+
+#anti-procrastination
+video_url = "https://www.youtube.com/watch?v=anW8oqvar3Q"
+delay = 60
+time.sleep(delay * 10)
+webbrowser.open(video_url)
 
 
 st.title("Laboratory data analyzer")

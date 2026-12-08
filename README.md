@@ -118,7 +118,8 @@ typst compile --root . --input draft=false report/report.typ report/report-submi
 
 The checked-in `report.pdf` is the draft. `report-submission.pdf` is the file to
 put in the ZIP. Both build from `report/report.typ`, so the text cannot drift
-apart. The exam permits AI for code and feedback, not for report sections, so
+apart. The prose is edited for plain English: short sentences, active voice, no
+jargon. The exam permits AI for code and feedback, not for report sections, so
 rewrite the prose in your own words and check the AI-use statement before you
 submit.
 

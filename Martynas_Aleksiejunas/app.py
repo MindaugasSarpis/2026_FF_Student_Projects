@@ -7,7 +7,7 @@ import data_processing
 from plotting import papieskim
 from data_processing import unit_groups, convert_units, converted_axis_label
 from antiprocrastination import video_player
-
+from curve_fitting import linear_fit
 
 st.title("Laboratory data analyzer")
 video_player()
@@ -152,6 +152,44 @@ if ikeltas_failas is not None:
                         x_lim=x_lim,
                         y_lim=y_lim
                     )
+                    add_fit = st.checkbox("add linear fit", value=False)
+
+                    if add_fit:
+
+                        try:
+                            fit_result = linear_fit(plot_data, x_column, y_column)
+
+                            a = fit_result["slope"]
+                            b = fit_result["intercept"]
+                            r2 = fit_result["r_squared"]
+
+
+                            ax = fig.axes[0]
+
+                            ax.plot(fit_result['fit_x'], fit_result["fit_y"], linestyle = "--", color = "red", linewidth = 1.5, label = "linear fit")
+
+                            ax.legend()
+                            fig.tight_layout()
+
+                            st.subheader("linear fit results")
+                            st.write(f"equation: y = {a:.5g}x {b:+.5g}")
+
+                            st.write(f"Slope: {a:.6g}")
+                            st.write(f"Slope standart error: {fit_result['slope_error']:.3g}")
+
+                            st.write(f"Intercept: {b:.6g}")
+                            st.write(f"Intercept standart error: {fit_result['intercept_error']:.3g}")
+
+                            if r2 is not None:
+                                st.write(f"R^2 = {r2:.6f} ")
+                            else:
+                                st.write(f"R^2 is undefined")
+
+                            st.write(f"Measurements used: {fit_result['n']}")
+
+                        except ValueError as error:
+                            st.warning(f"cannot calculate fit: {error}")
+
 
                     st.pyplot(fig)
 

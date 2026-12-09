@@ -1,0 +1,35 @@
+Fastest journey when leaving at the leave-by time, Monday, arrive by 09:00
+
+Saulėtekio al. 4: leave at 08:52:00, arrive 08:59:43
+    08:52:00 walk 7.7 min from the dorm to the faculty
+
+Saulėtekio al. 33–39: leave at 08:45:00, arrive 08:59:24
+    08:45:00 walk 14.4 min from the dorm to the faculty
+
+Olandų g. 51: leave at 08:19:00, arrive 08:54:04
+    08:19:00 walk 3.5 min from the dorm to stop Filaretų st.
+    08:23:00 bus 27 (Kalvarijų–Tuskulėnų–Olandų–Arimų g.) from Filaretų st. to Vasaros st., arriving 08:26:00
+    08:26:00 walk 3.6 min from Vasaros st. to stop Šv. Petro ir Povilo bažnyčia
+    08:33:00 trolleybus 2 (Saulėtekis–Žygimantų g.–Stotis) from Šv. Petro ir Povilo bažnyčia to Vilniaus universitetas, arriving 08:50:00
+    08:50:00 walk 4.1 min from Vilniaus universitetas to the faculty
+    (leaving one minute later, at 08:20:00: arrive 09:00:04)
+
+Didlaukio g. 59 (Baltupiai): leave at 08:18:00, arrive 08:56:04
+    08:18:00 walk 9.3 min from the dorm to stop Didlaukio st.
+    08:28:00 bus 50 (Antakalnis–Didlaukio–Baltupio g.–Bajorai) from Didlaukio st. to Pramogų arena, arriving 08:37:00
+    08:37:00 cross to the other Pramogų arena stop (2.1 min)
+    08:40:00 bus 5G (Perkūnkiemis–Ozo g.–Saulėtekis) from Pramogų arena to Vilniaus universitetas, arriving 08:52:00
+    08:52:00 walk 4.1 min from Vilniaus universitetas to the faculty
+    (leaving one minute later, at 08:19:00: arrive 09:06:04)
+
+M. K. Čiurlionio g. 1: leave at 08:14:00, arrive 08:54:04
+    08:14:00 walk 2.8 min from the dorm to stop Mikalojaus Konstantino Čiurlionio st.
+    08:17:00 trolleybus 4 (Antakalnis–Centras–Žemieji Paneriai) from Mikalojaus Konstantino Čiurlionio st. to Karaliaus Mindaugo tiltas, arriving 08:29:00
+    08:30:00 trolleybus 2 (Saulėtekis–Žygimantų g.–Stotis) from Karaliaus Mindaugo tiltas to Vilniaus universitetas, arriving 08:50:00
+    08:50:00 walk 4.1 min from Vilniaus universitetas to the faculty
+    (leaving one minute later, at 08:15:00: arrive 09:00:04)
+
+How often the first bus/trolleybus comes (Monday):
+Olandų g. 51: first ride bus 27 from Filaretų st. leaves every 26-35 min (median 30) between 07:00 and 09:00
+Didlaukio g. 59 (Baltupiai): first ride bus 50 from Didlaukio st. leaves every 14-28 min (median 16) between 07:00 and 09:00
+M. K. Čiurlionio g. 1: first ride trolleybus 4 from Mikalojaus Konstantino Čiurlionio st. leaves every 6-13 min (median 8) between 07:00 and 09:00

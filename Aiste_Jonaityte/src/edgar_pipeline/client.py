@@ -16,3 +16,8 @@ def get_cik(ticker):
         if company["ticker"] == ticker.upper():
             return str(company["cik_str"]).zfill(10)
     raise ValueError(f"Ticker not found: {ticker}")
+FACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
+
+
+def get_company_facts(cik):
+    return get_json(FACTS_URL.format(cik=cik))

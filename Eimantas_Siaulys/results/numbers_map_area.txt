@@ -1,0 +1,5 @@
+Map area shown, within 800 m of a stop: 304 km2
+Share of that area within 15 min door-to-door: 1%
+Share of that area within 30 min door-to-door: 8%
+Share of that area within 45 min door-to-door: 23%
+Share of that area within 60 min door-to-door: 45%

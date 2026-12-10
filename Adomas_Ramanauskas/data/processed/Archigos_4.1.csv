@@ -1959,7 +1959,7 @@ MLD-2009-2,8252a3ad-1e42-11e4-b4cd-db5882bf8def,359,MLD,Vlad Filat,2009-09-25,20
 MLD-2013,2b3a05b2-3481-11e4-8dba-bbcd9ed46413,359,MLD,Iurie Leanca,2013-04-25,2015-02-18,Regular,Regular,Regular,0,Missing: Left Office after 2014-12-31,M,1963,-777,1963-10-20,,,0,1.0,0,-999.0,,
 MLD-2015-1,0edd39d1-df39-11e5-ba44-bb6d7c1a9a58,359,MLD,Chiril Gaburici,2015-02-18,2015-06-22,Regular,Regular,Regular,0,Missing: Left Office after 2014-12-31,M,1976,-777,1976-11-23,,,0,1.0,0,-999.0,,
 MLD-2015-2,0edd39d2-df39-11e5-ba44-bb6d7c1a9a58,359,MLD,Natalia Gherman,2015-06-22,2015-07-30,Regular,Regular,Regular,0,Missing: Left Office after 2014-12-31,F,1969,-777,1969-03-20,,,0,1.0,0,-999.0,,
-MLD-2015-3,0edd39d3-df39-11e5-ba44-bb6d7c1a9a58,359,MLD,Valeriu Strelet,2015-07-30,2015-10-30,Regular,Regular,Regular,0,Missing: Left Office after 2014-12-31,M,1970,-777,1970-03-08,,,0,1.0,0,-999.0,,
+MLD-2015-3,0edd39d3-df39-11e5-ba44-bb6d7c1a9a58,359,MLD,Valeriu Strelet,2015-07-30,2015-10-30 ,Regular,Regular,Regular,0,Missing: Left Office after 2014-12-31,M,1970,-777,1970-03-08,,,0,1.0,0,-999.0,,
 RUM-1866,821f84af-1e42-11e4-b4cd-db5882bf8def,360,RUM,Carol I,1866-05-22,1914-10-10,Regular,Natural Death,Regular,0,Missing: Natural Death within Six Months of Losing Office,M,1839,1914,,,http://dbpedia.org/resource/Carol_I_of_Romania,0,2.0,0,-777.0,,
 RUM-1914,821f84b0-1e42-11e4-b4cd-db5882bf8def,360,RUM,Ferdinand I,1914-10-11,1927-07-21,Regular,Natural Death,Regular,0,Missing: Natural Death within Six Months of Losing Office,M,1865,1927,,,,0,2.0,0,-777.0,,
 RUM-1927,821f84b1-1e42-11e4-b4cd-db5882bf8def,360,RUM,Nicholas,1927-07-21,1930-06-08,Regular,Regular,Regular,0,Exile,M,1903,1978,,,,0,1.0,0,1.0,,
@@ -2407,7 +2407,7 @@ GHA-1979-2,82301d13-1e42-11e4-b4cd-db5882bf8def,452,GHA,Limann,1979-09-24,1981-1
 GHA-1981,82301d12-1e42-11e4-b4cd-db5882bf8def,452,GHA,Rawlings,1981-12-31,2001-01-07,Irregular,Regular,Regular,1,OK,M,1947,-777,1947-06-22,,http://dbpedia.org/resource/Jerry_Rawlings,1,1.0,0,0.0,,
 GHA-2001,82301d14-1e42-11e4-b4cd-db5882bf8def,452,GHA,John Agyekum Kufuor,2001-01-08,2009-01-07,Regular,Regular,Regular,0,OK,M,1938,-777,1938-12-08,,http://dbpedia.org/resource/John_Kufuor,0,1.0,0,0.0,,
 GHA-2009,825397d0-1e42-11e4-b4cd-db5882bf8def,452,GHA,Atta Mills,2009-01-07,2012-07-24,Regular,Natural Death,Regular,0,Missing: Natural Death within Six Months of Losing Office,M,1944,-777,,,,0,2.0,0,-777.0,,
-GHA-2012,2b3c671a-3481-11e4-8dba-bbcd9ed46413,452,GHA,John Mahama,2012-07-24,2015-12-31,Regular,Still in Office,Still in Office,0,Leader Still in Office,M,1958,-777,1958-11-29,,,0,-888.0,-888,-888.0,,
+GHA-2012,2b3c671a-3481-11e4-8dba-bbcd9ed46413,452,GHA,John Mahama ,2012-07-24,2015-12-31,Regular,Still in Office,Still in Office,0,Leader Still in Office,M,1958,-777,1958-11-29,,,0,-888.0,-888,-888.0,,
 TOG-1960,82301d15-1e42-11e4-b4cd-db5882bf8def,461,TOG,Olympio,1960-04-27,1963-01-13,Regular,Irregular,"Removed by Military, without Foreign Support",0,Death,M,1902,1963,1902-09-06,1963-01-13,,0,3.0,6,3.0,Brother-in-law of Grunitzky%82301d16-1e42-11e4-b4cd-db5882bf8def,0.0
 TOG-1963,82301d16-1e42-11e4-b4cd-db5882bf8def,461,TOG,Grunitzky,1963-01-16,1967-01-13,Irregular,Irregular,"Removed by Military, without Foreign Support",0,Exile,M,1913,1969,1913-04-05,,,1,3.0,6,1.0,Brother-in-law of Olympio%82301d15-1e42-11e4-b4cd-db5882bf8def,1.0
 TOG-1967-1,82304de6-1e42-11e4-b4cd-db5882bf8def,461,TOG,Dadjo,1967-01-13,1967-04-14,Irregular,Irregular,Removed in Military Power Struggle Short of Coup,0,OK,M,1914,1979,1914-08-12,,,1,3.0,16,0.0,,

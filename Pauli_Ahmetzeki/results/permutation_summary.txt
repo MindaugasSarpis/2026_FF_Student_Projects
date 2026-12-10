@@ -1,0 +1,57 @@
+======================================================================
+PERMUTATION-BASED STATISTICAL VERIFICATION
+======================================================================
+Analysis year: 2023
+Countries included: 23
+Method: Spearman rank correlation
+Alternative hypothesis: two-sided
+Permutations per association: 100000
+Random seed: 42
+Significance threshold: 0.05
+Minimum reportable permutation p-value: 0.0000099999
+
+RESULTS
+----------------------------------------------------------------------
+Exposure: health_pct_gdp
+Sample size: 23
+Coefficient: 0.2974
+Asymptotic p-value: 0.16810724
+Permutation p-value: 0.16700833
+Extreme permutations: 16700
+Null distribution mean: 0.000453
+Null distribution standard deviation: 0.212676
+Significance classification agreement: True
+
+Exposure: health_eur_capita
+Sample size: 23
+Coefficient: 0.8093
+Asymptotic p-value: 2.9232849e-06
+Permutation p-value: 1.99998e-05
+Extreme permutations: 1
+Null distribution mean: -0.000221
+Null distribution standard deviation: 0.213392
+Significance classification agreement: True
+
+Exposure: gdp_eur_capita
+Sample size: 23
+Coefficient: 0.8053
+Asymptotic p-value: 3.5588577e-06
+Permutation p-value: 1.99998e-05
+Extreme permutations: 1
+Null distribution mean: -0.000271
+Null distribution standard deviation: 0.213222
+Significance classification agreement: True
+
+INTERPRETATION NOTES
+----------------------------------------------------------------------
+Permutation p-values use the plus-one correction.
+The same outcome permutations are used for all exposures.
+The primary analysis remains unchanged.
+Permutation testing is supplementary.
+P-values are not adjusted for multiple comparisons.
+Permutation inference assumes exchangeability.
+Countries may not be statistically independent.
+Notification rates may reflect testing and surveillance.
+Country-level association does not establish causation.
+
+Permutation analysis completed successfully.

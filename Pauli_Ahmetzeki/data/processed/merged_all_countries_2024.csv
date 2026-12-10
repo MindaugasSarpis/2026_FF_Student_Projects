@@ -1,0 +1,31 @@
+country,chlamydia_cases_raw,chlamydia_rate_raw,chlamydia_cases,chlamydia_rate,year,geo,health_pct_gdp,health_eur_capita,gdp_eur_capita,exclusion_reason,included_in_analysis
+Austria,NDR,NRC,,,2024,AT,11.71,6301.66,54470.0,No chlamydia data reported,False
+Belgium,10343,NRC,10343.0,,2024,BE,11.07,5793.56,52270.0,Chlamydia notification rate not calculated,False
+Bulgaria,151,2.3,151.0,2.3,2024,BG,8.54,1388.65,16340.0,,True
+Croatia,138,3.6,138.0,3.6,2024,HR,7.55,1677.39,22550.0,,True
+Cyprus,22,2.3,22.0,2.3,2024,CY,8.0,2854.18,37240.0,,True
+Czechia,NDR,NRC,,,2024,CZ,8.65,2543.74,29510.0,No chlamydia data reported,False
+Denmark,29946,502.3,29946.0,502.3,2024,DK,9.59,6298.24,66970.0,,True
+Estonia,810,58.9,810.0,58.9,2024,EE,7.96,2310.22,29010.0,,True
+Finland,14486,258.5,14486.0,258.5,2024,FI,10.64,5224.33,49130.0,,True
+France,22231,NRC,22231.0,,2024,FR,11.33,4833.59,42680.0,Chlamydia notification rate not calculated,False
+Germany,NDR,NRC,,,2024,DE,12.21,6327.98,52530.0,No chlamydia data reported,False
+Greece,101,1.0,101.0,1.0,2024,EL,8.39,1915.3,22920.0,,True
+Hungary,806,8.4,806.0,8.4,2024,HU,6.45,1391.13,21560.0,,True
+Iceland,1876,489.1,1876.0,489.1,2024,IS,9.18,7280.23,79290.0,,True
+Ireland,11271,210.6,11271.0,210.6,2024,IE,6.45,6727.6,104350.0,,True
+Italy,1795,3.0,1795.0,3.0,2024,IT,8.46,3158.69,37490.0,,True
+Latvia,941,50.3,941.0,50.3,2024,LV,8.35,1815.04,22000.0,,True
+Liechtenstein,27,67.5,27.0,67.5,2024,LI,5.33,10844.41,,Missing GDP per capita,False
+Lithuania,413,14.3,413.0,14.3,2024,LT,7.62,2083.99,27630.0,,True
+Luxembourg,1412,210.1,1412.0,210.1,2024,LU,5.74,7305.47,128710.0,,True
+Malta,510,90.5,510.0,90.5,2024,MT,8.67,3527.09,40570.0,,True
+Netherlands,20174,NRC,20174.0,,2024,NL,10.1,6295.67,61980.0,Chlamydia notification rate not calculated,False
+Norway,23100,416.2,23100.0,416.2,2024,NO,,,83070.0,Missing healthcare expenditure (% GDP); Missing healthcare expenditure per capita,False
+Poland,1074,2.9,1074.0,2.9,2024,PL,7.84,1826.78,22710.0,,True
+Portugal,1955,18.4,1955.0,18.4,2024,PT,10.2,2764.83,27220.0,,True
+Romania,24,0.1,24.0,0.1,2024,RO,6.16,1143.15,18640.0,,True
+Slovakia,1041,19.2,1041.0,19.2,2024,SK,7.98,1916.05,24190.0,,True
+Slovenia,487,22.9,487.0,22.9,2024,SI,9.29,2944.17,31730.0,,True
+Spain,41978,86.3,41978.0,86.3,2024,ES,9.25,3015.98,32710.0,,True
+Sweden,26331,249.5,26331.0,249.5,2024,SE,11.16,5949.59,53010.0,,True

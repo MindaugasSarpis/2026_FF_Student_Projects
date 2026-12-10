@@ -1,0 +1,93 @@
+variable,rank,country,geo,year,value,unit
+chlamydia_rate,1,Denmark,DK,2023,625.5,"Notifications per 100,000 population"
+chlamydia_rate,2,Iceland,IS,2023,498.5,"Notifications per 100,000 population"
+chlamydia_rate,3,Finland,FI,2023,315.3,"Notifications per 100,000 population"
+chlamydia_rate,4,Sweden,SE,2023,307.2,"Notifications per 100,000 population"
+chlamydia_rate,5,Luxembourg,LU,2023,247.6,"Notifications per 100,000 population"
+chlamydia_rate,6,Ireland,IE,2023,244.7,"Notifications per 100,000 population"
+chlamydia_rate,7,Liechtenstein,LI,2023,95.8,"Notifications per 100,000 population"
+chlamydia_rate,8,Malta,MT,2023,79.1,"Notifications per 100,000 population"
+chlamydia_rate,9,Spain,ES,2023,78.8,"Notifications per 100,000 population"
+chlamydia_rate,10,Estonia,EE,2023,72.4,"Notifications per 100,000 population"
+chlamydia_rate,11,Latvia,LV,2023,62.0,"Notifications per 100,000 population"
+chlamydia_rate,12,Slovenia,SI,2023,21.9,"Notifications per 100,000 population"
+chlamydia_rate,13,Slovakia,SK,2023,19.1,"Notifications per 100,000 population"
+chlamydia_rate,14,Portugal,PT,2023,16.3,"Notifications per 100,000 population"
+chlamydia_rate,15,Lithuania,LT,2023,9.1,"Notifications per 100,000 population"
+chlamydia_rate,16,Hungary,HU,2023,7.1,"Notifications per 100,000 population"
+chlamydia_rate,17,Croatia,HR,2023,3.8,"Notifications per 100,000 population"
+chlamydia_rate,18,Cyprus,CY,2023,3.4,"Notifications per 100,000 population"
+chlamydia_rate,19,Poland,PL,2023,2.5,"Notifications per 100,000 population"
+chlamydia_rate,20,Italy,IT,2023,1.5,"Notifications per 100,000 population"
+chlamydia_rate,21,Greece,EL,2023,0.9,"Notifications per 100,000 population"
+chlamydia_rate,22,Bulgaria,BG,2023,0.6,"Notifications per 100,000 population"
+chlamydia_rate,23,Romania,RO,2023,0.1,"Notifications per 100,000 population"
+health_pct_gdp,1,Sweden,SE,2023,11.24,% GDP
+health_pct_gdp,2,Finland,FI,2023,10.49,% GDP
+health_pct_gdp,3,Portugal,PT,2023,9.95,% GDP
+health_pct_gdp,4,Denmark,DK,2023,9.61,% GDP
+health_pct_gdp,5,Slovenia,SI,2023,9.32,% GDP
+health_pct_gdp,6,Spain,ES,2023,9.22,% GDP
+health_pct_gdp,7,Malta,MT,2023,8.68,% GDP
+health_pct_gdp,8,Iceland,IS,2023,8.64,% GDP
+health_pct_gdp,9,Greece,EL,2023,8.41,% GDP
+health_pct_gdp,10,Italy,IT,2023,8.37,% GDP
+health_pct_gdp,11,Bulgaria,BG,2023,7.93,% GDP
+health_pct_gdp,12,Cyprus,CY,2023,7.77,% GDP
+health_pct_gdp,13,Estonia,EE,2023,7.44,% GDP
+health_pct_gdp,14,Slovakia,SK,2023,7.37,% GDP
+health_pct_gdp,15,Latvia,LV,2023,7.34,% GDP
+health_pct_gdp,16,Lithuania,LT,2023,7.27,% GDP
+health_pct_gdp,17,Poland,PL,2023,7.14,% GDP
+health_pct_gdp,18,Croatia,HR,2023,6.96,% GDP
+health_pct_gdp,19,Hungary,HU,2023,6.4,% GDP
+health_pct_gdp,20,Ireland,IE,2023,6.34,% GDP
+health_pct_gdp,21,Romania,RO,2023,5.76,% GDP
+health_pct_gdp,22,Luxembourg,LU,2023,5.59,% GDP
+health_pct_gdp,23,Liechtenstein,LI,2023,5.52,% GDP
+health_eur_capita,1,Liechtenstein,LI,2023,10561.66,EUR per inhabitant
+health_eur_capita,2,Luxembourg,LU,2023,6887.88,EUR per inhabitant
+health_eur_capita,3,Iceland,IS,2023,6569.4,EUR per inhabitant
+health_eur_capita,4,Ireland,IE,2023,6264.06,EUR per inhabitant
+health_eur_capita,5,Denmark,DK,2023,6048.96,EUR per inhabitant
+health_eur_capita,6,Sweden,SE,2023,5710.29,EUR per inhabitant
+health_eur_capita,7,Finland,FI,2023,5130.83,EUR per inhabitant
+health_eur_capita,8,Malta,MT,2023,3286.28,EUR per inhabitant
+health_eur_capita,9,Italy,IT,2023,3038.98,EUR per inhabitant
+health_eur_capita,10,Spain,ES,2023,2857.25,EUR per inhabitant
+health_eur_capita,11,Slovenia,SI,2023,2814.49,EUR per inhabitant
+health_eur_capita,12,Cyprus,CY,2023,2630.33,EUR per inhabitant
+health_eur_capita,13,Portugal,PT,2023,2548.75,EUR per inhabitant
+health_eur_capita,14,Estonia,EE,2023,2082.0,EUR per inhabitant
+health_eur_capita,15,Lithuania,LT,2023,1880.84,EUR per inhabitant
+health_eur_capita,16,Greece,EL,2023,1819.48,EUR per inhabitant
+health_eur_capita,17,Slovakia,SK,2023,1677.8,EUR per inhabitant
+health_eur_capita,18,Latvia,LV,2023,1540.01,EUR per inhabitant
+health_eur_capita,19,Poland,PL,2023,1463.08,EUR per inhabitant
+health_eur_capita,20,Croatia,HR,2023,1429.83,EUR per inhabitant
+health_eur_capita,21,Hungary,HU,2023,1314.72,EUR per inhabitant
+health_eur_capita,22,Bulgaria,BG,2023,1163.32,EUR per inhabitant
+health_eur_capita,23,Romania,RO,2023,971.51,EUR per inhabitant
+gdp_eur_capita,1,Liechtenstein,LI,2023,185840.0,EUR per inhabitant
+gdp_eur_capita,2,Luxembourg,LU,2023,122970.0,EUR per inhabitant
+gdp_eur_capita,3,Ireland,IE,2023,98340.0,EUR per inhabitant
+gdp_eur_capita,4,Iceland,IS,2023,77170.0,EUR per inhabitant
+gdp_eur_capita,5,Denmark,DK,2023,62760.0,EUR per inhabitant
+gdp_eur_capita,6,Sweden,SE,2023,50490.0,EUR per inhabitant
+gdp_eur_capita,7,Finland,FI,2023,48900.0,EUR per inhabitant
+gdp_eur_capita,8,Malta,MT,2023,37810.0,EUR per inhabitant
+gdp_eur_capita,9,Italy,IT,2023,36310.0,EUR per inhabitant
+gdp_eur_capita,10,Cyprus,CY,2023,34610.0,EUR per inhabitant
+gdp_eur_capita,11,Spain,ES,2023,30950.0,EUR per inhabitant
+gdp_eur_capita,12,Slovenia,SI,2023,30240.0,EUR per inhabitant
+gdp_eur_capita,13,Estonia,EE,2023,27940.0,EUR per inhabitant
+gdp_eur_capita,14,Lithuania,LT,2023,26310.0,EUR per inhabitant
+gdp_eur_capita,15,Portugal,PT,2023,25560.0,EUR per inhabitant
+gdp_eur_capita,16,Slovakia,SK,2023,22750.0,EUR per inhabitant
+gdp_eur_capita,17,Greece,EL,2023,21670.0,EUR per inhabitant
+gdp_eur_capita,18,Latvia,LV,2023,20920.0,EUR per inhabitant
+gdp_eur_capita,19,Croatia,HR,2023,20700.0,EUR per inhabitant
+gdp_eur_capita,20,Hungary,HU,2023,20570.0,EUR per inhabitant
+gdp_eur_capita,21,Poland,PL,2023,19980.0,EUR per inhabitant
+gdp_eur_capita,22,Romania,RO,2023,16840.0,EUR per inhabitant
+gdp_eur_capita,23,Bulgaria,BG,2023,14750.0,EUR per inhabitant

@@ -1,0 +1,58 @@
+======================================================================
+SUPPLEMENTARY ANALYTICAL YEAR COMPARISON
+======================================================================
+Primary year: 2023
+Supplementary year: 2024
+Primary complete cases: 23
+Supplementary complete cases: 22
+Matched countries: 22
+Primary-year-only countries: LI
+Supplementary-year-only countries: None
+
+SUPPLEMENTARY DATA AVAILABILITY
+----------------------------------------------------------------------
+chlamydia_rate       24
+health_pct_gdp       29
+health_eur_capita    29
+gdp_eur_capita       29
+
+CORRELATION RESULTS
+----------------------------------------------------------------------
+full_2023 | health_pct_gdp | spearman | n=23 | r=0.2974 | p=0.16810724 | 95% CI [-0.2032, 0.6614]
+full_2023 | health_pct_gdp | pearson | n=23 | r=0.3532 | p=0.09827144 | 95% CI [-0.1235, 0.6358]
+full_2023 | health_eur_capita | spearman | n=23 | r=0.8093 | p=2.9232849e-06 | 95% CI [0.5578, 0.9275]
+full_2023 | health_eur_capita | pearson | n=23 | r=0.6535 | p=0.00072062991 | 95% CI [0.4362, 0.9276]
+full_2023 | gdp_eur_capita | spearman | n=23 | r=0.8053 | p=3.5588577e-06 | 95% CI [0.5524, 0.9270]
+full_2023 | gdp_eur_capita | pearson | n=23 | r=0.4305 | p=0.040300562 | 95% CI [0.2185, 0.9062]
+full_2024 | health_pct_gdp | spearman | n=22 | r=0.4153 | p=0.05462667 | 95% CI [-0.0760, 0.7278]
+full_2024 | health_pct_gdp | pearson | n=22 | r=0.3328 | p=0.13017299 | 95% CI [-0.1430, 0.6577]
+full_2024 | health_eur_capita | spearman | n=22 | r=0.7992 | p=8.147267e-06 | 95% CI [0.5264, 0.9273]
+full_2024 | health_eur_capita | pearson | n=22 | r=0.8677 | p=1.7022218e-07 | 95% CI [0.8075, 0.9512]
+full_2024 | gdp_eur_capita | spearman | n=22 | r=0.7670 | p=3.1184681e-05 | 95% CI [0.4665, 0.9130]
+full_2024 | gdp_eur_capita | pearson | n=22 | r=0.6769 | p=0.00054100552 | 95% CI [0.5768, 0.9566]
+matched_2023 | health_pct_gdp | spearman | n=22 | r=0.3913 | p=0.071728356 | 95% CI [-0.1170, 0.7145]
+matched_2023 | health_pct_gdp | pearson | n=22 | r=0.3657 | p=0.094206414 | 95% CI [-0.1284, 0.6693]
+matched_2023 | health_eur_capita | spearman | n=22 | r=0.8058 | p=6.0209246e-06 | 95% CI [0.5182, 0.9374]
+matched_2023 | health_eur_capita | pearson | n=22 | r=0.8595 | p=2.9911004e-07 | 95% CI [0.7983, 0.9426]
+matched_2023 | gdp_eur_capita | spearman | n=22 | r=0.8012 | p=7.4260693e-06 | 95% CI [0.5131, 0.9362]
+matched_2023 | gdp_eur_capita | pearson | n=22 | r=0.6763 | p=0.00054963005 | 95% CI [0.5657, 0.9404]
+matched_2024 | health_pct_gdp | spearman | n=22 | r=0.4153 | p=0.05462667 | 95% CI [-0.0760, 0.7278]
+matched_2024 | health_pct_gdp | pearson | n=22 | r=0.3328 | p=0.13017299 | 95% CI [-0.1430, 0.6577]
+matched_2024 | health_eur_capita | spearman | n=22 | r=0.7992 | p=8.147267e-06 | 95% CI [0.5264, 0.9273]
+matched_2024 | health_eur_capita | pearson | n=22 | r=0.8677 | p=1.7022218e-07 | 95% CI [0.8075, 0.9512]
+matched_2024 | gdp_eur_capita | spearman | n=22 | r=0.7670 | p=3.1184681e-05 | 95% CI [0.4665, 0.9130]
+matched_2024 | gdp_eur_capita | pearson | n=22 | r=0.6769 | p=0.00054100552 | 95% CI [0.5768, 0.9566]
+
+INTERPRETATION NOTES
+----------------------------------------------------------------------
+The original primary analysis remains unchanged.
+Matched samples reduce sample composition differences.
+Year-specific correlations are calculated separately.
+No formal test of between-year differences is performed.
+The same countries may contribute to both years.
+The years are not independent replications.
+P-values are not adjusted for multiple comparisons.
+Notification rates may reflect surveillance and testing.
+Country-level association does not establish causation.
+
+Supplementary analysis completed successfully.

@@ -1,0 +1,94 @@
+DESCRIPTIVE STATISTICAL ANALYSIS
+============================================================
+Analysis year: 2023
+Countries included: 23
+
+Unit of analysis: country
+Statistics are unweighted across countries.
+Standard deviation uses n-1 (ddof=1).
+Potential outliers use the 1.5 x IQR rule.
+Potential outliers are retained in the dataset.
+
+Chlamydia notification rate
+------------------------------------------------------------
+Unit: Notifications per 100,000 population
+Count: 23
+Mean: 117.97
+Median: 21.90
+Standard deviation: 174.08
+Minimum: 0.10
+Q1: 3.60
+Q3: 170.25
+Maximum: 625.50
+Range: 625.40
+IQR: 166.65
+Skewness: 1.770
+Lower fence: -246.38
+Upper fence: 420.23
+
+Healthcare expenditure (% GDP)
+------------------------------------------------------------
+Unit: % GDP
+Count: 23
+Mean: 7.95
+Median: 7.77
+Standard deviation: 1.56
+Minimum: 5.52
+Q1: 7.05
+Q3: 8.95
+Maximum: 11.24
+Range: 5.72
+IQR: 1.90
+Skewness: 0.296
+Lower fence: 4.20
+Upper fence: 11.80
+
+Healthcare expenditure per capita
+------------------------------------------------------------
+Unit: EUR per inhabitant
+Count: 23
+Mean: 3464.86
+Median: 2630.33
+Standard deviation: 2476.29
+Minimum: 971.51
+Q1: 1608.90
+Q3: 5420.56
+Maximum: 10561.66
+Range: 9590.15
+IQR: 3811.65
+Skewness: 1.320
+Lower fence: -4108.58
+Upper fence: 11138.04
+
+GDP per capita
+------------------------------------------------------------
+Unit: EUR per inhabitant
+Count: 23
+Mean: 45842.61
+Median: 30240.00
+Standard deviation: 40981.70
+Minimum: 14750.00
+Q1: 21295.00
+Q3: 49695.00
+Maximum: 185840.00
+Range: 171090.00
+IQR: 28400.00
+Skewness: 2.319
+Lower fence: -21305.00
+Upper fence: 92295.00
+
+POTENTIAL OUTLIERS
+============================================================
+      variable       country geo  year    value  lower_fence  upper_fence direction
+chlamydia_rate       Denmark  DK  2023    625.5     -246.375      420.225      High
+chlamydia_rate       Iceland  IS  2023    498.5     -246.375      420.225      High
+gdp_eur_capita       Ireland  IE  2023  98340.0   -21305.000    92295.000      High
+gdp_eur_capita Liechtenstein  LI  2023 185840.0   -21305.000    92295.000      High
+gdp_eur_capita    Luxembourg  LU  2023 122970.0   -21305.000    92295.000      High
+
+INTERPRETATION NOTES
+============================================================
+Country-level averages are not population-weighted.
+Notification rates do not measure true prevalence.
+Potential outliers are not necessarily data errors.
+Descriptive statistics do not establish causality.

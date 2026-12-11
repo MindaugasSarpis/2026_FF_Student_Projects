@@ -532,7 +532,8 @@ robustness checks keep the mean result.
 
 = AI-use statement
 
-Ideas and analysis decisions were mine. I used an AI coding assistant (Omo/Senpi)
-to scaffold the code, scripts and repository structure, and to draft and edit the
+Ideas and analysis decisions were mine. I chose the tooling: Typst for the report
+and uv for the Python environment. I used an AI coding assistant (Omo/Senpi) to
+scaffold the code, scripts and repository structure, and to draft and edit the
 wording of this report. I checked every number against the code output, and I am
 responsible for the final report.

@@ -6,6 +6,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
 
 FULL_REBUILD=false
+MOCK_REBUILD=false
 FORCE_INSTALL=false
 PKL_PATH="./Data/Processed/processed_image_data.pkl"
 REQ_FILE="./requirements.txt"
@@ -17,6 +18,9 @@ for arg in "$@"; do
             ;;
         --install|-i)
             FORCE_INSTALL=true
+            ;;
+        --mock|-m)
+            MOCK_REBUILD=true
             ;;
         --help|-h)
             echo "Usage: ./Scripts/rebuild.sh [--full] [--install]"
@@ -74,9 +78,8 @@ if [ -f "$REQ_FILE" ]; then
     fi
 else
     echo "Warning: $REQ_FILE not found; skipping dependency installation." >&2
-fi
+fi  
 
-# 5. Wipe old plots and ensure output directories exist
 rm -rf ./Results/Plots/*
 mkdir -p ./Data/Processed ./Results/Plots
 
@@ -84,6 +87,10 @@ if [ "$FULL_REBUILD" = true ]; then
     echo "[1/2] Full rebuild: wiping processed data and extracting from raw images..."
     rm -rf ./Data/Processed/*
     python ./Scripts/Raw_Image_Analysis.py
+elif [ "$MOCK_REBUILD" = true ]; then
+    echo "[1/2] Mock rebuild: NOT wiping data and extracting from MOCK raw images(NOTE:All data generated has enging {*MOCK*})..."
+    python ./Scripts/Raw_Image_Analysis_MOCK.py
+
 else
     echo "[1/2] Fast rebuild: skipping raw image extraction (using cached .pkl)..."
     if [ ! -f "$PKL_PATH" ]; then
@@ -94,6 +101,10 @@ else
 fi
 
 echo "[2/2] Running statistical analysis, Monte Carlo simulations, and updating Markdown..."
-python ./Scripts/Processed_Data_Analysis.py
+if [ "$MOCK_REBUILD" = true ]; then
+    python ./Scripts/Processed_Data_Analysis_MOCK.py
 
+else:
+    python ./Scripts/Processed_Data_Analysis.py
+fi
 echo "=== Rebuild Complete! ==="

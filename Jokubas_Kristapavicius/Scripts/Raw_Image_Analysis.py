@@ -6,7 +6,7 @@ import numpy as np
 from pathlib import Path
 import skimage
 # raw_data_dir = Path(r"./Data/Raw")
-raw_data_dir = Path(r"./Data/MOCK") #FOR USER TESTING
+raw_data_dir = Path(r"./Data/Raw/MOCK") #FOR USER TESTING
 
 ###IMPORT THE DATA
 start_import = time.perf_counter() 

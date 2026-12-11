@@ -24,7 +24,8 @@ medium is either Digital, Film, Collage. Otherwise there are example images prov
 
 2. To rebuild the project run `chmod +x {DIR_REBUILD}` where `{DIR_REBUILD}` is path from current working directory to the `rebuild.sh`.
 
-3.  If you have your data in `./Data/Raw/` run `{DIR_REBUILD} --full` else skip `--full`
+3.  If you have your data in `./Data/Raw/` run `{DIR_REBUILD} --full` else skip `--full`, if you want to run full rebbuild with
+    mock data run `{DIR_REBUILD} --mock` **WILL PRODUCE EMPTY PLOTS BUT WON'T TOUCH OG .pkl FILE**
 ---
 ## Results
 

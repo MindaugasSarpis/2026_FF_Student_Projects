@@ -8,6 +8,8 @@ The other 6 themes: [themes_2.png](docs/images/themes_2.png)
 
 **One-page report:** [report.pdf](report.pdf), built from the results by `analysis/make_report.py`.
 
+**Video:** [the device in use and the analysis run](https://youtu.be/jtLm7AnT1NE)
+
 For the analysis I took one weekend of the logs and asked three questions:
 
 1. Can the data be trusted?

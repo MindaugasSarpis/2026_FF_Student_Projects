@@ -9,7 +9,7 @@ from sklearn.preprocessing import MinMaxScaler
 from sklearn.manifold import TSNE
 import shutil
 from tqdm import tqdm
- 
+np.random.seed(19491001) 
 output_graph_dir = Path(r'./Results/Plots')
 read_me_path =  Path(r'./README.md')
 presentation_path = Path(r'./Presentation.md')

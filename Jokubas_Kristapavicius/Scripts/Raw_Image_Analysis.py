@@ -28,5 +28,5 @@ exif_data_frame = exif_data_frame.dropna(subset=["Dominant_Colour"])
 dom_col_end = time.perf_counter()
 print(f"Find dominant colours in all pics: {dom_col_end - dom_col_start:.3f}s")
 
-# exif_data_frame.to_pickle(r"./Data/Processed/processed_image_data.pkl")
-exif_data_frame.to_pickle(r"./Data/Processed/processed_image_data_MOCK.pkl")
+exif_data_frame.to_pickle(r"./Data/Processed/processed_image_data.pkl")
+

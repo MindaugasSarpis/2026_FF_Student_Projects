@@ -6,6 +6,8 @@ I built a small display for my desk. It shows the room's CO₂, temperature, hum
 
 The other 6 themes: [themes_2.png](docs/images/themes_2.png)
 
+**One-page report:** [report.pdf](report.pdf), built from the results by `analysis/make_report.py`.
+
 For the analysis I took one weekend of the logs and asked three questions:
 
 1. Can the data be trusted?
@@ -108,7 +110,7 @@ pip install -r requirements.txt
 python analysis/run_all.py
 ```
 
-This runs all three parts and saves the figures and tables to `results/`. Each part can also run on its own (`analysis/part1_data_quality.py`, `part2_room_air.py`, `part3_device_features.py`); `analysis/common.py` has the loading and cleaning. The analysis only needs pandas, numpy and matplotlib; the other packages in `requirements.txt` are for the PC program.
+This runs all three parts, saves the figures and tables to `results/` and rebuilds `report.pdf` from them. Each part can also run on its own (`analysis/part1_data_quality.py`, `part2_room_air.py`, `part3_device_features.py`); `analysis/common.py` has the loading and cleaning. The analysis only needs pandas, numpy and matplotlib; the other packages in `requirements.txt` are for the PC program.
 
 The rest of the folder needs the hardware: the firmware runs on the board, and the PC tools talk to it over USB.
 

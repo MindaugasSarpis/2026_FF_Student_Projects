@@ -5,8 +5,9 @@ from Dominant_Colour import dominant_colour_finder
 import numpy as np
 from pathlib import Path
 import skimage
-raw_data_dir = Path(r"./Data/Raw")
-# raw_data_dir = Path(r".\Data\Raw\Film")
+# raw_data_dir = Path(r"./Data/Raw")
+raw_data_dir = Path(r"./Data/Raw/MOCK") #FOR USER TESTING
+
 ###IMPORT THE DATA
 start_import = time.perf_counter() 
 raw_data_frame = image_EXIF_data_loader(Data_dir=raw_data_dir)
@@ -28,3 +29,4 @@ dom_col_end = time.perf_counter()
 print(f"Find dominant colours in all pics: {dom_col_end - dom_col_start:.3f}s")
 
 exif_data_frame.to_pickle(r"./Data/Processed/processed_image_data.pkl")
+

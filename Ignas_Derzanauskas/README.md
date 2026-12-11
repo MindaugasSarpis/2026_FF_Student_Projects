@@ -55,12 +55,8 @@ The analysis requires Python and the following libraries:
 - IPython
 - JupyterLab
 
-The code also works in ["JupyterLite"](https://jupyter.org/try#jupyterlab) available online without installing anything.
-
 ## 3. Run the Analysis
-Open [A321_Analysis.ipynb](A321_Analysis.ipynb) in JupyterLab.
-
-If the dependencies were already installed using pip, comment out the `%mamba install` command at the beginning of the notebook.
+Open [A321_Analysis.ipynb](Scripts/A321_Analysis.ipynb) in JupyterLab.
 
 Press **Shift + Enter** which runs the code and reproduces the analysis.
 

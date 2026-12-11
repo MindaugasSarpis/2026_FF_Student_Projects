@@ -177,7 +177,7 @@ The resulting uncertainties for the principal experimental results are presented
 | [Flight_Documentation](Flight_Documentation/) | Cockpit screenshots and experimental flight documentation. |
 | [A321_One_Page_Report.pdf](A321_One_Page_Report.pdf) | Summary of methodology, results, and conclusions. |
 | [requirements.txt](requirements.txt) | Required python packages |
-
+| [CANVA Presentation](https://canva.link/yoq0rrrcyuiqhp8) | 13 slides to display during the presentation of the project |
 ### Generated Scientific Figures
 
 The main figures produced during the investigation include:

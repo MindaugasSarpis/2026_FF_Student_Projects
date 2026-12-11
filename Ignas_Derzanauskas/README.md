@@ -46,7 +46,7 @@ The original experimental data and Excel calculations are available in [Experime
 
 ## 2. Set Up the Environment
 
-The analysis requires Python and the following libraries:
+The analysis requires Python and the following libraries, listed in [requirements.txt](requirements.txt):
 
 - NumPy
 - Pandas

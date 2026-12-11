@@ -4,7 +4,7 @@ Semester project for "Best Research and Data Analysis Practices from CERN" (Autu
 
 ## Question
 
-Differences in irregular entries and exits of leadership posts across continents by decade 
+Differences in irregular entries and exits of leadership posts across continents by decade
 
 ## Data
 
@@ -26,14 +26,14 @@ Differences in irregular entries and exits of leadership posts across continents
 
 ## Pre-registration (decisions made before the analysis)
 
+**decades.** the 1870s and 2010s will be discarded from decade calculations as they are not full decades
+
 **Continents.** Archigos has no continent column, so I derive one from the
 country code (`ccode`) using the number blocks of the dataset: North America
 (0-99), South America (100-199), Europe (200-399), Africa (400-629),
 Middle East (630-699), Asia (700-899), Oceania (900+).
 
-**Rule.** Continents follow geography, not politics or culture, in line with
-the UN's standard regional scheme. A few countries fall in a block that
-contradicts this, so they are assigned by hand:
+**Rule.** Continents follow geography, not politics or culture, in line with the UN's standard regional scheme. A few countries fall in a block that contradicts this, so they are assigned by hand:
 
 | ccode | Country | Block says | Assigned |
 |---|---|---|---|
@@ -42,9 +42,10 @@ contradicts this, so they are assigned by hand:
 | 352 | Cyprus | Europe | Asia |
 | 371, 372, 373 | Armenia, Georgia, Azerbaijan | Europe | Asia |
 
-**Borderline case kept as is.** Russia (365) spans two continents. It stays in
-Europe, which is also where the UN scheme places it. Sensitivity analysis:
-I will repeat the analysis with Russia in Asia and report both results.
+**Borderline case kept as is.** Russia (365) spans two continents. It stays in Europe, which is also where the UN scheme places it
+
+**Sensitivity analysis:**
+I will repeat the analysis with Russia in Asia and the Middle East outside of Asia and report both results.
 
 **Definitions.**
 - Irregular entry: `entry` is "Irregular" or "Foreign Imposition".

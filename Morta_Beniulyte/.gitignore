@@ -1,0 +1,9 @@
+# Made by the operating system
+.DS_Store
+.ipynb_checkpoints/
+
+# Made by scripts/rebuild.sh
+data/processed/
+
+#
+scripts/__pycache__/

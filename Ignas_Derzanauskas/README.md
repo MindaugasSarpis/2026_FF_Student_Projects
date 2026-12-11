@@ -174,7 +174,9 @@ The resulting uncertainties for the principal experimental results are presented
 | [A321_Analysis.ipynb](Scripts/A321_Analysis.ipynb) | Complete Python analysis, numerical calculations, figures, and uncertainty propagation |
 | [A321_Analysis.xlsx](Data/A321_Analysis.xlsx) | Original measurements, Excel calculations, and uncertainty analysis |
 | [A321_Python_Analysis_Execution.mp4 (drive.google.com)](https://drive.google.com/file/d/1O0cwshxz70f84gIpdm1CMAMsZ7-mswCa/view?usp=sharing) | Screen recording of A321_Analysis.ipynb running on JupyterLab |
-
+| [Flight_Documentation](Flight_Documentation/) | Cockpit screenshots and experimental flight documentation. |
+| [A321_One_Page_Report.pdf](A321_One_Page_Report.pdf) | Summary of methodology, results, and conclusions. |
+| [requirements.txt](requirements.txt) | Required python packages |
 
 ### Generated Scientific Figures
 

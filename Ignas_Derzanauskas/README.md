@@ -42,7 +42,7 @@ The recorded quantities include:
 
 Aircraft configuration, fuel distribution, overhead panel configuration, flight instrumentation, and flight trajectory were documented using simulator screenshots.
 The original flight trajectory and flight statistics are available through [Volanta](https://fly.volanta.app/flights/01a23704-047a-7030-ac73-2c5be1ed63c5/stats).
-The original experimental data and Excel calculations are available in [Experimental_Data.xlsx](A321_Analysis.xlsx).
+The original experimental data and Excel calculations are available in [Experimental_Data.xlsx](Data/A321_Analysis.xlsx).
 
 ## 2. Set Up the Environment
 

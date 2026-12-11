@@ -50,6 +50,8 @@ JSON and figure outputs under `results/`.
 │   ├── report-submission.pdf    # submission build, no draft line
 │   ├── refs.bib                 # bibliography
 │   └── interpretation-notes.md  # author working notes, not submitted
+├── docs/
+│   └── exam-brief.md            # the lecturer's instructions, copied from the DOCX
 ├── pyproject.toml               # metadata and dependencies (uv)
 ├── uv.lock                      # committed lockfile; `uv sync` builds .venv
 └── README.md
@@ -158,7 +160,8 @@ repository and send it as the single submission file.
 | `B52` | Grossing-up factor | Survey weights in descriptives |
 
 The official dictionary is `data/raw/DUS_01_variables_2018.xlsx`; the exam brief
-is `data/raw/Exam_Hours_SES.docx`. The analysis sample keeps positive paid hours
+is `data/raw/Exam_Hours_SES.docx`, copied as readable text in
+`docs/exam-brief.md`. The analysis sample keeps positive paid hours
 up to 300 per month, positive earnings and positive weights (the single
 observation with 306 hours is excluded; the audit is in
 `results/prepare_audit.json`).

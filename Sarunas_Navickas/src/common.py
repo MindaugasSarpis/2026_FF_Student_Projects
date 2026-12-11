@@ -10,6 +10,7 @@ Used by make_map.py, and meant to be reused by the plotting script.
 """
 from __future__ import annotations
 
+import calendar
 import io
 import re
 import unicodedata
@@ -153,6 +154,9 @@ _ANSP_LIST = [
     ("ukrsatse", "UKR"), ("sakaeronavigatsia", "GEO"), ("azans", "AZE"),
     ("bhansa", "BIH"), ("montecontrol", "MNE"), ("belaeronavigatsia", "BLR"),
     ("kfor", "XKX"), ("ans ca", None),
+    ("hasp", "GRC"),                       # Hellenic Aviation Service Provider (Greece)
+    ("finavia", "FIN"),                    # Finland (ANS operator before Fintraffic)
+    ("isavia", "ISL"), ("avians", "ISL"),  # Iceland (Avians = renamed Isavia ANS)
 ]
 _ANSP_MAP = {k: v for k, v in _ANSP_LIST}
 
@@ -228,6 +232,59 @@ METRIC_SPECS = [
 SPEC_BY_ID = {s["id"]: s for s in METRIC_SPECS}
 
 
+def check_coverage(df: pd.DataFrame, name: str, sparse: bool = False) -> None:
+    """Warn when a completed year looks cut off (truncated download).
+
+    sparse=True for files that only list days with an event (airport_arrival_atfm_delays):
+    there, days may legitimately be missing, so only the first/last date is checked."""
+    d = pd.to_datetime(df["FLT_DATE"].astype(str).str[:10], errors="coerce")
+    t = pd.DataFrame({"y": d.dt.year, "d": d.dt.normalize()}).dropna()
+    if t.empty:
+        return
+    last_year = int(t["y"].max())
+    for y, g in t.groupby("y"):
+        y = int(y)
+        full = 366 if calendar.isleap(y) else 365
+        n = g["d"].nunique()
+        if sparse:
+            cut = g["d"].max() < pd.Timestamp(y, 12, 15) or g["d"].min() > pd.Timestamp(y, 1, 20)
+        else:
+            cut = n < 0.97 * full
+        if y < last_year and cut:
+            print(f"  [WARN] {name} {y}: only {n} of {full} days present "
+                  f"({g['d'].min():%Y-%m-%d} to {g['d'].max():%Y-%m-%d}). Delete the file and download "
+                  f"it again; if the result is the same, the gap is in the source data "
+                  f"(mention it in your README).")
+
+
+def _clean_apt(apt: pd.DataFrame) -> pd.DataFrame:
+    """Arrival-delay file: drop duplicate airport-days (keep the latest ATFM_VERSION)."""
+    apt = apt.dropna(subset=["YEAR", "MONTH_NUM", "APT_ICAO"])
+    n0 = len(apt)
+    apt = (apt.sort_values("ATFM_VERSION", kind="stable", na_position="first")
+           .drop_duplicates(["FLT_DATE", "APT_ICAO"], keep="last"))
+    if len(apt) < n0:
+        print(f"  airport_arrival_atfm_delays: removed {n0 - len(apt)} duplicate rows "
+              "(kept the latest ATFM_VERSION)")
+    return apt
+
+
+def _clean_ert(ert: pd.DataFrame):
+    """En-route file: keep ANSP rows, drop duplicates, drop ANSP-years without any delay value,
+    treat a blank delay on a covered ANSP as 0 minutes."""
+    types = ert["ENTITY_TYPE"].astype(str).value_counts()
+    ert = ert[ert["ENTITY_TYPE"].astype(str).str.upper().str.startswith("ANSP")]
+    found = sorted(ert["ENTITY_TYPE"].astype(str).unique())
+    print(f"  en-route entity types in file: { {k: int(v) for k, v in types.items()} }; using: {found}")
+    if len(found) > 1:
+        print("  [warn] more than one ANSP entity type is used - check for double counting!")
+    ert = ert.drop_duplicates(["FLT_DATE", "ENTITY_NAME"], keep="last")
+    cov = ert.groupby(["ENTITY_NAME", "YEAR"])["DLY_ERT_1"].transform("count")
+    ert = ert[cov > 0].copy()
+    ert["DLY_ERT_1"] = ert["DLY_ERT_1"].fillna(0)
+    return ert, list(types.index)
+
+
 def _monthly(df, key, num, den):
     g = df.groupby([key, "YEAR", "MONTH_NUM"], as_index=False)[[num, den]].sum()
     g.columns = ["ent", "year", "month", "num", "den"]
@@ -243,6 +300,7 @@ def load_all(data_dir=DATA_DIR, denominator="monitored"):
     """
     print(f"Reading data from {Path(data_dir).resolve()}")
     out, info = {}, {}
+    types_list = []
 
     # ---- traffic (master list of airports) ---------------------------------
     traffic = load_dataset(
@@ -252,6 +310,7 @@ def load_all(data_dir=DATA_DIR, denominator="monitored"):
     if traffic is None:
         raise SystemExit(f"No CSV files in {Path(data_dir) / 'airport_traffic'} - "
                          "run the download script first.")
+    check_coverage(traffic, "airport_traffic")
     _to_num(traffic, ["YEAR", "MONTH_NUM", "FLT_ARR_1", "FLT_TOT_1"])
     traffic = traffic.dropna(subset=["YEAR", "MONTH_NUM", "APT_ICAO"])
     n0 = len(traffic)
@@ -287,6 +346,13 @@ def load_all(data_dir=DATA_DIR, denominator="monitored"):
         ["YEAR", "MONTH_NUM", "FLT_DATE", "ENTITY_NAME", "ENTITY_TYPE",
          "FLT_ERT_1", "DLY_ERT_1"])
 
+    for _df, _nm, _sp in ((apt, "airport_arrival_atfm_delays", True),
+                          (pre_all, "all_pre_departure_delays", False),
+                          (pre_atc, "atc_pre_departure_delays", False),
+                          (ert, "daily_en-route_delays", False)):
+        if _df is not None:
+            check_coverage(_df, _nm, sparse=_sp)
+
     # airports that are missing from the traffic file (rare): add them to the master list
     extra = [master]
     for df in (apt, pre_all, pre_atc):
@@ -313,13 +379,7 @@ def load_all(data_dir=DATA_DIR, denominator="monitored"):
     # ---- arrival ATFM delay ------------------------------------------------------
     if apt is not None:
         _to_num(apt, ["YEAR", "MONTH_NUM", "DLY_APT_ARR_1", "FLT_ARR_1_DLY"])
-        apt = apt.dropna(subset=["YEAR", "MONTH_NUM", "APT_ICAO"])
-        n0 = len(apt)
-        apt = (apt.sort_values("ATFM_VERSION", kind="stable", na_position="first")
-               .drop_duplicates(["FLT_DATE", "APT_ICAO"], keep="last"))
-        if len(apt) < n0:
-            print(f"  airport_arrival_atfm_delays: removed {n0 - len(apt)} duplicate rows "
-                  "(kept the latest ATFM_VERSION)")
+        apt = _clean_apt(apt)
         dm = _monthly(apt, "APT_ICAO", "DLY_APT_ARR_1", "FLT_ARR_1_DLY")
         dm_key = dm.rename(columns={"ent": "APT_ICAO", "year": "YEAR", "month": "MONTH_NUM"})
 
@@ -335,7 +395,21 @@ def load_all(data_dir=DATA_DIR, denominator="monitored"):
         if lost > 0.005 * max(dm_key["num"].sum(), 1):
             print(f"  [warn] {lost:,.0f} min of arrival ATFM delay ({lost / dm_key['num'].sum():.1%}) "
                   "are at airport-months missing from airport_traffic and are ignored "
-                  "for the per-arrival metric")
+                  "for the per-arrival metric (often a truncated or missing traffic file - see the "
+                  "[WARN] lines above). Largest losses:")
+            chk = dm_key.merge(tm[["APT_ICAO", "YEAR", "MONTH_NUM"]],
+                               on=["APT_ICAO", "YEAR", "MONTH_NUM"], how="left", indicator=True)
+            miss = chk[chk["_merge"] == "left_only"]
+            per = miss.groupby("APT_ICAO").agg(minutes=("num", "sum"),
+                                               years=("YEAR", lambda y: sorted({int(v) for v in y})))
+            in_traffic = set(tm["APT_ICAO"])
+            for icao, r in per.sort_values("minutes", ascending=False).head(12).iterrows():
+                why = "ICAO code not in airport_traffic at all" if icao not in in_traffic \
+                      else "airport_traffic lacks some of its months"
+                yrs = r["years"]
+                yrs_txt = f"{yrs[0]}-{yrs[-1]}" if len(yrs) > 3 else ",".join(map(str, yrs))
+                print(f"      {icao:<6} {str(ap_name.get(icao, '?')):<28} {r['minutes']:>11,.0f} min  "
+                      f"years {yrs_txt}  ({why})")
         if denominator == "monitored":
             m = m[m["APT_ICAO"].isin(monitored)]
         g = m.rename(columns={"APT_ICAO": "ent", "YEAR": "year", "MONTH_NUM": "month",
@@ -359,18 +433,7 @@ def load_all(data_dir=DATA_DIR, denominator="monitored"):
     # ---- en-route delay (ANSP level) -----------------------------------------------
     if ert is not None:
         _to_num(ert, ["YEAR", "MONTH_NUM", "FLT_ERT_1", "DLY_ERT_1"])
-        types = ert["ENTITY_TYPE"].astype(str).value_counts()
-        ert = ert[ert["ENTITY_TYPE"].astype(str).str.upper().str.startswith("ANSP")]
-        found = sorted(ert["ENTITY_TYPE"].astype(str).unique())
-        print(f"  en-route entity types in file: { {k: int(v) for k, v in types.items()} }; using: {found}")
-        if len(found) > 1:
-            print("  [warn] more than one ANSP entity type is used - check for double counting!")
-        ert = ert.drop_duplicates(["FLT_DATE", "ENTITY_NAME"], keep="last")
-        # An ANSP-year with no delay value at all = not covered -> drop.
-        # Otherwise a blank delay on a covered ANSP is treated as 0 min.
-        cov = ert.groupby(["ENTITY_NAME", "YEAR"])["DLY_ERT_1"].transform("count")
-        ert = ert[cov > 0].copy()
-        ert["DLY_ERT_1"] = ert["DLY_ERT_1"].fillna(0)
+        ert, types_list = _clean_ert(ert)
         g = _monthly(ert, "ENTITY_NAME", "DLY_ERT_1", "FLT_ERT_1")
         g["name"] = g["ent"]
         g["iso"] = g["ent"].map(ansp_iso3)
@@ -388,5 +451,81 @@ def load_all(data_dir=DATA_DIR, denominator="monitored"):
                 print(f"      {nm!r}  ({cnt} rows)")
 
     info["denominator"] = denominator
-    info["ert_types"] = list(types.index) if ert is not None else []
+    info["ert_types"] = types_list if ert is not None else []
     return out, info
+
+
+# --------------------------------------------------------------------------
+# ATFM delay causes
+# --------------------------------------------------------------------------
+# Standard ATFM delay reason codes (arrival-airport and en-route files have one column each):
+#   A accident/incident, C ATC capacity, D de-icing, E equipment (non-ATC), G aerodrome capacity,
+#   I industrial action (ATC), M airspace management, N industrial action (non-ATC), O other,
+#   P special event, R ATC routeing, S ATC staffing, T equipment (ATC), V environmental issues,
+#   W weather, NA not specified.
+# ASSUMPTION - EUROCONTROL's dashboards show five groups; the exact code->group table is not in the
+# CSV files. This mapping follows the code definitions; check it against the definitions on
+# ansperformance.eu and edit here if needed (everything else updates automatically).
+CAUSE_CODES = ["A", "C", "D", "E", "G", "I", "M", "N", "O", "P", "R", "S", "T", "V", "W", "NA"]
+CAUSE_GROUP = {
+    "C": "Capacity/Staffing (ATC)", "S": "Capacity/Staffing (ATC)",
+    "G": "Aerodrome capacity",
+    "W": "Weather", "D": "Weather",
+    "I": "Disruptions (ATC)", "T": "Disruptions (ATC)",
+}
+OTHER_GROUP = "Other"                       # every code not listed above
+GROUP_ORDER = ["Capacity/Staffing (ATC)", "Aerodrome capacity", "Weather", "Disruptions (ATC)", OTHER_GROUP]
+GROUP_COLORS = {                            # same colours as the EUROCONTROL daily dashboard
+    "Capacity/Staffing (ATC)": "#2b8de8", "Aerodrome capacity": "#93278f", "Weather": "#8fd175",
+    "Disruptions (ATC)": "#f05a5a", OTHER_GROUP: "#0a3566",
+}
+
+
+def cause_group_note() -> str:
+    parts = []
+    for g in GROUP_ORDER:
+        codes = [c for c in CAUSE_CODES if CAUSE_GROUP.get(c, OTHER_GROUP) == g]
+        parts.append(f"{g}: {','.join(codes)}")
+    return "Cause groups (assumed code mapping) - " + "; ".join(parts)
+
+
+def _group_minutes(df, key, total_col, prefix):
+    """Long table [ent, year, month, group, minutes]; codes -> groups; residual -> 'Other'."""
+    cols = {c: f"{prefix}_{c}_1" for c in CAUSE_CODES}
+    present = {c: col for c, col in cols.items() if col in df.columns}
+    _to_num(df, list(present.values()))
+    out = pd.DataFrame({key: df[key], "YEAR": df["YEAR"], "MONTH_NUM": df["MONTH_NUM"]})
+    for g in GROUP_ORDER:
+        use = [col for c, col in present.items() if CAUSE_GROUP.get(c, OTHER_GROUP) == g]
+        out[g] = df[use].fillna(0).sum(axis=1) if use else 0.0
+    resid = df[total_col].fillna(0) - out[GROUP_ORDER].sum(axis=1)
+    if resid.abs().sum() > 0.01 * max(df[total_col].fillna(0).sum(), 1):
+        print(f"  [note] {prefix}: cause columns differ from the total by {resid.abs().sum():,.0f} min "
+              f"({resid.abs().sum() / df[total_col].sum():.1%}); the difference is added to '{OTHER_GROUP}'")
+    out[OTHER_GROUP] = out[OTHER_GROUP] + resid
+    g = out.groupby([key, "YEAR", "MONTH_NUM"], as_index=False)[GROUP_ORDER].sum()
+    long = g.melt(id_vars=[key, "YEAR", "MONTH_NUM"], var_name="group", value_name="minutes")
+    long.columns = ["ent", "year", "month", "group", "minutes"]
+    return long
+
+
+def load_delay_causes(data_dir=DATA_DIR):
+    """{'apt': ..., 'ert': ...} long tables [ent, year, month, group, minutes]
+    using the same cleaning rules as load_all()."""
+    out = {}
+    apt_cols = [f"DLY_APT_ARR_{c}_1" for c in CAUSE_CODES]
+    apt = load_dataset(data_dir, "airport_arrival_atfm_delays",
+                       ["YEAR", "MONTH_NUM", "FLT_DATE", "APT_ICAO", "DLY_APT_ARR_1"],
+                       optional=apt_cols + ["ATFM_VERSION"])
+    if apt is not None:
+        _to_num(apt, ["YEAR", "MONTH_NUM", "DLY_APT_ARR_1"])
+        out["apt"] = _group_minutes(_clean_apt(apt), "APT_ICAO", "DLY_APT_ARR_1", "DLY_APT_ARR")
+    ert_cols = [f"DLY_ERT_{c}_1" for c in CAUSE_CODES]
+    ert = load_dataset(data_dir, "daily_en-route_delays",
+                       ["YEAR", "MONTH_NUM", "FLT_DATE", "ENTITY_NAME", "ENTITY_TYPE",
+                        "FLT_ERT_1", "DLY_ERT_1"], optional=ert_cols)
+    if ert is not None:
+        _to_num(ert, ["YEAR", "MONTH_NUM", "FLT_ERT_1", "DLY_ERT_1"])
+        ert, _ = _clean_ert(ert)
+        out["ert"] = _group_minutes(ert, "ENTITY_NAME", "DLY_ERT_1", "DLY_ERT")
+    return out

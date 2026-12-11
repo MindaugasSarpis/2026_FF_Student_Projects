@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 
 from common import DATA_DIR, ISO3_NAME, METRIC_SPECS, RESULTS_DIR, load_all
+from geodata import load_europe_geojson
 
 TEMPLATE = Path(__file__).resolve().parent / "map_template.html"
 
@@ -85,6 +86,8 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=RESULTS_DIR / "delay_map.html")
     ap.add_argument("--denominator", choices=["monitored", "all"], default="monitored",
                     help="airports used as denominator for 'arrival delay per arriving flight'")
+    ap.add_argument("--no-custom-geo", action="store_true",
+                    help="use Plotly's built-in borders (Crimea will be drawn as Russia)")
     args = ap.parse_args()
 
     tables, info = load_all(args.data_dir, args.denominator)
@@ -107,7 +110,20 @@ def main() -> None:
     used = {iso for p in metrics for iso in p["cnum"] if iso}
     countries = {iso: ISO3_NAME.get(iso, iso) for iso in sorted(used)}
 
-    data = {"y0": y0, "y1": y1, "countries": countries, "metrics": metrics,
+    geo = None
+    if not args.no_custom_geo:
+        try:
+            geo = load_europe_geojson(args.data_dir / "geo")
+        except Exception as exc:                        # never let the borders break the map
+            print(f"  [warn] could not build the borders ({type(exc).__name__}: {exc}); "
+                  "using Plotly's built-in map instead")
+    if geo:
+        have = {f["id"] for f in geo["features"]}
+        missing = [f"{iso} ({nm})" for iso, nm in countries.items() if iso not in have]
+        if missing:
+            print(f"  [note] no border shape for: {', '.join(missing)} (they will not be drawn)")
+
+    data = {"y0": y0, "y1": y1, "countries": countries, "metrics": metrics, "geo": geo,
             "data_until": info["data_until"], "denominator": info["denominator"],
             "generated": dt.date.today().isoformat()}
     blob = json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")

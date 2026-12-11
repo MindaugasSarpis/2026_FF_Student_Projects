@@ -61,10 +61,17 @@
     <h3>All indicators for this selection <span style="text-transform:none;letter-spacing:0">(click a row to map it)</span></h3>
     <table id="kpi"></table>
     <div id="rank"></div>
+    <div class="ctl" style="margin-top:14px"><label for="selScale">Chart scale</label>
+      <select id="selScale">
+        <option value="auto">Auto (index for traffic, actual values for delays)</option>
+        <option value="actual">Actual values</option>
+        <option value="index">Shape: index (each line's own average = 100)</option>
+      </select></div>
     <h3 id="hYear"></h3>
     <div id="chartYear" class="chart"></div>
     <h3 id="hSeason"></h3>
     <div id="chartSeason" class="chart"></div>
+    <div class="hint" id="seasonNote"></div>
     <h3 id="hTop"></h3>
     <table id="top"></table>
     <div class="hint" id="topHint"></div>
@@ -80,6 +87,9 @@ var D = JSON.parse(document.getElementById('data').textContent);
 var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var MON_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var METRICS = D.metrics;
+var GEO = D.geo || null;       // custom borders (Ukraine point of view) when make_map.py could build them
+var OTHER = GEO ? GEO.features.filter(function (f) { return !D.countries[f.id]; })
+                   .map(function (f) { return [f.id, (f.properties && f.properties.name) || f.id]; }) : [];
 var BY_ID = {};
 var MIN_DEN_ENTITY = 100;          // minimum flights before an airport / ANSP is ranked
 
@@ -91,7 +101,7 @@ METRICS.forEach(function (m) {
   }
 });
 
-var S = { metric: METRICS[0].id, from: D.y0, to: D.y1, month: 'all', country: '', timer: null };
+var S = { metric: METRICS[0].id, from: D.y0, to: D.y1, month: 'all', country: '', scale: 'auto', timer: null };
 var mapBound = false, scaleCache = {};
 
 /* ---------- helpers ---------- */
@@ -178,11 +188,13 @@ function buildControls() {
   document.getElementById('selTo').onchange = function (e) { S.to = parseInt(e.target.value, 10); if (S.from > S.to) { S.from = S.to; document.getElementById('selFrom').value = S.from; } stopPlay(); renderAll(); };
   document.getElementById('selMonth').onchange = function (e) { S.month = e.target.value; stopPlay(); renderAll(); };
   document.getElementById('selCountry').onchange = function (e) { selectCountry(e.target.value); };
+  document.getElementById('selScale').onchange = function (e) { S.scale = e.target.value; renderAll(); };
   document.getElementById('btnPlay').onclick = togglePlay;
   document.getElementById('btnReset').onclick = function () {
     stopPlay(); S.from = D.y0; S.to = D.y1; S.month = 'all'; S.country = '';
     document.getElementById('selFrom').value = S.from; document.getElementById('selTo').value = S.to;
     document.getElementById('selMonth').value = 'all'; document.getElementById('selCountry').value = '';
+    S.scale = 'auto'; document.getElementById('selScale').value = 'auto';
     renderAll();
   };
 }
@@ -220,22 +232,27 @@ function renderMap() {
     } else { noL.push(iso); noT.push('<b>' + esc(nm) + '</b><br>No data for this selection'); }
   });
   var zmax = scaleMax(m, ms);
-  var line = {color:'#ffffff', width:0.6};
+  OTHER.forEach(function (o) { noL.push(o[0]); noT.push('<b>' + esc(o[1]) + '</b><br>Not covered by the EUROCONTROL data'); });
+  function tr(locs, z, text, extra) {
+    var t = {type:'choropleth', locations:locs, z:z, text:text, hoverinfo:'text', marker:{line:{color:'#ffffff', width:0.6}}};
+    if (GEO) { t.locationmode = 'geojson-id'; t.geojson = GEO; } else { t.locationmode = 'ISO-3'; }
+    for (var k in extra) t[k] = extra[k];
+    return t;
+  }
   var traces = [
-    {type:'choropleth', locationmode:'ISO-3', locations:noL, z:noL.map(function () { return 0; }), text:noT, hoverinfo:'text',
-     colorscale:[[0,'#dcdfe5'],[1,'#dcdfe5']], showscale:false, marker:{line:line}},
-    {type:'choropleth', locationmode:'ISO-3', locations:hasL, z:hasZ, text:hasT, hoverinfo:'text',
-     colorscale:'YlOrRd', zmin:0, zmax:zmax, marker:{line:line},
-     colorbar:{title:{text:m.unit, side:'right'}, thickness:12, len:0.7, x:0.985}},
-    {type:'choropleth', locationmode:'ISO-3', locations:S.country ? [S.country] : [], z:S.country ? [0] : [],
-     colorscale:[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,0)']], showscale:false, hoverinfo:'skip', marker:{line:{color:'#0b57d0', width:3}}}
+    tr(noL, noL.map(function () { return 0; }), noT, {colorscale:[[0,'#dcdfe5'],[1,'#dcdfe5']], showscale:false}),
+    tr(hasL, hasZ, hasT, {colorscale:'YlOrRd', zmin:0, zmax:zmax,
+       colorbar:{title:{text:m.unit, side:'right'}, thickness:12, len:0.7, x:0.985}}),
+    tr(S.country ? [S.country] : [], S.country ? [0] : [], [], {hoverinfo:'skip', showscale:false,
+       colorscale:[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,0)']], marker:{line:{color:'#0b57d0', width:3}}})
   ];
-  var layout = {
-    margin:{l:0, r:0, t:0, b:0}, paper_bgcolor:'rgba(0,0,0,0)', uirevision:'keep',
-    geo:{scope:'europe', resolution:50, showland:true, landcolor:'#f3f4f6', showocean:true, oceancolor:'#e6eef7',
-         showcountries:true, countrycolor:'#c9ced6', showlakes:false, showframe:false, bgcolor:'rgba(0,0,0,0)',
-         lonaxis:{range:[-26, 48]}, lataxis:{range:[33, 72]}}
-  };
+  var geoLayout = GEO
+    ? {scope:'europe', showland:false, showocean:false, showcountries:false, showcoastlines:false, showlakes:false,
+       showrivers:false, showframe:false, bgcolor:'#dbe8f5', lonaxis:{range:[-26, 48]}, lataxis:{range:[33, 72]}}
+    : {scope:'europe', resolution:50, showland:true, landcolor:'#f3f4f6', showocean:true, oceancolor:'#e6eef7',
+       showcountries:true, countrycolor:'#c9ced6', showlakes:false, showframe:false, bgcolor:'rgba(0,0,0,0)',
+       lonaxis:{range:[-26, 48]}, lataxis:{range:[33, 72]}};
+  var layout = {margin:{l:0, r:0, t:0, b:0}, paper_bgcolor:'rgba(0,0,0,0)', uirevision:'keep', geo:geoLayout};
   var config = {responsive:true, displaylogo:false, scrollZoom:true, modeBarButtonsToRemove:['select2d','lasso2d']};
   var gd = document.getElementById('map');
   Plotly.react(gd, traces, layout, config).then(function () {
@@ -243,7 +260,7 @@ function renderMap() {
       mapBound = true;
       gd.on('plotly_click', function (ev) {
         var p = ev && ev.points && ev.points[0];
-        if (p && p.location) selectCountry(p.location === S.country ? '' : p.location);
+        if (p && p.location && D.countries[p.location]) selectCountry(p.location === S.country ? '' : p.location);
       });
     }
   });
@@ -261,6 +278,20 @@ function yearSeries(m, iso, ms) {
   var xs = [], ys = [];
   for (var y = D.y0; y <= D.y1; y++) { var a = aggSel(m, iso, idx(y, y, ms)); xs.push(y); ys.push(ratio(a[0], a[1])); }
   return {xs:xs, ys:ys};
+}
+function effScale(m) { return S.scale === 'auto' ? (m.perday ? 'index' : 'actual') : S.scale; }
+function okNum(x) { return x !== null && x !== undefined && isFinite(x); }
+function toIndex(arr) {
+  var v = arr.filter(okNum);
+  if (!v.length) return arr.map(function () { return null; });
+  var mean = v.reduce(function (a, b) { return a + b; }, 0) / v.length;
+  return mean > 0 ? arr.map(function (x) { return okNum(x) ? 100 * x / mean : null; }) : arr.map(function () { return null; });
+}
+function swing(arr) {
+  var v = arr.filter(okNum);
+  if (v.length < 2) return null;
+  var mean = v.reduce(function (a, b) { return a + b; }, 0) / v.length, mx = Math.max.apply(null, v), mn = Math.min.apply(null, v);
+  return mean > 0 ? {pct: 100 * (mx - mn) / mean, peak: arr.indexOf(mx), low: arr.indexOf(mn)} : null;
 }
 function seasonSeries(m, iso) {
   var ys = [];
@@ -299,20 +330,36 @@ function renderPanel(vals) {
   } else if (iso) { rk.textContent = 'No value for "' + m.short + '" in this selection.'; }
   else { rk.textContent = 'Click a country on the map (click it again to deselect).'; }
 
+  /* chart scale: actual values or "shape" (each line divided by its own average) */
+  var idxMode = effScale(m) === 'index';
+  var yTitle = idxMode ? 'index (own average = 100)' : m.unit;
+  var showEU = !!iso && (idxMode || !m.perday);      // a country vs the Europe *total* is meaningless in absolute flights
+  var who = iso ? D.countries[iso] : 'Europe';
+
   /* by year */
   document.getElementById('hYear').textContent = m.short + ' by year' + (S.month === 'all' ? '' : ' (' + monthLabel(S.month) + ')');
   var ys = yearSeries(m, iso, ms), eu = yearSeries(m, '', ms);
+  var yv = idxMode ? toIndex(ys.ys) : ys.ys, ev = idxMode ? toIndex(eu.ys) : eu.ys;
   var inRange = ys.xs.map(function (y) { return y >= S.from && y <= S.to ? '#0b57d0' : '#b9cbef'; });
-  var tr1 = [{type:'bar', x:ys.xs, y:ys.ys, name:iso ? D.countries[iso] : 'Europe', marker:{color:inRange}}];
-  if (iso) tr1.push({type:'scatter', mode:'lines+markers', x:eu.xs, y:eu.ys, name:'Europe', line:{color:'#e0612b', width:2}, marker:{size:5}});
-  Plotly.react('chartYear', tr1, layoutWith({yaxis:{gridcolor:'#e9ecf1', zeroline:false, title:{text:m.unit, font:{size:10}}}, xaxis:{dtick:1, tickangle:-45, gridcolor:'#e9ecf1'}}), CH_CONFIG);
+  var tr1 = [{type:'bar', x:ys.xs, y:yv, name:who, marker:{color:inRange}}];
+  if (showEU) tr1.push({type:'scatter', mode:'lines+markers', x:eu.xs, y:ev, name:'Europe', line:{color:'#e0612b', width:2}, marker:{size:5}});
+  Plotly.react('chartYear', tr1, layoutWith({yaxis:{gridcolor:'#e9ecf1', zeroline:false, title:{text:yTitle, font:{size:10}}}, xaxis:{dtick:1, tickangle:-45, gridcolor:'#e9ecf1'}}), CH_CONFIG);
 
   /* seasonality */
   document.getElementById('hSeason').textContent = 'Seasonality, ' + (S.from === S.to ? S.from : S.from + '\u2013' + S.to);
-  var sc = seasonSeries(m, iso), se = seasonSeries(m, '');
-  var tr2 = [{type:'scatter', mode:'lines+markers', x:MON, y:sc, name:iso ? D.countries[iso] : 'Europe', line:{color:'#0b57d0', width:2.5}, marker:{size:6}}];
-  if (iso) tr2.push({type:'scatter', mode:'lines', x:MON, y:se, name:'Europe', line:{color:'#e0612b', width:2, dash:'dot'}});
-  Plotly.react('chartSeason', tr2, layoutWith({yaxis:{gridcolor:'#e9ecf1', zeroline:false, title:{text:m.unit, font:{size:10}}}}), CH_CONFIG);
+  var scRaw = seasonSeries(m, iso), seRaw = seasonSeries(m, '');
+  var sc = idxMode ? toIndex(scRaw) : scRaw, se = idxMode ? toIndex(seRaw) : seRaw;
+  var tr2 = [{type:'scatter', mode:'lines+markers', x:MON, y:sc, name:who, line:{color:'#0b57d0', width:2.5}, marker:{size:6}}];
+  if (showEU) tr2.push({type:'scatter', mode:'lines', x:MON, y:se, name:'Europe', line:{color:'#e0612b', width:2, dash:'dot'}});
+  Plotly.react('chartSeason', tr2, layoutWith({yaxis:{gridcolor:'#e9ecf1', zeroline:false, title:{text:yTitle, font:{size:10}}}}), CH_CONFIG);
+
+  var a = swing(scRaw), b = swing(seRaw), note = '';
+  if (a) {
+    note = 'Peak: ' + MON[a.peak] + ', lowest: ' + MON[a.low] + '. Seasonal swing (peak minus lowest, as % of the average): ' +
+           who + ' ' + Math.round(a.pct) + '%' + (iso && b ? ' \u00b7 Europe ' + Math.round(b.pct) + '%' : '') + '.';
+  }
+  if (iso && m.perday && !idxMode) note += ' Europe line hidden: a country and the Europe total are not comparable in absolute flights \u2013 use the index view.';
+  document.getElementById('seasonNote').textContent = note;
 
   /* top airports / ANSPs */
   var rows = [];

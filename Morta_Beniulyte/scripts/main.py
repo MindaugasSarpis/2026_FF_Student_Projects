@@ -1,6 +1,5 @@
 import argparse
 import analysis_module as pcr
-import json
 from pprint import pprint
 import sys
 
@@ -41,7 +40,7 @@ if answer in ("y", "yes"):
                         for file in (paths_json[experiment][rep]):
 
                                 data[experiment][rep][file_nr] = {}  
-                                   
+
                                 mean_table = pcr.make_mean_table(file, names_json)  
                                 mean_table_minus_hk_gene = pcr.make_mean_minus_hk_table(mean_table)      
                                 data[experiment][rep][file_nr]["deldel_Ct_table"] = pcr.make_deldel_Ct_table(mean_table_minus_hk_gene)     
@@ -50,11 +49,12 @@ if answer in ("y", "yes"):
                                 file_nr += 1 
 
         #,print(f"{file}") 
-        # print(mean_table)
+        # print(samples)  
         # print(data) #
         pprint(data)
 
-        
+
+
         
 
 

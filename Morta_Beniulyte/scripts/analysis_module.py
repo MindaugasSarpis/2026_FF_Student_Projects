@@ -34,6 +34,8 @@ def check_file(file_name):
 
             if gene_name == CONFIG["NEGATIVE_CNTRL"] and data[9] != CONFIG["UNDETERMINED"]:
                 raise ValueError (f"Negative control issue in {file_name}, Ct is {data[9]}")
+
+            #if 
     return    
 
 def make_mean_table(file_name, names_json):
@@ -54,17 +56,19 @@ def make_mean_table(file_name, names_json):
         sample_name = data[1]
         gene_name = data[2]
 
-        samples = []
+        samples = {}
         for key in list(names_json["Sample"].keys()):
              for value in names_json["Sample"][key]:
-                samples.append(value)
+                samples[value] = key
+                #
              
-        if sample_name in samples:
-            if sample_name not in mean_table:
-                mean_table[sample_name] = {}
-            analysed_genes = set(names_json["Genes"]) | {CONFIG["HOUSEKEEPING_GENE"]}
-            if gene_name in analysed_genes and not gene_name in mean_table[sample_name] and gene_name != CONFIG["NEGATIVE_CNTRL"]:
-                mean_table[sample_name][gene_name] = Decimal(data[10])
+        if sample_name in samples.keys():
+                sample_name = samples[sample_name]
+                if sample_name not in mean_table:
+                    mean_table[sample_name] = {}
+                analysed_genes = set(names_json["Genes"]) | {CONFIG["HOUSEKEEPING_GENE"]}
+                if gene_name in analysed_genes and not gene_name in mean_table[sample_name] and gene_name != CONFIG["NEGATIVE_CNTRL"]:
+                    mean_table[sample_name][gene_name] = Decimal(data[10])
 
     return mean_table
 

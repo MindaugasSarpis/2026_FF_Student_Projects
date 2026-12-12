@@ -3,7 +3,7 @@ import time
 import httpx
 
 USER_AGENT = "Aiste Jonaityte aistejonaityte1@gmail.com"
-MIN_SECONDS_BETWEEN_REQUESTS = 1 / 8   # at most 8 requests per second
+MIN_SECONDS_BETWEEN_REQUESTS = 1 / 8  # at most 8 requests per second
 RETRY_STATUS_CODES = {429, 500, 502, 503, 504}
 MAX_RETRIES = 4
 
@@ -35,7 +35,7 @@ def get_json(url):
                 return response.json()
             if attempt == MAX_RETRIES:
                 response.raise_for_status()
-        time.sleep(2 ** attempt)
+        time.sleep(2**attempt)
 
 
 def get_cik(ticker):

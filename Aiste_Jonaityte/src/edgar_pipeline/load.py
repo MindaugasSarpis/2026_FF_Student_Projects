@@ -40,8 +40,7 @@ def create_tables(con):
 def write_clean_file(rows, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
-        for row in rows:
-            f.write(json.dumps(row, default=str) + "\n")
+        f.writelines(json.dumps(row, default=str) + "\n" for row in rows)
 
 
 def load_file(con, raw_path):
@@ -58,8 +57,14 @@ def load_file(con, raw_path):
 
     con.execute("BEGIN TRANSACTION")
     try:
-        con.execute("DELETE FROM raw_facts WHERE cik = ? AND ingest_date = ?", [cik, ingest_date])
-        con.execute("DELETE FROM rejected_facts WHERE cik = ? AND ingest_date = ?", [cik, ingest_date])
+        con.execute(
+            "DELETE FROM raw_facts WHERE cik = ? AND ingest_date = ?",
+            [cik, ingest_date],
+        )
+        con.execute(
+            "DELETE FROM rejected_facts WHERE cik = ? AND ingest_date = ?",
+            [cik, ingest_date],
+        )
         con.execute(
             "INSERT INTO raw_facts SELECT * FROM read_json(?, format = 'newline_delimited', columns = {"
             "cik: 'BIGINT', taxonomy: 'VARCHAR', concept: 'VARCHAR', unit: 'VARCHAR', "

@@ -5,19 +5,23 @@ def flatten_facts(facts):
         for concept, details in concepts.items():
             for unit, values in details["units"].items():
                 for v in values:
-                    rows.append({
-                        "cik": cik,
-                        "taxonomy": taxonomy,
-                        "concept": concept,
-                        "unit": unit,
-                        "period_start": v.get("start"),
-                        "period_end": v.get("end"),
-                        "value": v.get("val"),
-                        "accession_number": v.get("accn"),
-                        "form": v.get("form"),
-                        "filed_date": v.get("filed"),
-                    })
+                    rows.append(
+                        {
+                            "cik": cik,
+                            "taxonomy": taxonomy,
+                            "concept": concept,
+                            "unit": unit,
+                            "period_start": v.get("start"),
+                            "period_end": v.get("end"),
+                            "value": v.get("val"),
+                            "accession_number": v.get("accn"),
+                            "form": v.get("form"),
+                            "filed_date": v.get("filed"),
+                        }
+                    )
     return rows
+
+
 from pydantic import ValidationError
 
 from edgar_pipeline.models import FactRow

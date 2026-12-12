@@ -1,7 +1,7 @@
 feature,standardized_logit_coefficient
-three_month_tbill_rate,1.3412731095723898
-cpi_inflation_yoy,0.8466543511264798
-unemployment_change_yoy,0.45633580131528784
+three_month_tbill_rate,1.3412731095723895
+cpi_inflation_yoy,0.8466543511264797
+unemployment_change_yoy,0.456335801315288
 real_gdp_growth_yoy,0.11733009788381778
-real_gdp_growth_qoq_annualized,-0.02773875373789762
+real_gdp_growth_qoq_annualized,-0.027738753737897675
 unemployment_rate,-1.278389943119512

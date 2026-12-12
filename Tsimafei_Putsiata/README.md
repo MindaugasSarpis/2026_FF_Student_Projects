@@ -4,7 +4,7 @@ This project explores ways to improve Wordle guessing strategies. Its data-proce
 
 ## Word list
 
-The source lists are `data/raw/valid_guesses.csv` and `data/raw/valid_solutions.csv`. Both contain a `word` column with five-letter words. The older `data/raw/words.csv` list is no longer used.
+The source lists are `data/raw/valid_guesses.csv` and `data/raw/valid_solutions.csv`. Both contain a `word` column with five-letter words. The lists are sourced from the [Wordle Valid Words dataset on Kaggle](https://www.kaggle.com/datasets/bcruise/wordle-valid-words/code). The older `data/raw/words.csv` list is no longer used.
 
 ## Setup
 

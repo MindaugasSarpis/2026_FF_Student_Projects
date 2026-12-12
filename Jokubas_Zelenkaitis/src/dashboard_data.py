@@ -85,3 +85,29 @@ def latest_summary(data: pd.DataFrame) -> dict:
         "cpi_inflation_yoy": float(latest["cpi_inflation_yoy"]),
         "three_month_tbill_rate": float(latest["three_month_tbill_rate"]),
     }
+
+
+CURRENT_SNAPSHOT_PATH = DATA_DIR / "current_macro_snapshot.csv"
+CURRENT_GDP_PATH = DATA_DIR / "current_gdp_growth.csv"
+CURRENT_CPI_PATH = DATA_DIR / "current_cpi_monthly.csv"
+CURRENT_YIELDS_PATH = DATA_DIR / "current_treasury_yields.csv"
+CURRENT_CONCLUSIONS_PATH = DATA_DIR / "current_conclusions.json"
+
+def load_current_assets():
+    """Load the bundled, dated current-release snapshot and trend series.
+
+    These files work offline; they are not a live feed and are kept separate from
+    the 1959-2009 model-training panel.
+    """
+    paths = [CURRENT_SNAPSHOT_PATH, CURRENT_GDP_PATH, CURRENT_CPI_PATH, CURRENT_YIELDS_PATH, CURRENT_CONCLUSIONS_PATH]
+    missing = [str(p.relative_to(ROOT)) for p in paths if not p.exists()]
+    if missing:
+        raise FileNotFoundError("Current dashboard data files are missing: " + ", ".join(missing))
+    snapshot = pd.read_csv(CURRENT_SNAPSHOT_PATH)
+    gdp = pd.read_csv(CURRENT_GDP_PATH, parse_dates=["date"])
+    cpi = pd.read_csv(CURRENT_CPI_PATH)
+    yields = pd.read_csv(CURRENT_YIELDS_PATH, parse_dates=["date"])
+    conclusions = load_json(CURRENT_CONCLUSIONS_PATH, {})
+    if snapshot.empty or gdp.empty or cpi.empty or yields.empty:
+        raise ValueError("One or more current dashboard datasets are empty.")
+    return snapshot, gdp, cpi, yields, conclusions

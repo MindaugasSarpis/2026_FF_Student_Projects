@@ -1,36 +1,38 @@
-# Analysis walkthrough and dashboard guide
+# Analysis walkthrough
 
-## What the baseline project does
+## Research question
 
-The baseline research model uses quarterly macroeconomic indicators and NBER historical recession dates to predict a recession occurring in the next four quarters. See `src/run_analysis.py` for the full implementation and `results/analysis_report.md` for measured historical results and limitations.
+Can macroeconomic indicators help identify the risk of a U.S. recession? The project has two separate layers: a reproducible historical quarterly model and a recent-release dashboard. Their datasets are not merged because their frequencies, vintages and periods differ.
 
-## Expanded historical indicator set
+## Historical model
 
-The Streamlit dashboard derives and plots additional variables from columns already included in `data/us_macro_quarterly.csv`:
+- Unit: U.S. quarter.
+- Forecast horizon: the next four quarters (12 months).
+- Target: 1 when an NBER contraction occurs in any of the next four quarters.
+- Forecast quarters already in recession and incomplete future outcome windows are excluded.
+- Predictors: GDP growth, unemployment level/change, CPI inflation and 3-month Treasury bill rate.
+- Model: imputation + standardization + logistic regression.
+- Validation: chronological 80/20 split.
 
-- Real consumption growth year over year.
-- Real private investment growth year over year.
-- Real government spending growth year over year.
-- Real disposable personal income growth year over year.
-- M1 money growth year over year.
-- Real interest rate.
-- Population growth year over year.
+The stored holdout uses 33 observations from 1999 Q1 to 2007 Q4. ROC AUC is 0.855, average precision 0.704 and Brier score 0.181. At a 0.50 cutoff the model predicts no positive cases, so the threshold sensitivity table matters. These results are historical teaching results, not current model validation.
 
-These variables increase the breadth of the exploratory analysis. They are kept separate from the predictors in the committed baseline model, so the existing model metrics remain unchanged.
+## Recent current-release dashboard
 
-## Refreshing recent data
+The current-data CSV files are bundled so the graphs show data immediately without requiring a network connection:
 
-Run `python src/update_fred_data.py` or use the button on the dashboard's **Latest FRED data** page. The updater downloads ten FRED series into `data/fred_extended_monthly.csv`. It records the retrieval timestamp and coverage in `data/fred_refresh_metadata.json`.
+- `data/current_gdp_growth.csv`: BEA real GDP growth, 2025 Q2–2026 Q3.
+- `data/current_cpi_monthly.csv`: BLS monthly CPI changes, Dec 2025–Nov 2026.
+- `data/current_treasury_yields.csv`: Federal Reserve H.15 3-month, 2-year and 10-year yields, Dec 4–10, 2026.
+- `data/current_macro_snapshot.csv`: selected labor, CPI, retail sales, policy-rate and interest-rate observations with source and release dates.
 
-The extended dataset is monthly, whereas the baseline training data are quarterly. The two data products are intentionally shown separately. The FRED dataset is refreshed from public FRED CSV endpoints and requires internet access at refresh time.
+Current values are a dated snapshot, not one synchronous panel. The latest GDP observation is 2026 Q3; unemployment and CPI are November; retail sales are October; Treasury yields are through Dec 10.
 
-## Starting the local dashboard
+## Conclusion and qualitative 2027 scenarios
 
-From the project root:
+The most recent sourced releases support continued expansion as the baseline, but persistent inflation, the December 9 Fed rate hike and weak November payroll change are downside risks. The downside scenario strengthens if labor-market weakness broadens and the yield curve flattens or inverts. The upside scenario depends on resilient consumption, investment and easing inflation.
 
-```bash
-pip install -r requirements.txt
-streamlit run app.py
-```
+Do not present a numeric 2027 recession probability from the historical logistic model: its training data stop in 2009 Q3 and it has not been revalidated on current data. See `results/current_conclusions.md` for the concise conclusions and references.
 
-Open `http://localhost:8501` in your browser. The app is local to your computer. It is not deployed publicly.
+## Reproducibility
+
+Run `python src/run_analysis.py` to reproduce the historical model; run `python src/generate_current_figures.py` to regenerate the four current-data PNGs; run `python -m unittest discover -s tests -v` to run the test suite. Start the website with `streamlit run app.py`.

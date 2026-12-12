@@ -1,34 +1,23 @@
-# Can We See a Recession Coming? — Economic Crisis Prediction Dashboard
+# Economic Crisis Prediction — Local Dashboard
 
-## Project summary
+## Research question
 
-This project explores whether U.S. macroeconomic indicators can help identify elevated recession risk. It combines a reproducible historical logistic-regression exercise with a simple local website for exploring economic indicators and model diagnostics.
+Can macroeconomic indicators help identify the risk of a U.S. recession? This project combines (1) a historical logistic-regression experiment and (2) a small local dashboard with a separately sourced snapshot of recent U.S. economic releases.
 
-**Research question:** Can quarterly U.S. macroeconomic indicators predict an NBER-dated recession occurring in the following four quarters (12 months)?
+This is a student research project, not an official economic forecast or an investment tool.
 
-The project is a teaching exercise, not an official recession forecast or investment tool.
+## Why the dashboard is now populated
 
-## What is included
+The app no longer relies on clicking a refresh button just to see data. The ZIP/repository includes the CSV files used by each current chart. The app loads those files locally, so the charts appear offline as soon as the dependencies are installed.
 
-- **Historical data:** 203 quarterly observations from 1959 Q1 to 2009 Q3, with GDP, consumption, investment, government spending, disposable income, CPI, M1, Treasury bill rate, unemployment, population, inflation and real interest rate.
-- **Additional derived indicators:** GDP, consumption, investment, government spending, disposable income, M1 and population growth rates; unemployment changes; CPI inflation; and the real interest rate.
-- **Optional expanded recent dataset:** a downloader for ten monthly FRED series, including unemployment, CPI, industrial production, policy rates, the yield-curve spread, payroll employment, M2, retail sales and the NBER-based recession indicator.
-- **Prediction analysis:** logistic regression, chronological holdout evaluation, threshold sensitivity and seven output figures.
-- **Local website:** an interactive Streamlit dashboard with overview cards, interactive charts, model diagnostics, CSV downloads and an optional FRED data refresh button.
+There are two deliberately separate data windows:
 
-## Important data coverage note
+- **Historical modelling sample:** 203 quarterly observations from 1959 Q1 to 2009 Q3 (`data/us_macro_quarterly.csv`) with NBER recession dates (`data/nber_recession_dates.csv`).
+- **Recent economic snapshot:** selected official releases available by 13 December 2026. These include GDP through 2026 Q3, CPI through November 2026, employment through November 2026, retail sales through October 2026 and Treasury yields through 10 December 2026.
 
-The bundled quarterly teaching dataset ends at **2009 Q3**. It is not a current dataset and does not include the 2020 or later macroeconomic observations. The NBER chronology file includes the February–April 2020 recession dates, but that does not create missing quarterly macroeconomic observations.
+The recent snapshot is not a continuous, synchronized real-time panel. Each chart/table labels its observation period and source release date.
 
-To obtain more recent observations, use the dashboard's **Latest FRED data** page and click **Download / refresh latest FRED data**, or run:
-
-```bash
-python src/update_fred_data.py
-```
-
-This downloads `data/fred_extended_monthly.csv` and writes `data/fred_refresh_metadata.json`. It requires an internet connection and does not require an API key. The expanded monthly series are shown separately in the dashboard; they are not silently merged into or used to retrain the historical quarterly model. This separation avoids mixing different frequencies and data vintages.
-
-## Folder structure
+## Project contents
 
 ```text
 Name_Lastname/
@@ -41,20 +30,32 @@ Name_Lastname/
 ├── data/
 │   ├── SOURCES.md
 │   ├── us_macro_quarterly.csv
-│   └── nber_recession_dates.csv
+│   ├── nber_recession_dates.csv
+│   ├── current_macro_snapshot.csv
+│   ├── current_gdp_growth.csv
+│   ├── current_cpi_monthly.csv
+│   ├── current_treasury_yields.csv
+│   └── current_conclusions.json
 ├── notebooks/
 │   └── analysis_walkthrough.md
 ├── src/
 │   ├── dashboard_data.py
 │   ├── download_data.py
+│   ├── generate_current_figures.py
 │   ├── run_analysis.py
 │   └── update_fred_data.py
 ├── tests/
 │   ├── test_analysis.py
-│   └── test_dashboard_data.py
+│   ├── test_dashboard_data.py
+│   └── test_current_dashboard_assets.py
 └── results/
-    ├── seven PNG figures
+    ├── 01–07 historical/model figures (.png)
+    ├── 08_current_gdp_growth.png
+    ├── 09_current_cpi_monthly_change.png
+    ├── 10_current_treasury_yields.png
+    ├── 11_current_yield_spread.png
     ├── analysis_report.md
+    ├── current_conclusions.md
     ├── metrics.json
     ├── test_predictions.csv
     ├── model_coefficients.csv
@@ -62,9 +63,9 @@ Name_Lastname/
     └── threshold_sensitivity.csv
 ```
 
-## Run the analysis
+## Run the dashboard locally
 
-Use Python 3.10 or newer.
+Python 3.10 or newer is recommended.
 
 ### Windows PowerShell
 
@@ -73,9 +74,10 @@ py -3 -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-python src/run_analysis.py
-python -m unittest discover -s tests -v
+streamlit run app.py
 ```
+
+Or double-click `run_dashboard.bat`.
 
 ### macOS / Linux
 
@@ -84,67 +86,51 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-python src/run_analysis.py
-python -m unittest discover -s tests -v
-```
-
-The analysis reads the bundled data and writes charts and metrics into `results/`.
-
-## Run the local website
-
-After installing requirements, from the project root run:
-
-```bash
 streamlit run app.py
 ```
 
-Streamlit will start a local server and normally open the dashboard in your browser at:
+Or run `./run_dashboard.sh`.
 
-`http://localhost:8501`
-
-On Windows, you can alternatively double-click `run_dashboard.bat`. It creates a virtual environment if needed, installs dependencies and starts the dashboard. On macOS/Linux, run `./run_dashboard.sh`.
-
-The website runs on your own computer. It does not publish the dashboard to the internet. The historical pages work offline; only the optional FRED refresh requires an internet connection.
+The browser opens at `http://localhost:8501`. The site runs on your computer; it is not publicly hosted.
 
 ## Dashboard pages
 
-1. **Overview:** historical GDP growth, recession shading, latest bundled values, and growth in consumption, investment, government spending and disposable income.
-2. **Economic indicators:** choose and compare up to 13 derived/observed quarterly indicators and download the table as CSV.
-3. **Model performance:** holdout metrics, predicted probabilities, coefficients, threshold sensitivity and test predictions.
-4. **Latest FRED data:** optional download and interactive plots for ten monthly indicators. The downloaded data is cached locally.
-5. **About & sources:** methodology, data definitions and source links.
+1. **Overview:** latest available GDP, unemployment, CPI, yield spread and Fed target-rate indicators; two populated charts; concise supporting and warning signals.
+2. **Current indicators:** recent GDP and CPI charts, Treasury yields and the 10-year/2-year spread, a sourced data table, and downloadable CSV files.
+3. **Historical data:** compare up to 13 derived quarterly indicators across 1959 Q1–2009 Q3, with NBER recession shading.
+4. **Model & predictions:** chronological holdout metrics, historical predicted-versus-realized risk, model coefficients, threshold sensitivity and qualitative 2027 scenarios.
+5. **About & sources:** methodology, data vintages, references and limitations.
 
-## Model design
+## Current-data conclusions and scenarios
 
-- Unit of analysis: U.S. quarter.
-- Forecast origin: quarter t.
-- Target: 1 if an NBER-dated recession occurs in any of the following four quarters; 0 otherwise.
+See `results/current_conclusions.md` or the **Model & predictions** page. In brief, the latest sourced indicators favour continued expansion over an immediate recession, but inflation, recent Fed tightening and soft November payrolls are downside risks. Three 2027 scenarios (baseline, downside and upside) are provided, with their evidence and uncertainty stated.
+
+**No current numerical recession probability is claimed.** The stored logistic-regression model uses the old 1959–2009 quarterly sample and has not been retrained or validated on 2026 data. A numeric 2027 probability from that model would be misleading.
+
+## Historical model design and measured results
+
+- Forecast origin: quarter *t*.
+- Target: whether an NBER-dated recession occurs in any of the following four quarters.
 - Forecast origins already in recession are excluded.
-- The final four quarters are excluded because their complete forward outcome is not known in the bundled sample.
-- Predictors in the original fitted model: annualized quarterly real GDP growth, year-on-year GDP growth, unemployment rate, year-on-year unemployment change, year-on-year CPI inflation and the 3-month Treasury bill rate.
-- A chronological 80/20 split is used; observations are not randomly shuffled.
-- The model pipeline imputes missing values, standardizes predictors and fits logistic regression using the training portion only.
+- Predictors: annualized quarterly real GDP growth, year-on-year GDP growth, unemployment rate, year-on-year unemployment change, year-on-year CPI inflation and 3-month Treasury bill rate.
+- Chronological 80/20 split; rows are not shuffled.
 
-Additional quarterly variables are explored in the website but are not added to the stored baseline model. The optional monthly FRED dataset is also kept separate from the training dataset. This makes the original evaluation results reproducible and avoids claiming that refreshed monthly data have been used to refit a quarterly model.
+The test window is 1999 Q1–2007 Q4 (33 observations, 8 positive forward recession windows). The stored results are ROC AUC 0.855, average precision 0.704, and Brier score 0.181. The prior-rate benchmark average precision is 0.242 and Brier score 0.192. At the conventional 0.50 threshold the model predicts no positive test cases; therefore it misses the recession-warning windows. Interpret the metrics cautiously because the holdout is small and the data are revised historical values.
 
-## Stored baseline results
+## Regenerate outputs and run tests
 
-The committed `results/metrics.json` and `results/analysis_report.md` describe the baseline run using the bundled sample. The evaluation window is 1999 Q1–2007 Q4 with 33 observations, 8 positive forward recession windows, ROC AUC 0.855, average precision 0.704 and Brier score 0.181. The 0.50 threshold misses all positive cases in this test set; see `threshold_sensitivity.csv` for the trade-off at other fixed thresholds.
+```bash
+python src/run_analysis.py
+python src/generate_current_figures.py
+python -m unittest discover -s tests -v
+```
 
-These metrics are based on a small historical sample with revised data. They should not be presented as evidence of current predictive accuracy.
+The unit tests verify historical data/labels, current snapshot values, source links, chart inputs and generated current chart files.
+
+## Optional wider FRED download
+
+`python src/update_fred_data.py` downloads a broader monthly set of FRED series when an internet connection is available. It writes `data/fred_extended_monthly.csv` and `data/fred_refresh_metadata.json`. This optional dataset is separate from both the historical quarterly model and the bundled current-release snapshot. It does not automatically retrain the historical model.
 
 ## References
 
-- Statsmodels macrodata documentation: https://www.statsmodels.org/stable/datasets/generated/macrodata.html
-- NBER Business Cycle Dating: https://www.nber.org/research/business-cycle-dating
-- FRED: https://fred.stlouisfed.org/
-- Series details and definitions are listed in `data/SOURCES.md`.
-
-## Before submitting
-
-1. Rename the outer folder using the course's `Name_Lastname` ASCII naming rule.
-2. Keep the whole project folder inside your own fork of `2026_FF_Student_Projects`.
-3. Run the analysis and tests on your computer.
-4. Start the dashboard and check that all pages load.
-5. Optionally refresh the FRED monthly data and include the downloaded CSV and metadata if you want to commit that snapshot. Do not commit credentials.
-6. Commit and push only your student folder, then update the existing pull request or open a new one as instructed by the lecturer. If you have refreshed FRED data, decide whether to commit `data/fred_extended_monthly.csv` and `data/fred_refresh_metadata.json` as a reproducible snapshot.
+Full data provenance and source URLs are in `data/SOURCES.md`. Key sources include Statsmodels/FRED historical macrodata, NBER business-cycle dates, BEA GDP, BLS CPI and employment releases, the Federal Reserve H.15 and FOMC statements, and U.S. Census retail sales.

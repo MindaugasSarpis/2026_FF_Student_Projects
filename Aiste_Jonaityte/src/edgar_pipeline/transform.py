@@ -37,10 +37,50 @@ FROM (
 WHERE version_rank = 1
 """
 
+METRICS_SQL = """
+CREATE OR REPLACE TABLE financial_metrics AS
+WITH concept_map (metric, concept, priority) AS (
+    VALUES
+        ('revenue', 'Revenues', 1),
+        ('revenue', 'RevenueFromContractWithCustomerExcludingAssessedTax', 2),
+        ('revenue', 'SalesRevenueNet', 3),
+        ('revenue', 'RevenuesNetOfInterestExpense', 4),
+        ('net_income', 'NetIncomeLoss', 1),
+        ('operating_income', 'OperatingIncomeLoss', 1),
+        ('total_assets', 'Assets', 1),
+        ('total_liabilities', 'Liabilities', 1),
+        ('stockholders_equity', 'StockholdersEquity', 1),
+        ('cash', 'CashAndCashEquivalentsAtCarryingValue', 1),
+        ('operating_cash_flow', 'NetCashProvidedByUsedInOperatingActivities', 1)
+)
+SELECT
+    f.cik,
+    m.metric,
+    f.period_type,
+    f.period_start,
+    f.period_end,
+    f.value,
+    f.concept AS source_concept,
+    f.form,
+    f.filed_date,
+    f.was_revised
+FROM clean_facts AS f
+JOIN concept_map AS m ON f.concept = m.concept
+WHERE f.taxonomy = 'us-gaap'
+  AND f.unit = 'USD'
+  AND f.period_type IN ('annual', 'quarterly', 'instant')
+QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY f.cik, m.metric, f.period_start, f.period_end
+    ORDER BY m.priority
+) = 1
+"""
+
 
 def transform():
     con = duckdb.connect(DB_PATH)
     con.execute(CLEAN_FACTS_SQL)
-    count = con.execute("SELECT COUNT(*) FROM clean_facts").fetchone()[0]
-    print(f"clean_facts: {count} rows")
+    con.execute(METRICS_SQL)
+    for table in ["clean_facts", "financial_metrics"]:
+        count = con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+        print(f"{table}: {count} rows")
     con.close()

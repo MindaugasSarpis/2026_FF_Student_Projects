@@ -3,7 +3,7 @@
 Hard swim sessions, morning practices, HRV and heart rate during sleep, from one year of my own Oura Ring data (29 November 2025 to 5 December 2026).
 
 - **One-page report:** [`results/report.md`](results/report.md)
-- **Video (25 s):** [`project_video.mp4`](project_video.mp4)
+- **Video (36 s):** [`project_video.mp4`](project_video.mp4)
 - **Figures:** [`results/figures/`](results/figures/)
 
 ## Questions
@@ -155,7 +155,7 @@ Povilas_Slizius/
 ├── environment.yml            the same for conda
 ├── .gitignore                 what git never uploads (.env, data/processed/, …)
 ├── .env.example               blank template for the Oura app keys
-├── project_video.mp4          the 25-second video
+├── project_video.mp4          the 36-second video
 │
 ├── data/
 │   ├── oura/                  reduced Oura data, made by reduce.py (committed)

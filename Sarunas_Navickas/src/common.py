@@ -529,3 +529,4 @@ def load_delay_causes(data_dir=DATA_DIR):
         ert, _ = _clean_ert(ert)
         out["ert"] = _group_minutes(ert, "ENTITY_NAME", "DLY_ERT_1", "DLY_ERT")
     return out
+

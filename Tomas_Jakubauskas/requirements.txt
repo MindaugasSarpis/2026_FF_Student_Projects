@@ -1,1 +1,9 @@
-
+huggingface_hub
+ipywidgets
+numpy
+pandas
+pillow
+plotly
+requests
+scipy
+pyarrow

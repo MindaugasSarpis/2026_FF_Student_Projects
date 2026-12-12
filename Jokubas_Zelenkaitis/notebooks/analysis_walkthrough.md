@@ -1,41 +1,36 @@
-# Guided analysis walkthrough
+# Analysis walkthrough and dashboard guide
 
-This walkthrough explains how to reproduce and discuss the analysis. Run the code with `python src/run_analysis.py`; all file paths are resolved relative to the project root.
+## What the baseline project does
 
-## A. Understand the source data
+The baseline research model uses quarterly macroeconomic indicators and NBER historical recession dates to predict a recession occurring in the next four quarters. See `src/run_analysis.py` for the full implementation and `results/analysis_report.md` for measured historical results and limitations.
 
-`data/us_macro_quarterly.csv` contains the 203 quarterly macro observations documented in the Statsmodels macrodata dataset (1959Q1–2009Q3). It includes real GDP, CPI, unemployment and the three-month Treasury bill rate. The file is bundled into the repository, so the project is not dependent on a live API or secret key.
+## Expanded historical indicator set
 
-`data/nber_recession_dates.csv` contains official NBER peak and trough months covering the sample. The NBER's convention is used: the peak month is the last month of expansion, so the contraction begins in the following month and includes the trough month.
+The Streamlit dashboard derives and plots additional variables from columns already included in `data/us_macro_quarterly.csv`:
 
-## B. Define the research target before fitting the model
+- Real consumption growth year over year.
+- Real private investment growth year over year.
+- Real government spending growth year over year.
+- Real disposable personal income growth year over year.
+- M1 money growth year over year.
+- Real interest rate.
+- Population growth year over year.
 
-For quarter t, the model asks whether an NBER recession occurs in any of t+1, t+2, t+3 or t+4. Forecast origins already in recession are removed. The last four quarterly rows are removed because their complete forward outcome is unknown. This is a genuine forward-looking label, not a same-quarter recession detector.
+These variables increase the breadth of the exploratory analysis. They are kept separate from the predictors in the committed baseline model, so the existing model metrics remain unchanged.
 
-## C. Engineer predictors
+## Refreshing recent data
 
-- Annualized q/q real GDP growth: 400 times the log difference of real GDP.
-- y/y real GDP growth: 100 times the log ratio over four quarters.
-- unemployment level and one-year change.
-- CPI inflation y/y, computed from the CPI index over four quarters.
-- 3-month Treasury bill rate.
+Run `python src/update_fred_data.py` or use the button on the dashboard's **Latest FRED data** page. The updater downloads ten FRED series into `data/fred_extended_monthly.csv`. It records the retrieval timestamp and coverage in `data/fred_refresh_metadata.json`.
 
-All lagged transformations use current and past quarters only. The target is constructed separately from future NBER flags.
+The extended dataset is monthly, whereas the baseline training data are quarterly. The two data products are intentionally shown separately. The FRED dataset is refreshed from public FRED CSV endpoints and requires internet access at refresh time.
 
-## D. Train and evaluate without random shuffling
+## Starting the local dashboard
 
-Rows are chronological. The earliest 80% go to training; the latest 20% are held out. The median imputer, standard scaler and logistic regression are inside one scikit-learn pipeline, so learned preprocessing parameters come only from training data. A prior-probability classifier serves as a simple baseline.
+From the project root:
 
-## E. Discuss the seven figures
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
 
-1. GDP growth and recession bars: relate the contractions to declining activity.
-2. Macro indicators: assess unemployment, inflation and rates around recessions.
-3. ROC: assess ranking quality across possible classification thresholds.
-4. Precision-recall: assess positive-class detection in the context of event prevalence.
-5. Holdout risk: inspect whether higher model probabilities align with positive forward windows.
-6. Confusion matrix: quantify false alarms and missed recession windows at 0.50.
-7. Coefficients: interpret the direction of conditional associations after predictor standardisation.
-
-## F. What the model cannot claim
-
-It cannot forecast the present. The data stop at 2009Q3, are revised historical series, and omit publication delays. The model therefore demonstrates a reproducible historical analysis process, not a live economic crisis warning service.
+Open `http://localhost:8501` in your browser. The app is local to your computer. It is not deployed publicly.

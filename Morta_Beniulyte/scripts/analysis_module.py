@@ -126,6 +126,6 @@ def make_summary(paths_json, names_json):
          for sample in list(names_json["Sample"].keys()):
             if sample != CONFIG["CNTRL_SAMPLE"]:
                 summary[sample] = {}
-            for gene in names_json["Genes"]:
-                summary[sample][gene] = {}
+                for gene in names_json["Genes"]:
+                    summary[sample][gene] = {}
     return summary

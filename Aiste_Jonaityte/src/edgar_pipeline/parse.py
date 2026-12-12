@@ -18,3 +18,17 @@ def flatten_facts(facts):
                         "filed_date": v.get("filed"),
                     })
     return rows
+from pydantic import ValidationError
+
+from edgar_pipeline.models import FactRow
+
+
+def validate_rows(rows):
+    valid = []
+    rejected = []
+    for row in rows:
+        try:
+            valid.append(FactRow(**row).model_dump())
+        except ValidationError as error:
+            rejected.append({"row": row, "error": str(error)})
+    return valid, rejected

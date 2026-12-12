@@ -53,7 +53,7 @@ if answer in ("y", "yes"):
 
                                 for sample in list(deldel_Ct_table.keys()):
                                         for gene in list(deldel_Ct_table[sample].keys()):
-                                                summary[sample][gene][rep] = deldel_Ct_table[sample][gene]
+                                                summary[experiment][sample][gene][rep] = deldel_Ct_table[sample][gene]
                                         
                                 
 

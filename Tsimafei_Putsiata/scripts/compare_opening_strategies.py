@@ -1,30 +1,20 @@
 from collections import Counter
-from pathlib import Path
 
 import pandas as pd
 
+from word_lists import (
+    PROCESSED_DIR,
+    VALID_GUESSES_FILE,
+    VALID_SOLUTIONS_FILE,
+    load_word_list,
+)
 
-ROOT = Path(__file__).resolve().parent.parent
-PROCESSED_DIR = ROOT / 'data/processed'
-ANSWERS_FILE = PROCESSED_DIR / 'possible_answers.csv'
 OUTPUT_FILE = PROCESSED_DIR / 'opening_strategy_rankings.csv'
 
 
 def main():
-    if not ANSWERS_FILE.is_file():
-        raise FileNotFoundError(f'Candidate list not found: {ANSWERS_FILE}. Run scripts/sort.py first.')
-
-    answer_frame = pd.read_csv(ANSWERS_FILE)
-    if 'word' not in answer_frame.columns:
-        raise ValueError(f'{ANSWERS_FILE} must contain a "word" column')
-
-    answers = answer_frame['word'].dropna().astype(str).tolist()
-    if not answers:
-        raise ValueError(f'No candidate words found in {ANSWERS_FILE}')
-    if any(len(word) != 5 or not word.isalpha() or not word.islower() for word in answers):
-        raise ValueError('Candidate words must contain exactly five lowercase letters')
-    if len(set(answers)) != len(answers):
-        raise ValueError('Candidate word list must not contain duplicates')
+    guesses = load_word_list(VALID_GUESSES_FILE)
+    answers = load_word_list(VALID_SOLUTIONS_FILE)
 
     answer_letter_sets = [set(word) for word in answers]
     answer_count = len(answers)
@@ -40,7 +30,7 @@ def main():
     )
 
     rows = []
-    for guess in answers:
+    for guess in guesses:
         guess_letters = set(guess)
         covered_answers = sum(bool(guess_letters & letters) for letters in answer_letter_sets)
         expected_distinct_hits = sum(
@@ -80,7 +70,10 @@ def main():
 
     best_coverage = coverage_order.iloc[0]
     best_position = position_order.iloc[0]
-    print(f'Evaluated {answer_count} possible opening guesses against {answer_count} candidate answers.')
+    print(
+        f'Evaluated {len(guesses)} valid opening guesses against '
+        f'{answer_count} possible solutions.'
+    )
     print('\nTop 10 for expected distinct-letter hits:')
     print(coverage_order.head(10)[[
         'guess', 'unique_letters', 'answers_covered', 'expected_distinct_letter_hits',
@@ -98,13 +91,13 @@ def main():
         f'({independent_best_score:.3f} expected position matches).'
     )
     print(
-        f'Best valid candidate guess for position matches: {best_position["guess"]} '
+        f'Best valid guess for position matches: {best_position["guess"]} '
         f'({best_position["expected_position_matches"]:.3f}).'
     )
     print(
         f'Best coverage guess: {best_coverage["guess"]} '
         f'({best_coverage["expected_distinct_letter_hits"]:.3f} distinct hits on average; '
-        f'covers {best_coverage["answer_coverage_pct"]:.1f}% of candidates).'
+        f'covers {best_coverage["answer_coverage_pct"]:.1f}% of solutions).'
     )
     print(f'\nFull rankings saved to {OUTPUT_FILE}')
 

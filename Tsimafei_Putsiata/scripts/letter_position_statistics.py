@@ -1,12 +1,10 @@
 import string
-from pathlib import Path
 
 import pandas as pd
 
+from word_lists import PROCESSED_DIR
 
-root = Path(__file__).resolve().parent.parent
-processed_dir = root / 'data/processed'
-letters_file = processed_dir / 'possible_answers_by_position.csv'
+letters_file = PROCESSED_DIR / 'valid_solutions_by_position.csv'
 letters = pd.read_csv(letters_file)
 total_words = len(letters)
 
@@ -31,7 +29,7 @@ statistics = statistics.sort_values(
     ascending=[True, False, True],
 )
 
-output_file = processed_dir / 'letter_position_statistics.csv'
+output_file = PROCESSED_DIR / 'letter_position_statistics.csv'
 statistics.to_csv(output_file, index=False, float_format='%.2f')
 
 print(statistics.to_string(index=False, formatters={'percentage': '{:.2f}%'.format}))

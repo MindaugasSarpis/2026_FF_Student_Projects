@@ -1,10 +1,10 @@
 import csv
 import html
 from collections import defaultdict
-from pathlib import Path
+
+from word_lists import ROOT, VALID_GUESSES_FILE, VALID_SOLUTIONS_FILE, load_word_list
 
 
-ROOT = Path(__file__).resolve().parent.parent
 RESULTS_DIR = ROOT / 'results'
 STATS_FILE = ROOT / 'data/processed/letter_position_statistics.csv'
 RANKINGS_FILE = ROOT / 'data/processed/opening_strategy_rankings.csv'
@@ -51,7 +51,7 @@ def load_statistics():
     return statistics, total_words
 
 
-def load_strategy_rankings(total_words):
+def load_strategy_rankings(valid_guesses):
     with RANKINGS_FILE.open(newline='', encoding='utf-8') as file:
         reader = csv.DictReader(file)
         expected_columns = {
@@ -68,13 +68,18 @@ def load_strategy_rankings(total_words):
 
         rankings = list(reader)
 
-    if len(rankings) != total_words:
+    if len(rankings) != len(valid_guesses):
         raise ValueError(
-            f'{RANKINGS_FILE} contains {len(rankings)} guesses, but statistics cover '
-            f'{total_words} candidate words. Run scripts/compare_opening_strategies.py again.'
+            f'{RANKINGS_FILE} contains {len(rankings)} guesses, but the valid guess list '
+            f'contains {len(valid_guesses)} words. Run scripts/compare_opening_strategies.py again.'
         )
     if len({row['guess'] for row in rankings}) != len(rankings):
         raise ValueError(f'{RANKINGS_FILE} contains duplicate guesses')
+    if {row['guess'] for row in rankings} != set(valid_guesses):
+        raise ValueError(
+            f'{RANKINGS_FILE} does not match {VALID_GUESSES_FILE}. '
+            'Run scripts/compare_opening_strategies.py again.'
+        )
 
     for row in rankings:
         row['coverage_rank'] = int(row['coverage_rank'])
@@ -127,7 +132,7 @@ def render_strategy_slide(statistics, rankings, total_words):
         '<section class="slide strategy-slide"><div class="slide-content">'
         '<p class="eyebrow">OPENING GUESS COMPARISON</p>'
         '<h2>What makes a strong opener?</h2>'
-        '<p class="slide-intro">Two useful heuristics rank the same candidate list in different ways.</p>'
+        '<p class="slide-intro">Two useful heuristics compare allowed guesses against the possible solutions.</p>'
         '<div class="strategy-highlights">'
         f'<div><span>BEST LETTER COVERAGE</span><strong>{html.escape(best_coverage["guess"].upper())}</strong>'
         f'<p>{best_coverage["expected_distinct_letter_hits"]:.3f} distinct hits per answer · '
@@ -155,8 +160,8 @@ def render_strategy_slide(statistics, rankings, total_words):
         '<p class="strategy-baseline"><strong>Independent position-wise best:</strong> '
         f'{html.escape(best_letters.upper())} · {independent_matches:.3f} expected position matches. '
         'Each letter is the most common in that position, but the resulting pattern is not necessarily a valid word.</p>'
-        '<p class="strategy-caveat">Scores use this project’s candidate list as both possible answers and allowed guesses; '
-        'they are not official Wordle strategy scores.</p>'
+        '<p class="strategy-caveat">Scores use this project’s valid solutions as the answer set and valid guesses as the '
+        'guess set; they are not official Wordle strategy scores.</p>'
         '</div></section>'
     )
 
@@ -214,7 +219,7 @@ def render_position_slide(position, rows, total_words):
         f'<h2>Letter {position}</h2>'
         f'<p class="slide-intro">The most common letter is '
         f'<strong>{html.escape(top_letter["letter"].upper())}</strong>, appearing in '
-        f'{top_letter["count"]} of {total_words} candidate words '
+        f'{top_letter["count"]} of {total_words} possible solutions '
         f'({top_letter["percentage"]:.1f}%).</p>'
         f'<div class="top-five">{render_top_five_cards(rows)}</div>'
         '<div class="chart-heading"><h3>Top 10 letters</h3>'
@@ -228,7 +233,7 @@ def render_deck(statistics, rankings, total_words):
     overview = ''.join(
         f'<div class="overview-item"><span class="overview-position">POSITION {position}</span>'
         f'<strong>{html.escape(rows[0]["letter"].upper())}</strong>'
-        f'<span>{rows[0]["percentage"]:.1f}% of words</span></div>'
+        f'<span>{rows[0]["percentage"]:.1f}% of solutions</span></div>'
         for position, rows in sorted(statistics.items())
     )
     finding_buttons = ''.join(
@@ -243,7 +248,7 @@ def render_deck(statistics, rankings, total_words):
     slides = [
         '<section class="slide cover-slide"><div class="cover-content">'
         '<h1>Every position<br><span>has a pattern.</span></h1>'
-        f'<p class="cover-intro">Letter patterns across {total_words:,} five-letter candidates.</p>'
+        f'<p class="cover-intro">Letter patterns across {total_words:,} possible five-letter solutions.</p>'
         f'<div class="overview">{overview}</div>'
         '</div></section>'
     ]
@@ -395,8 +400,16 @@ deck.addEventListener('scroll', () => {{
 
 
 if __name__ == '__main__':
+    solutions = load_word_list(VALID_SOLUTIONS_FILE)
+    valid_guesses = load_word_list(VALID_GUESSES_FILE)
     data, word_count = load_statistics()
-    rankings = load_strategy_rankings(word_count)
+    if word_count != len(solutions):
+        raise ValueError(
+            f'Letter statistics cover {word_count} words, but {VALID_SOLUTIONS_FILE} '
+            f'contains {len(solutions)} solutions. Run scripts/sort.py and '
+            'scripts/letter_position_statistics.py again.'
+        )
+    rankings = load_strategy_rankings(valid_guesses)
     RESULTS_DIR.mkdir(exist_ok=True)
     OUTPUT_FILE.write_text(render_deck(data, rankings, word_count), encoding='utf-8')
     print(f'Visual deck saved to {OUTPUT_FILE.relative_to(ROOT)}')

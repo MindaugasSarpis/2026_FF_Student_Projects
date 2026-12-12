@@ -1,30 +1,23 @@
-from pathlib import Path
-
 import pandas as pd
 
-
-root = Path(__file__).resolve().parent.parent
-processed_dir = root / 'data/processed'
-processed_dir.mkdir(parents=True, exist_ok=True)
-
-# Reading the data from the CSV file
-df = pd.read_csv(root / 'data/raw/words.csv')
-
-# Dropping empty rows, duplicates, removing empty spaces and converting to lowercase
-df = df.dropna(subset=['word'])
-df['word'] = df['word'].astype(str).str.strip().str.lower()
-df = df.drop_duplicates(subset=['word'])
+from word_lists import (
+    PROCESSED_DIR,
+    VALID_GUESSES_FILE,
+    VALID_SOLUTIONS_FILE,
+    load_word_list,
+)
 
 
-five = df[df['word'].str.fullmatch(r'[a-z]{5}')]
+valid_guesses = load_word_list(VALID_GUESSES_FILE)
+valid_solutions = load_word_list(VALID_SOLUTIONS_FILE)
+PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
-five.to_csv(processed_dir / 'possible_answers.csv', index=False)
-
+letters_file = PROCESSED_DIR / 'valid_solutions_by_position.csv'
 letters = pd.DataFrame(
-    five['word'].map(list).tolist(),
+    [list(word) for word in valid_solutions],
     columns=range(1, 6),
 )
-letters.to_csv(processed_dir / 'possible_answers_by_position.csv', index=False)
+letters.to_csv(letters_file, index=False)
 
-print(len(five), f'possible answers have been saved to {processed_dir / "possible_answers.csv"}')
-print(f'Letter positions have been saved to {processed_dir / "possible_answers_by_position.csv"}')
+print(f'Validated {len(valid_guesses)} valid guesses and {len(valid_solutions)} valid solutions.')
+print(f'Solution letter positions have been saved to {letters_file}')

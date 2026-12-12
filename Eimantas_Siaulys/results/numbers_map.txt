@@ -1,0 +1,32 @@
+Feed: data/raw/gtfs_vilnius_live.zip (covers 2026-03-23 to 2027-12-01), week of 2026-12-07
+Destination: VU Faculty of Physics (Saulėtekio al. 9, III rūmai), arrive by 09:00
+Minutes to allow = arrival deadline minus the latest time you can be at the stop and still make it.
+Stops in feed: 1543; reachable within 4 h on all weekdays: 1543; inside the city map area: 1303; outside it (suburban lines): 240
+City stops (map area): median 51 min (16-84 percentile over stops: 34-73 min), n = 1303
+    within 15 min: 2%, within 30 min: 12%, within 45 min: 36%, within 60 min: 68%
+All stops incl. suburban lines: median 56 min (16-84 percentile over stops: 35-82 min), n = 1543
+    within 15 min: 2%, within 30 min: 10%, within 45 min: 31%, within 60 min: 59%
+  monday    city median  50.9 min, city stops within 30 min: 162
+  tuesday   city median  50.9 min, city stops within 30 min: 162
+  wednesday city median  50.9 min, city stops within 30 min: 162
+  thursday  city median  50.9 min, city stops within 30 min: 162
+  friday    city median  50.9 min, city stops within 30 min: 162
+Stops whose travel time differs between weekdays: 0 of 1543; largest difference 0 min
+Slowest five stops: S.b. „Pavasaris“ 180 min; S.b. „Pavasaris“ 179 min; Bratoniškės 179 min; Bratoniškės 178 min; Liepynės kapinės 178 min
+
+Neighbourhoods (stop named after it; minutes; vehicles used, 2 = one change):
+  Antakalnis: 18 min, 1 vehicle(s)
+  Žirmūnai: 20 min, 1 vehicle(s)
+  Centras: 35 min, 1 vehicle(s)
+  Šeškinė: 35 min, 1 vehicle(s)
+  Justiniškės: 38 min, 1 vehicle(s)
+  Santariškės: 39 min, 2 vehicle(s)
+  Karoliniškės: 45 min, 2 vehicle(s)
+  Žvėrynas: 46 min, 2 vehicle(s)
+  Stotis (station): 47 min, 1 vehicle(s)
+  Fabijoniškės: 48 min, 2 vehicle(s)
+  Pilaitė: 48 min, 1 vehicle(s)
+  Senamiestis: 50 min, 1 vehicle(s)
+  Lazdynai: 54 min, 3 vehicle(s)
+  Naujininkai: 55 min, 2 vehicle(s)
+  Naujoji Vilnia: 70 min, 3 vehicle(s)

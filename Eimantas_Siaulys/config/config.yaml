@@ -1,0 +1,90 @@
+# Settings for the Vilnius commute analysis
+
+gtfs:
+  # Vilnius public transport timetable, published on stops.lt
+  url: https://www.stops.lt/vilnius/vilnius/gtfs.zip
+  file: data/raw/gtfs_vilnius_live.zip
+
+# The Monday of the week to analyse (Monday to Friday are analysed separately)
+analysis_week: 2026-12-07
+
+destination:
+  # Address from the faculty website (ff.vu.lt): Saulėtekio al. 9, III rūmai.
+  name: VU Faculty of Physics (Saulėtekio al. 9, III rūmai)
+  # Main entrance of III rūmai (by the Narvesen kiosk), read off Google Maps on 7 Dec.
+  lat: 54.722498
+  lon: 25.331097
+
+arrive_by: "09:00"          # first lecture of the day, every weekday
+max_journey_h: 4            # ignore journeys longer than this
+
+walking:
+  speed_kmh: 4.5            # typical adult walking speed
+  detour_factor: 1.3        # streets are not straight lines
+  max_access_m: 800         # longest walk from home to the first stop / last stop to faculty
+  max_direct_walk_min: 30   # on the map, walking the whole way counts only up to this
+  max_transfer_m: 400       # longest walk between two stops when changing
+  min_transfer_s: 60        # at least 1 minute to get off one vehicle and onto another
+
+commute:
+  # trip time computed for every departure minute in this window
+  depart_from: "06:30"
+  depart_to: "09:00"
+  step_min: 1
+  # typical time and spread: from here until the dorm's leave-by time
+  spread_from: "07:00"
+  # recommend walking if it's at most this many min slower than the bus
+  prefer_walk_within_min: 2
+  # dorms have several entrances, so retest with the dorm moved this far in 8 directions
+  location_uncertainty_m: 50
+
+map:
+  bands_min: [15, 30, 45, 60]   # colour band edges in minutes; the last band is "60+"
+  cell_m: 100                   # size of one shaded map square
+  # Area shown (the city)
+  bounds: {lat_min: 54.615, lat_max: 54.790, lon_min: 25.130, lon_max: 25.440}
+
+# Assumptions re-tested one at a time by scripts/09_sensitivity.py.
+sensitivity:
+  walking_speed_kmh: [4.0, 5.0]
+  min_transfer_s: [0, 180]
+  faculty_shift_m: 50         # move the faculty this far west and east (another entrance)
+  max_access_m: [500, 1000]
+
+# Public VU dormitory addresses (bustas.vu.lt and the VU dormitory price order).
+# Coordinates: the building, read off Google Maps on 7 Dec 
+dorms:
+  - name: Saulėtekio al. 4
+    lat: 54.726293          # building, Google Maps, 7 Dec 
+    lon: 25.328874
+  - name: Saulėtekio al. 33–39
+    lat: 54.722454          # building No. 33, Google Maps, 7 Dec 
+    lon: 25.344035
+  - name: Olandų g. 51
+    lat: 54.683921          # building, Google Maps, 7 Dec 
+    lon: 25.310508
+  - name: Didlaukio g. 59 (Baltupiai)
+    lat: 54.731529          # building, Google Maps, 7 Dec 
+    lon: 25.262115
+  - name: M. K. Čiurlionio g. 1
+    lat: 54.682616          # building, Google Maps, 7 Dec 
+    lon: 25.267562
+
+# Neighbourhood labels on the map. Each label is placed at the timetable stop with this exact name,
+# so positions come from the data, not from guesses.
+map_labels:
+  Centras: Vinco Kudirkos aikštė
+  Senamiestis: Rotušė
+  Antakalnis: Šilo tiltas
+  Žirmūnai: Pramogų arena
+  Šeškinė: Šeškinė
+  Fabijoniškės: Fabijoniškės
+  Justiniškės: Justiniškės
+  Pilaitė: Pilaitė
+  Karoliniškės: Karoliniškės
+  Lazdynai: Lazdynai
+  Naujininkai: Naujininkai
+  Naujoji Vilnia: Naujoji Vilnia
+  Santariškės: Santariškės
+  Žvėrynas: Žvėrynas
+  Stotis (station): Stotis

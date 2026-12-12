@@ -118,3 +118,14 @@ def make_results_relative_uni_table(deldel_Ct_table):
             relative_table[sample][gene] = number.quantize(Decimal("0.00000001"))
 
     return  relative_table
+
+def make_summary(paths_json, names_json):
+    summary = {}
+    for experiment in list(paths_json.keys()):
+         summary[experiment] = {}
+         for sample in list(names_json["Sample"].keys()):
+            if sample != CONFIG["CNTRL_SAMPLE"]:
+                summary[sample] = {}
+            for gene in names_json["Genes"]:
+                summary[sample][gene] = {}
+    return summary

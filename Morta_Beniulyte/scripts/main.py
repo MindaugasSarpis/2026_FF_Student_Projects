@@ -31,28 +31,38 @@ if not had_errors:
 
 answer = input("Do you want to use the data for analysis and visualisation? [y/n]\n").strip().lower()  
 if answer in ("y", "yes"):
-        data = {}
+        
+        summary = pcr.make_summary(paths_json, names_json)
+        combined_deldelCt_table = {}
         for experiment in list(paths_json.keys()):
-                data[experiment] = {}
+                combined_deldelCt_table[experiment] = {}
                 for rep in list(paths_json[experiment].keys()):
-                        data[experiment][rep] = {}
+                        combined_deldelCt_table[experiment][rep] = {}
                         file_nr = 1
                         for file in (paths_json[experiment][rep]):
 
-                                data[experiment][rep][file_nr] = {}  
+                                combined_deldelCt_table[experiment][rep][file_nr] = {}  
 
                                 mean_table = pcr.make_mean_table(file, names_json)  
                                 mean_table_minus_hk_gene = pcr.make_mean_minus_hk_table(mean_table)      
-                                data[experiment][rep][file_nr]["deldel_Ct_table"] = pcr.make_deldel_Ct_table(mean_table_minus_hk_gene)     
+                                deldel_Ct_table = pcr.make_deldel_Ct_table(mean_table_minus_hk_gene)
+                                combined_deldelCt_table[experiment][rep][file_nr] = deldel_Ct_table   
                                 #relative_table = pcr.make_results_relative_uni_table(deldel_Ct_table)   
-                                
+                
                                 file_nr += 1 
 
-        #,print(f"{file}") 
-        # print(samples)  
-        # print(data) #
-        pprint(data)
+                                for sample in list(deldel_Ct_table.keys()):
+                                        for gene in list(deldel_Ct_table[sample].keys()):
+                                                summary[sample][gene][rep] = deldel_Ct_table[sample][gene]
+                                        
+                                
 
+
+        #,printf"{file}" 
+        # 
+        # print # 
+        pprint(combined_deldelCt_table)
+        pprint(summary)
 
 
         

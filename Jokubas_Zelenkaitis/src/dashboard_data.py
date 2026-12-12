@@ -12,6 +12,8 @@ RESULTS_DIR = ROOT / "results"
 MACRO_PATH = DATA_DIR / "us_macro_quarterly.csv"
 RECESSION_PATH = DATA_DIR / "nber_recession_dates.csv"
 FRED_PATH = DATA_DIR / "fred_extended_monthly.csv"
+PLOT_HISTORY_PATH = DATA_DIR / "fred_extended_quarterly.csv"
+PLOT_RECESSIONS_PATH = DATA_DIR / "fred_extended_recession_dates.csv"
 METRICS_PATH = RESULTS_DIR / "metrics.json"
 
 INDICATORS = {
@@ -56,6 +58,27 @@ def load_historical_data() -> tuple[pd.DataFrame, pd.DataFrame]:
     d["m1_growth_yoy"] = 100 * np.log(d["m1"] / d["m1"].shift(4))
     d["real_interest_rate"] = d["realint"]
     d["population_growth_yoy"] = 100 * np.log(d["pop"] / d["pop"].shift(4))
+
+    # When the user has refreshed the chart data from FRED, extend the same core
+    # indicators through the latest published GDP quarter. Other variables that
+    # are only present in the bundled academic sample remain unchanged and are
+    # visibly missing after their source sample ends.
+    if PLOT_HISTORY_PATH.exists():
+        extended = pd.read_csv(PLOT_HISTORY_PATH, parse_dates=["date"]).set_index("date").sort_index()
+        d = d.reindex(d.index.union(extended.index)).sort_index()
+        core_columns = [
+            "gdp_growth_qoq_annualized", "unemployment_rate",
+            "cpi_inflation_yoy", "three_month_tbill_rate",
+        ]
+        for column in core_columns:
+            if column in extended.columns:
+                d.loc[extended.index, column] = extended[column]
+        if PLOT_RECESSIONS_PATH.exists():
+            recessions = pd.read_csv(
+                PLOT_RECESSIONS_PATH,
+                parse_dates=["nber_peak_month", "nber_trough_month"],
+            )
+
     d["quarter"] = d.index.to_period("Q").astype(str)
     return d, recessions
 
@@ -86,21 +109,20 @@ def latest_summary(data: pd.DataFrame) -> dict:
         "three_month_tbill_rate": float(latest["three_month_tbill_rate"]),
     }
 
-
 CURRENT_SNAPSHOT_PATH = DATA_DIR / "current_macro_snapshot.csv"
 CURRENT_GDP_PATH = DATA_DIR / "current_gdp_growth.csv"
 CURRENT_CPI_PATH = DATA_DIR / "current_cpi_monthly.csv"
 CURRENT_YIELDS_PATH = DATA_DIR / "current_treasury_yields.csv"
 CURRENT_CONCLUSIONS_PATH = DATA_DIR / "current_conclusions.json"
 
-def load_current_assets():
-    """Load the bundled, dated current-release snapshot and trend series.
 
-    These files work offline; they are not a live feed and are kept separate from
-    the 1959-2009 model-training panel.
-    """
-    paths = [CURRENT_SNAPSHOT_PATH, CURRENT_GDP_PATH, CURRENT_CPI_PATH, CURRENT_YIELDS_PATH, CURRENT_CONCLUSIONS_PATH]
-    missing = [str(p.relative_to(ROOT)) for p in paths if not p.exists()]
+def load_current_assets():
+    """Load the bundled, dated current-release snapshot and trend series."""
+    paths = [
+        CURRENT_SNAPSHOT_PATH, CURRENT_GDP_PATH, CURRENT_CPI_PATH,
+        CURRENT_YIELDS_PATH, CURRENT_CONCLUSIONS_PATH,
+    ]
+    missing = [str(path.relative_to(ROOT)) for path in paths if not path.exists()]
     if missing:
         raise FileNotFoundError("Current dashboard data files are missing: " + ", ".join(missing))
     snapshot = pd.read_csv(CURRENT_SNAPSHOT_PATH)

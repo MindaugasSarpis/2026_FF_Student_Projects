@@ -1,6 +1,9 @@
 import sys
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -31,6 +34,31 @@ class TestDashboardData(unittest.TestCase):
         if (self.recessions["nber_peak_month"] == "2020-02-01").any():
             row = self.recessions.loc[self.recessions["nber_peak_month"] == "2020-02-01"].iloc[0]
             self.assertEqual(str(row["nber_trough_month"].date()), "2020-04-01")
+
+    def test_historical_dashboard_uses_extended_fred_quarters_when_present(self):
+        extra_date = pd.Timestamp("2009-12-31")
+        extension = pd.DataFrame([{
+            "date": extra_date,
+            "real_gdp": 16502.754,
+            "unemployment_rate": 10.0,
+            "cpi_index": 217.347,
+            "three_month_tbill_rate": 0.05,
+            "nber_recession": 0,
+            "real_gdp_growth_qoq_annualized": 4.0,
+            "cpi_inflation_yoy": 2.0,
+            "quarter": "2009Q4",
+        }])
+        with TemporaryDirectory() as temp_dir:
+            extension_path = Path(temp_dir) / "fred_extended_quarterly.csv"
+            recessions_path = Path(temp_dir) / "fred_extended_recession_dates.csv"
+            extension.to_csv(extension_path, index=False)
+            pd.DataFrame(columns=["nber_peak_month", "nber_trough_month"]).to_csv(recessions_path, index=False)
+            with patch.object(dashboard_data, "PLOT_HISTORY_PATH", extension_path), \
+                 patch.object(dashboard_data, "PLOT_RECESSIONS_PATH", recessions_path):
+                extended_data, _ = dashboard_data.load_historical_data()
+        self.assertEqual(extended_data.index.max(), extra_date)
+        self.assertAlmostEqual(extended_data.loc[extra_date, "unemployment_rate"], 10.0)
+        self.assertAlmostEqual(extended_data.loc[extra_date, "cpi_inflation_yoy"], 2.0)
 
 
 if __name__ == "__main__":

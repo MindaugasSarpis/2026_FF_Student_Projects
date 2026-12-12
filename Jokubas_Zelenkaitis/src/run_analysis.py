@@ -27,6 +27,8 @@ DATA_DIR = ROOT / "data"
 RESULTS_DIR = ROOT / "results"
 MACRO_FILE = DATA_DIR / "us_macro_quarterly.csv"
 RECESSION_FILE = DATA_DIR / "nber_recession_dates.csv"
+EXTENDED_PLOT_FILE = DATA_DIR / "fred_extended_quarterly.csv"
+EXTENDED_RECESSION_FILE = DATA_DIR / "fred_extended_recession_dates.csv"
 
 FEATURES = [
     "real_gdp_growth_qoq_annualized",
@@ -107,24 +109,34 @@ def add_recession_bands(ax, recession_dates):
         first = False
 
 
-def save_figures(raw, test, y_test, probabilities, horizon_quarters, recession_dates, model):
+def save_figures(raw, test, y_test, probabilities, horizon_quarters, recession_dates, model,
+                 chart_data=None, chart_recession_dates=None):
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     plt.style.use("seaborn-v0_8-whitegrid")
 
+    # Figures 01 and 02 use the extended FRED chart series when available.
+    # The model training/evaluation sample below remains the original historical sample.
+    chart_data = raw if chart_data is None else chart_data
+    chart_recession_dates = (recession_dates if chart_recession_dates is None
+                             else chart_recession_dates)
+    chart_start = chart_data.index.min().to_period("Q")
+    chart_end = chart_data.index.max().to_period("Q")
+    chart_span = f"{chart_start}–{chart_end}"
+
     # 1. Real GDP growth and official recession dates.
     fig, ax = plt.subplots(figsize=(13, 5.2))
-    add_recession_bands(ax, recession_dates)
-    ax.plot(raw.index, raw["real_gdp_growth_qoq_annualized"], lw=1.3,
+    add_recession_bands(ax, chart_recession_dates)
+    ax.plot(chart_data.index, chart_data["real_gdp_growth_qoq_annualized"], lw=1.3,
             label="Real GDP growth (annualized q/q)")
     ax.axhline(0, color="black", lw=0.8)
-    ax.set(title="U.S. real GDP growth and NBER recession periods (1959Q1–2009Q3)",
+    ax.set(title=f"U.S. real GDP growth and NBER recession periods ({chart_span})",
            ylabel="Percent, annualized", xlabel="Quarter")
     ax.legend(loc="best")
     fig.tight_layout()
     fig.savefig(RESULTS_DIR / "01_gdp_growth_and_recessions.png", dpi=180)
     plt.close(fig)
 
-    # 2. Macro indicators.
+    # 2. Macro indicators. These are quarterly averages (CPI is year-on-year).
     fig, axes = plt.subplots(3, 1, figsize=(13, 9), sharex=True)
     indicator_specs = [
         ("unemployment_rate", "Unemployment rate", "Percent"),
@@ -132,12 +144,12 @@ def save_figures(raw, test, y_test, probabilities, horizon_quarters, recession_d
         ("three_month_tbill_rate", "3-month Treasury bill rate", "Percent"),
     ]
     for ax, (column, label, unit) in zip(axes, indicator_specs):
-        add_recession_bands(ax, recession_dates)
-        ax.plot(raw.index, raw[column], lw=1.15, label=label)
+        add_recession_bands(ax, chart_recession_dates)
+        ax.plot(chart_data.index, chart_data[column], lw=1.15, label=label)
         ax.set_ylabel(unit)
         ax.legend(loc="upper left")
     axes[-1].set_xlabel("Quarter")
-    fig.suptitle("Selected U.S. macroeconomic indicators")
+    fig.suptitle(f"Selected U.S. macroeconomic indicators ({chart_span})")
     fig.tight_layout()
     fig.savefig(RESULTS_DIR / "02_macro_indicators.png", dpi=180)
     plt.close(fig)
@@ -214,6 +226,8 @@ def main():
                         help="Forecast horizon in quarters (default 4 = 12 months).")
     parser.add_argument("--test-fraction", type=float, default=0.20,
                         help="Chronological holdout fraction (default 0.20).")
+    parser.add_argument("--refresh-plot-data", action="store_true",
+                        help="Download the latest FRED observations before regenerating figures 01 and 02.")
     args = parser.parse_args()
     if args.horizon < 1:
         raise ValueError("Horizon must be at least one quarter.")
@@ -221,6 +235,23 @@ def main():
         raise ValueError("test-fraction must be between 0.10 and 0.40.")
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Fetch the long-run chart extension once, then reuse the local CSV on later runs.
+    if args.refresh_plot_data or not EXTENDED_PLOT_FILE.exists():
+        try:
+            from refresh_plot_history import refresh_plot_history
+            refresh_plot_history()
+        except Exception as exc:
+            if not EXTENDED_PLOT_FILE.exists():
+                raise RuntimeError(
+                    "The extended chart data are missing. Connect to the internet and run "
+                    "python src/refresh_plot_history.py, then rerun this script. "
+                    f"Original download error: {exc}"
+                ) from exc
+            if args.refresh_plot_data:
+                raise RuntimeError(f"Could not refresh FRED chart data: {exc}") from exc
+            print(f"WARNING: Could not refresh FRED; using the previously downloaded chart data: {exc}")
+
     macro, recession_dates = load_inputs()
     raw, frame = build_model_frame(macro, recession_dates, args.horizon)
     if len(frame) < 80 or frame["target"].nunique() < 2:
@@ -313,7 +344,17 @@ def main():
     with open(RESULTS_DIR / "metrics.json", "w", encoding="utf-8") as f:
         json.dump(metrics, f, indent=2)
 
-    save_figures(raw, test, y_test, probabilities, args.horizon, recession_dates, model)
+    chart_data = raw
+    chart_recession_dates = recession_dates
+    if EXTENDED_PLOT_FILE.exists():
+        chart_data = pd.read_csv(EXTENDED_PLOT_FILE, parse_dates=["date"]).set_index("date").sort_index()
+        if EXTENDED_RECESSION_FILE.exists():
+            chart_recession_dates = pd.read_csv(
+                EXTENDED_RECESSION_FILE,
+                parse_dates=["nber_peak_month", "nber_trough_month"],
+            )
+    save_figures(raw, test, y_test, probabilities, args.horizon, recession_dates, model,
+                 chart_data=chart_data, chart_recession_dates=chart_recession_dates)
 
     print("\nCHRONOLOGICAL HOLDOUT RESULTS")
     for key, value in metrics.items():
@@ -321,7 +362,10 @@ def main():
     print("\nConfusion matrix [ [TN, FP], [FN, TP] ] at threshold 0.50:")
     print(confusion_matrix(y_test, predictions, labels=[0, 1]))
     print(f"\nOutputs written to: {RESULTS_DIR}")
-    print("\nInterpretation warning: this is a historical teaching model using a sample ending in 2009Q3, not a current recession forecast.")
+    print("\nFigures 01 and 02 use the extended FRED chart data through "
+          f"{chart_data.index.max().to_period('Q')}; model diagnostics (figures 03–07) "
+          "remain based on the historical training sample ending in 2009Q3.")
+    print("Interpretation warning: the model is not a current recession forecast.")
 
 if __name__ == "__main__":
     try:

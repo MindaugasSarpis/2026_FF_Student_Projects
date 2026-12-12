@@ -62,8 +62,9 @@ with st.sidebar:
     st.divider()
     st.markdown('**Current snapshot**')
     st.write('Official releases available by 13 Dec 2026')
-    st.caption('Historical model data: 1959 Q1–2009 Q3')
-    st.caption('Current snapshot is separate from the model sample.')
+    latest_historical_quarter = historical.index.max().to_period('Q')
+    st.caption(f'Core chart data: 1959 Q1–{latest_historical_quarter}')
+    st.caption('Model validation sample remains historical (through 2009 Q3).')
 
 st.markdown('<div class="hero"><h1>Can we see a recession coming?</h1><p>Real economic releases, historical recession patterns and transparent model diagnostics.</p></div>',unsafe_allow_html=True)
 
@@ -132,8 +133,13 @@ elif page=='Current indicators':
     dl4.download_button('Download yields CSV',yields.to_csv(index=False).encode(),file_name='current_treasury_yields.csv',mime='text/csv')
 
 elif page=='Historical data':
-    st.markdown('<div class="section">Long-run quarterly dataset · 1959 Q1–2009 Q3</div>',unsafe_allow_html=True)
-    st.warning('This bundled historical macrodata sample ends in September 2009. Use the Current indicators page for separately sourced 2026 observations.')
+    latest_quarter = historical.index.max().to_period('Q')
+    st.markdown(f'<div class="section">Long-run quarterly data · 1959 Q1–{latest_quarter}</div>',unsafe_allow_html=True)
+    if (ROOT / 'data' / 'fred_extended_quarterly.csv').exists():
+        st.success(f'Core chart series have been extended with FRED data through {latest_quarter}. GDP, unemployment, CPI inflation and 3-month Treasury rates continue beyond 2009.')
+        st.caption('The model-training sample is intentionally unchanged and still ends in 2009 Q3. Other academic-only indicators (consumption, investment, income, M1 and population) retain their original source coverage.')
+    else:
+        st.warning('The long-run chart extension has not been downloaded yet. Run `python src/refresh_plot_history.py` and restart the dashboard to extend GDP, unemployment, CPI inflation and Treasury rates beyond 2009.')
     selected=st.multiselect('Select historical series',list(INDICATORS.keys()),default=['Real GDP growth (quarter-on-quarter, annualized)','Unemployment rate','CPI inflation (year-on-year)'])
     if selected:
         cols=[INDICATORS[x] for x in selected]
@@ -187,7 +193,7 @@ else:
     st.markdown('<div class="section">Research design and sources</div>',unsafe_allow_html=True)
     st.write('The project combines a historical quarterly recession-prediction experiment with a separate current-release dashboard. They are intentionally kept separate because their dates, frequencies and data vintages do not match.')
     st.markdown('**Historical model**')
-    st.write('The historical logistic regression uses six quarterly predictors, a four-quarter forward NBER recession target, and a chronological 80/20 split. Its source sample ends in 2009 Q3.')
+    st.write('The historical logistic regression uses six quarterly predictors, a four-quarter forward NBER recession target, and a chronological 80/20 split. Its source sample ends in 2009 Q3. The extended FRED series are used only for the first two long-run charts and the historical-data page; they do not silently change the model evaluation sample.')
     st.markdown('**Current data**')
     for label,url in [('BEA GDP Q3 2026 second estimate','https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026/'),('BLS November 2026 employment','https://www.bls.gov/news.release/empsit.nr0.htm'),('BLS November 2026 CPI','https://www.bls.gov/news.release/pdf/cpi.pdf'),('Federal Reserve H.15 daily interest rates','https://www.federalreserve.gov/releases/H15/'),('Federal Reserve FOMC statement, December 9','https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm'),('Census retail sales','https://www.census.gov/retail/sales.html'),('NBER recession chronology','https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions')]:
         st.markdown(f'- [{label}]({url})')

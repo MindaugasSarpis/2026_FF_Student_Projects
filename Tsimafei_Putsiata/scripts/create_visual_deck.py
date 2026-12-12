@@ -97,7 +97,8 @@ def render_ranking_table(title, subtitle, rows, score_key, score_label, coverage
     for row in rows[:10]:
         score = row[score_key]
         extra = (
-            f'<span class="strategy-extra">{row["answer_coverage_pct"]:.1f}% answer coverage</span>'
+            f'<span class="strategy-extra">{row["answer_coverage_pct"]:.1f}% of solutions contain '
+            'at least one guessed letter</span>'
             if coverage
             else ''
         )
@@ -113,7 +114,7 @@ def render_ranking_table(title, subtitle, rows, score_key, score_label, coverage
         '<article class="strategy-panel">'
         f'<h3>{title}</h3><p class="strategy-subtitle">{subtitle}</p>'
         '<table><thead><tr><th scope="col">RANK</th><th scope="col">GUESS</th>'
-        '<th scope="col">EXPECTED RESULT</th></tr></thead>'
+        '<th scope="col">SCORE</th></tr></thead>'
         f'<tbody>{"".join(table_rows)}</tbody></table></article>'
     )
 
@@ -126,42 +127,53 @@ def render_strategy_slide(statistics, rankings, total_words):
         rows[0]['count'] / total_words
         for _, rows in sorted(statistics.items())
     )
-    best_coverage = coverage_order[0]
-    best_position = position_order[0]
+    best_coverage_score = coverage_order[0]['expected_distinct_letter_hits']
+    best_coverage_guesses = [
+        row for row in coverage_order
+        if row['expected_distinct_letter_hits'] == best_coverage_score
+    ]
+    best_guess_names = ', '.join(
+        html.escape(row['guess'].upper()) for row in best_coverage_guesses
+    )
+    best_guess_coverage = best_coverage_guesses[0]['answer_coverage_pct']
     return (
         '<section class="slide strategy-slide"><div class="slide-content">'
-        '<p class="eyebrow">OPENING GUESS COMPARISON</p>'
-        '<h2>What makes a strong opener?</h2>'
-        '<p class="slide-intro">Two useful heuristics compare allowed guesses against the possible solutions.</p>'
+        '<p class="eyebrow">OPENING-GUESS ANALYSIS</p>'
+        '<h2>Which opener reveals more letters?</h2>'
+        f'<p class="slide-intro">We score {len(rankings):,} valid guesses against {total_words:,} possible solutions. '
+        'The primary score counts distinct guessed letters found anywhere in each solution.</p>'
         '<div class="strategy-highlights">'
-        f'<div><span>BEST LETTER COVERAGE</span><strong>{html.escape(best_coverage["guess"].upper())}</strong>'
-        f'<p>{best_coverage["expected_distinct_letter_hits"]:.3f} distinct hits per answer · '
-        f'{best_coverage["answer_coverage_pct"]:.1f}% contain at least one letter</p></div>'
-        f'<div><span>BEST POSITION MATCHES</span><strong>{html.escape(best_position["guess"].upper())}</strong>'
-        f'<p>{best_position["expected_position_matches"]:.3f} matching positions per answer</p></div>'
+        f'<div><span>TOP BY PRIMARY METRIC · TIED</span><strong>{best_guess_names}</strong>'
+        f'<p>{best_coverage_score:.3f} distinct letters found per solution</p></div>'
+        f'<div><span>SECONDARY CONTEXT</span><strong>{best_guess_coverage:.1f}%</strong>'
+        '<p>of solutions contain at least one distinct guessed letter. This percentage is shown as context, '
+        'not used as a separate ranking.</p></div>'
         '</div>'
+        '<p class="metric-note"><strong>How to read this:</strong> for each solution, count how many different '
+        'letters from the guess appear anywhere in it, then average that count across the solution list. '
+        'Repeated copies of a letter count once.</p>'
         '<div class="strategy-tables">'
         + render_ranking_table(
-            'Distinct-letter coverage',
-            'Favors guesses whose letters appear across many answers.',
+            'Top guesses by distinct letters found',
+            'Primary metric · the supporting percentage reports solutions with at least one matching letter.',
             coverage_order,
             'expected_distinct_letter_hits',
-            'distinct hits / answer',
+            'AVG. LETTERS / SOLUTION',
             coverage=True,
         )
         + render_ranking_table(
-            'Position matches',
-            'Favors letters already in their correct positions.',
+            'Exact-position matches',
+            'A separate measure: average guessed letters already in the correct position.',
             position_order,
             'expected_position_matches',
-            'matches / answer',
+            'AVG. MATCHES / SOLUTION',
         )
         + '</div>'
         '<p class="strategy-baseline"><strong>Independent position-wise best:</strong> '
         f'{html.escape(best_letters.upper())} · {independent_matches:.3f} expected position matches. '
         'Each letter is the most common in that position, but the resulting pattern is not necessarily a valid word.</p>'
-        '<p class="strategy-caveat">Scores use this project’s valid solutions as the answer set and valid guesses as the '
-        'guess set; they are not official Wordle strategy scores.</p>'
+        '<p class="strategy-caveat"><strong>Limit:</strong> these scores measure letter discovery for one opening guess. '
+        'They do not model Wordle feedback, later guesses, solve rate, or guesses needed to solve.</p>'
         '</div></section>'
     )
 
@@ -173,7 +185,7 @@ def render_top_five_cards(rows):
             f'<div class="top-card">'
             f'<span class="rank">#{rank}</span>'
             f'<span class="top-letter">{html.escape(row["letter"].upper())}</span>'
-            f'<span class="top-value">{row["count"]} words</span>'
+            f'<span class="top-value">{row["count"]} solutions</span>'
             f'<span class="top-percent">{row["percentage"]:.1f}%</span>'
             f'</div>'
         )
@@ -194,7 +206,7 @@ def render_chart(position, rows, total_words):
             f'<g class="chart-row{top_class}">'
             f'<text class="letter-label" x="30" y="{y + 18}">{html.escape(row["letter"].upper())}</text>'
             f'<rect class="bar" x="70" y="{y}" width="{width:.2f}" height="23" rx="5">'
-            f'<title>{row["count"]} words, {row["percentage"]:.2f}%</title></rect>'
+            f'<title>{row["count"]} solutions, {row["percentage"]:.2f}%</title></rect>'
             f'<text class="count-label" x="835" y="{y + 18}">{row["count"]}</text>'
             f'<text class="percent-label" x="910" y="{y + 18}">{row["percentage"]:.1f}%</text>'
             '</g>'
@@ -202,7 +214,7 @@ def render_chart(position, rows, total_words):
 
     return (
         f'<svg class="chart" viewBox="0 0 1000 {height}" role="img" '
-        f'aria-label="Letter frequency at position {position}, out of {total_words} words">'
+        f'aria-label="Letter frequency at position {position}, out of {total_words} solutions">'
         '<text class="axis-label" x="70" y="15">FREQUENCY</text>'
         '<text class="axis-label" x="835" y="15">COUNT</text>'
         '<text class="axis-label" x="910" y="15">SHARE</text>'
@@ -215,7 +227,7 @@ def render_position_slide(position, rows, total_words):
     return (
         '<section class="slide position-slide">'
         '<div class="slide-content">'
-        f'<p class="eyebrow">POSITION {position} OF 5</p>'
+        f'<p class="eyebrow">SOLUTION LIST · POSITION {position} OF 5</p>'
         f'<h2>Letter {position}</h2>'
         f'<p class="slide-intro">The most common letter is '
         f'<strong>{html.escape(top_letter["letter"].upper())}</strong>, appearing in '
@@ -230,41 +242,57 @@ def render_position_slide(position, rows, total_words):
 
 
 def render_deck(statistics, rankings, total_words):
+    best_score = max(row['expected_distinct_letter_hits'] for row in rankings)
+    top_guesses = [
+        row for row in rankings
+        if row['expected_distinct_letter_hits'] == best_score
+    ]
+    top_guess_names = ', '.join(
+        html.escape(row['guess'].upper()) for row in top_guesses
+    )
     overview = ''.join(
         f'<div class="overview-item"><span class="overview-position">POSITION {position}</span>'
         f'<strong>{html.escape(rows[0]["letter"].upper())}</strong>'
         f'<span>{rows[0]["percentage"]:.1f}% of solutions</span></div>'
         for position, rows in sorted(statistics.items())
     )
-    finding_buttons = ''.join(
+    finding_buttons = (
+        '<button type="button" class="finding-button" data-slide-index="1">'
+        'Opening analysis</button>'
+    )
+    finding_buttons += ''.join(
         f'<button type="button" class="finding-button" data-slide-index="{index}">'
         f'P{position} · {html.escape(rows[0]["letter"].upper())}</button>'
-        for index, (position, rows) in enumerate(sorted(statistics.items()), start=1)
-    )
-    finding_buttons += (
-        f'<button type="button" class="finding-button" data-slide-index="{len(statistics) + 1}">'
-        'Opening guesses</button>'
+        for index, (position, rows) in enumerate(sorted(statistics.items()), start=2)
     )
     slides = [
         '<section class="slide cover-slide"><div class="cover-content">'
-        '<h1>Every position<br><span>has a pattern.</span></h1>'
-        f'<p class="cover-intro">Letter patterns across {total_words:,} possible five-letter solutions.</p>'
+        '<p class="eyebrow">WORDLE · OPENING-GUESS RESEARCH</p>'
+        '<h1>Which opener<br><span>reveals more?</span></h1>'
+        '<p class="cover-intro">How many distinct solution letters can a valid opening guess reveal? '
+        'This analysis compares first guesses against the possible answer list.</p>'
+        '<div class="cover-result">'
+        '<span class="result-label">TOP BY AVERAGE DISTINCT LETTERS · TIED</span>'
+        f'<strong>{top_guess_names}</strong>'
+        f'<span class="result-score">{best_score:.3f} distinct letters found per solution</span>'
+        '</div>'
+        '<h2 class="supporting-heading">Letter patterns in the solution list</h2>'
         f'<div class="overview">{overview}</div>'
         '</div></section>'
     ]
+    slides.append(render_strategy_slide(statistics, rankings, total_words))
     slides.extend(
         render_position_slide(position, rows, total_words)
         for position, rows in sorted(statistics.items())
     )
-    slides.append(render_strategy_slide(statistics, rankings, total_words))
 
     return f'''<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="An interactive visual deck of letter frequencies by position in a five-letter word list.">
-<title>Wordle Letter Position Patterns</title>
+<meta name="description" content="An opening-guess letter-discovery analysis against a five-letter solution list.">
+<title>Wordle Opening-Guess Analysis</title>
 <style>
 :root {{ color-scheme: dark; --bg: #10131d; --panel: #1b2030; --text: #f5f4ed; --muted: #a5acc0; --accent: #c6f36a; --bar: #566079; }}
 * {{ box-sizing: border-box; }}
@@ -278,6 +306,12 @@ h1 {{ margin: 28px 0 18px; font-size: clamp(3.2rem, 9vw, 7rem); line-height: .96
 h1 span {{ color: var(--accent); }}
 h2 {{ margin: 6px 0 8px; font-size: clamp(2.4rem, 5vw, 4.5rem); letter-spacing: -.05em; }}
 .cover-intro, .slide-intro {{ max-width: 720px; color: var(--muted); font-size: clamp(1.05rem, 2vw, 1.35rem); line-height: 1.55; }}
+.cover-result {{ display: grid; gap: 7px; width: fit-content; max-width: 100%; margin: 22px 0 12px; padding: 18px 22px; border-left: 3px solid var(--accent); background: rgba(27,32,48,.72); }}
+.result-label, .metric-note {{ color: var(--muted); line-height: 1.5; }}
+.result-label {{ font-size: .72rem; font-weight: 800; letter-spacing: .1em; }}
+.cover-result strong {{ color: var(--accent); font-size: clamp(1.6rem, 3.2vw, 2.6rem); letter-spacing: .04em; overflow-wrap: anywhere; }}
+.result-score {{ font-size: 1.05rem; font-weight: 700; }}
+.supporting-heading {{ margin-top: 24px; font-size: clamp(1.35rem, 2vw, 1.8rem); letter-spacing: -.02em; }}
 .overview {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 38px 0 28px; }}
 .overview-item {{ display: grid; gap: 6px; padding: 17px; background: rgba(27,32,48,.55); }}
 .overview-position, .rank, .chart-heading p {{ color: var(--muted); font-size: .72rem; font-weight: 750; letter-spacing: .1em; }}
@@ -305,6 +339,8 @@ h3 {{ margin: 0; font-size: 1.1rem; }}
 .strategy-highlights strong {{ display: block; margin-top: 5px; color: var(--accent); font-size: 2.7rem; }}
 .strategy-highlights p, .strategy-subtitle, .strategy-baseline, .strategy-caveat {{ color: var(--muted); line-height: 1.45; }}
 .strategy-highlights p {{ margin: 4px 0 0; }}
+.metric-note {{ margin: 0 0 18px; padding: 12px 14px; background: rgba(27,32,48,.55); }}
+.metric-note strong, .strategy-caveat strong {{ color: var(--text); }}
 .strategy-tables {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }}
 .strategy-panel h3 {{ font-size: 1.2rem; }}
 .strategy-subtitle {{ margin: 5px 0 12px; font-size: .88rem; }}
@@ -330,6 +366,8 @@ h3 {{ margin: 0; font-size: 1.1rem; }}
     .slide {{ padding: 68px 20px 30px; }}
   .overview, .top-five {{ grid-template-columns: repeat(2, 1fr); }}
   .overview-item:last-child, .top-card:last-child {{ grid-column: span 2; }}
+  .cover-content {{ overflow: auto; max-height: calc(100vh - 100px); }}
+  .overview {{ margin: 18px 0; }}
   .chart-heading {{ align-items: flex-start; flex-direction: column; gap: 4px; }}
   .chart {{ max-height: 55vh; }} .slide-content {{ overflow: auto; max-height: calc(100vh - 100px); }}
   .strategy-tables, .strategy-highlights {{ grid-template-columns: 1fr; }}
@@ -338,6 +376,7 @@ h3 {{ margin: 0; font-size: 1.1rem; }}
 }}
 @media (max-height: 700px) and (min-width: 701px) {{
   .slide {{ align-items: start; padding-top: 82px; padding-bottom: 24px; }}
+  .cover-content {{ overflow: auto; max-height: calc(100vh - 110px); }}
   h1 {{ margin: 14px 0; font-size: clamp(3rem, 7vw, 5rem); }}
   .overview {{ margin: 20px 0 16px; }}
   .position-slide .top-five {{ margin: 18px 0; }}

@@ -1,10 +1,10 @@
 # Wordle Answer Research
 
-This project explores ways to improve Wordle guessing strategies. Its data-processing scripts analyze the valid solution list, compare allowed guesses against those solutions, and generate a visual summary of the results.
+This project compares Wordle **opening guesses** by how many distinct letters they reveal across a list of possible solutions. It is an exploratory letter-discovery analysis, not a simulation of complete Wordle games.
 
 ## Word list
 
-The source lists are `data/raw/valid_guesses.csv` and `data/raw/valid_solutions.csv`. Both contain a `word` column with five-letter words. The lists are sourced from the [Wordle Valid Words dataset on Kaggle](https://www.kaggle.com/datasets/bcruise/wordle-valid-words/code). The older `data/raw/words.csv` list is no longer used.
+The source lists are `data/raw/valid_guesses.csv` and `data/raw/valid_solutions.csv`. Both contain a `word` column with five-letter words. The valid-guesses list supplies possible opening guesses; the valid-solutions list is the set of possible answers each guess is scored against. The lists are sourced from the [Wordle Valid Words dataset on Kaggle](https://www.kaggle.com/datasets/bcruise/wordle-valid-words/code). The older `data/raw/words.csv` list is no longer used.
 
 ## Setup
 
@@ -31,9 +31,11 @@ The preparation script (`scripts/sort.py`) validates both source lists and creat
 
 The statistics script reads `data/processed/valid_solutions_by_position.csv`, counts each letter at each position, and writes counts and percentages to `data/processed/letter_position_statistics.csv`. It includes all letters from `a` to `z`, including letters with zero occurrences at a position.
 
-The strategy comparison script scores every word in `data/raw/valid_guesses.csv` against the possible solutions in `data/raw/valid_solutions.csv`. It ranks guesses by expected distinct-letter hits and same-position matches, reports how many solutions contain at least one guessed letter, compares valid guesses with an independent best-letter-per-position baseline, and writes full rankings to `data/processed/opening_strategy_rankings.csv`.
+The opening-guess analysis scores every word in `data/raw/valid_guesses.csv` against the possible solutions in `data/raw/valid_solutions.csv`. Its primary metric is **average distinct letters found per solution**: for each solution, it counts how many different letters from the guess appear anywhere in that solution, then averages that count over the solution list. Repeated copies of a guessed letter count once. The secondary context, **percentage of solutions containing at least one distinct guessed letter**, is reported alongside the primary ranking; the guesses are not separately ranked by that percentage.
 
-The visual-deck script combines the letter statistics and strategy rankings into `results/letter_position_visual_deck.html`, a self-contained HTML presentation with top-five summaries, top-10 frequency charts, and opening-guess rankings for both comparison strategies. Run the strategy comparison script before generating the deck. Open the deck in a browser; use the finding buttons to jump to a position or the opening-guess comparison, or use keyboard arrows and scrolling to navigate. You can also print it to PDF.
+The analysis also reports exact-position letter matches as a separate measure, with an independent position-wise baseline for comparison. These scores describe letter discovery for one opening guess only: they do not model Wordle feedback or later guesses and do not measure solve rate or guesses needed to solve.
+
+The visual-deck script combines solution-list letter statistics and opening-guess rankings into `results/letter_position_visual_deck.html`, a self-contained HTML presentation with the headline result, metric definitions, dataset roles, limitations, and letter-position charts. Run the strategy comparison script before generating the deck. Open the deck in a browser; use the finding buttons to jump to the opening analysis or a letter position, or use keyboard arrows and scrolling to navigate. You can also print it to PDF.
 
 ## Project structure
 

@@ -69,18 +69,22 @@ def main():
     rankings.to_csv(OUTPUT_FILE, index=False, float_format='%.4f')
 
     best_coverage = coverage_order.iloc[0]
+    best_coverage_score = best_coverage['expected_distinct_letter_hits']
+    best_coverage_guesses = coverage_order[
+        coverage_order['expected_distinct_letter_hits'] == best_coverage_score
+    ]
     best_position = position_order.iloc[0]
     print(
         f'Evaluated {len(guesses)} valid opening guesses against '
         f'{answer_count} possible solutions.'
     )
-    print('\nTop 10 for expected distinct-letter hits:')
+    print('\nTop 10 by average distinct letters found per solution:')
     print(coverage_order.head(10)[[
         'guess', 'unique_letters', 'answers_covered', 'expected_distinct_letter_hits',
     ]].to_string(index=False, formatters={
         'expected_distinct_letter_hits': '{:.3f}'.format,
     }))
-    print('\nTop 10 for expected position matches (green-letter matches):')
+    print('\nTop 10 by average exact-position matches per solution:')
     print(position_order.head(10)[[
         'guess', 'expected_position_matches',
     ]].to_string(index=False, formatters={
@@ -95,10 +99,16 @@ def main():
         f'({best_position["expected_position_matches"]:.3f}).'
     )
     print(
-        f'Best coverage guess: {best_coverage["guess"]} '
-        f'({best_coverage["expected_distinct_letter_hits"]:.3f} distinct hits on average; '
-        f'covers {best_coverage["answer_coverage_pct"]:.1f}% of solutions).'
+        f'Top guesses by the distinct-letter metric: '
+        f'{", ".join(best_coverage_guesses["guess"].str.upper())} '
+        f'({best_coverage_score:.3f} distinct letters found per solution).'
     )
+    print('Secondary any-match percentage for those guesses:')
+    for _, guess in best_coverage_guesses.iterrows():
+        print(
+            f'  {guess["guess"]}: {guess["answer_coverage_pct"]:.1f}% of solutions '
+            'contain at least one guessed letter.'
+        )
     print(f'\nFull rankings saved to {OUTPUT_FILE}')
 
 

@@ -2,6 +2,7 @@ import argparse
 import analysis_module as pcr
 from pprint import pprint
 import sys
+import statistics as stats
 
 parser = argparse.ArgumentParser(description = 
 "Process qPCR files of experiments and biological replicates using a config file")
@@ -60,13 +61,35 @@ if answer in ("y", "yes"):
 
         #,printf"{file}" 
         # 
-        # print # 
-        pprint(combined_deldelCt_table)
-        pprint(summary)
+        # print 
+        # # 
+        # pprint(summary)print(sd)
 
+        deldel_Ct_values_for_fc = {}
+        for experiment in summary:
+                deldel_Ct_values_for_fc[experiment] = {}
+                for sample in summary[experiment]:
+                        deldel_Ct_values_for_fc[experiment][sample] = {}
+                        for gene, reps in summary[experiment][sample].items():
+                                deldel_Ct_values_for_fc[experiment][sample][gene] = {}
+                                mean_value = sum(reps.values()) / len(reps)
+                                deldel_Ct_values_for_fc[experiment][sample][gene]["mean_value"] = mean_value
+                                sd = stats.stdev(list(reps.values()))
+                                deldel_Ct_values_for_fc[experiment][sample][gene]["lower_error_bar"] = mean_value - sd
+                                deldel_Ct_values_for_fc[experiment][sample][gene]["upper_error_bar"] = mean_value + sd
 
-        
-
+        fc_values = {}
+        for experiment in deldel_Ct_values_for_fc:
+                fc_values[experiment] = {}
+                for sample in deldel_Ct_values_for_fc[experiment]:
+                        fc_values[experiment][sample] = {}
+                        for gene in deldel_Ct_values_for_fc[experiment][sample]:
+                                fc_values[experiment][sample][gene] = {}
+                                for value_name, value in deldel_Ct_values_for_fc[experiment][sample][gene].items():
+                                        fc_values[experiment][sample][gene][value_name] = pow(2, -deldel_Ct_values_for_fc[experiment][sample][gene][value_name])
+                                
+                                                        
+        pprint(fc_values)
 
 
 

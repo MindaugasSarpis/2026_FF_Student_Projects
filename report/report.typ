@@ -519,6 +519,7 @@ robustness checks keep the mean result.
 
 = References
 
+#show link: it => block(text(size: 10pt, it))
 #bibliography("refs.bib", style: "apa", title: none)
 
 = AI-use statement

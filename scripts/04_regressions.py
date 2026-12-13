@@ -73,6 +73,8 @@ def main() -> None:
     }
     table_rows: list[dict] = []
 
+    # Three WLS models on the same sample: controls only, then contract type,
+    # then wages. Standard errors cluster by local unit.
     for label, formula in MODELS.items():
         result = smf.wls(formula, data=df, weights=df[WEIGHT].to_numpy()).fit(
             cov_type="cluster",
@@ -90,6 +92,8 @@ def main() -> None:
         table_rows.extend(rows)
 
     try:
+        # Within-unit model: demean hours and covariates by local unit, so the
+        # comparison is between workers in the same workplace.
         firm = df["firm_id"].to_numpy()
         weights = df[WEIGHT].to_numpy().astype(float)
         y = weighted_demean(df["weekly_hours"].to_numpy().astype(float), firm, weights)
@@ -137,6 +141,7 @@ def main() -> None:
         }
         table_rows.extend(fe_rows)
 
+        # The same model without part-time, to see how much that variable adds.
         x_wage_only = np.column_stack(
             [
                 weighted_demean(df["log_hourly_earnings"].to_numpy().astype(float), df["firm_id"].to_numpy(), df[WEIGHT].to_numpy().astype(float)),

@@ -78,6 +78,7 @@ def main() -> None:
     import matplotlib.pyplot as plt
 
     df = load_analysis().with_columns((pl.col(HOURS) / WEEKS_PER_MONTH).alias("weekly_hours"))
+    # Split the sample by sex and keep the weights alongside.
     female = df["female"].to_numpy()
     weights = df[WEIGHT].to_numpy().astype(float)
     y = df["weekly_hours"].to_numpy().astype(float)
@@ -92,6 +93,8 @@ def main() -> None:
     ybar_f = np.average(yf, weights=wf)
     ybar_m = np.average(ym, weights=wm)
 
+    # Oaxaca-Blinder: the gap is the difference in means; the explained part
+    # prices the characteristic differences at the pooled coefficients.
     beta_f = np.asarray(sm.WLS(yf, Xf, weights=wf).fit().params, dtype=float)
     beta_m = np.asarray(sm.WLS(ym, Xm, weights=wm).fit().params, dtype=float)
     beta_pooled = np.asarray(sm.WLS(y, X, weights=weights).fit().params, dtype=float)
@@ -106,6 +109,7 @@ def main() -> None:
     )
 
     quantiles = []
+    # The same gap at five quantiles, to see whether the mean hides a tail.
     for q in [0.10, 0.25, 0.50, 0.75, 0.90]:
         qf = weighted_quantile(y[female], wf, q)
         qm = weighted_quantile(y[~female], wm, q)

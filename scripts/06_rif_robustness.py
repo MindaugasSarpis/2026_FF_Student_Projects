@@ -107,6 +107,7 @@ def decompose(fit, reference: str):
 
 def main() -> None:
     df = load_analysis().with_columns((pl.col(HOURS) / WEEKS_PER_MONTH).alias("weekly_hours"))
+    # Second part-time definition, used by the robustness check.
     df = df.with_columns((pl.col("full_time_hours_share") < 100).alias("part_time_alt"))
 
     female = df["female"].to_numpy()
@@ -115,6 +116,7 @@ def main() -> None:
     X, cols = build_design(df)
 
     rif_results = []
+    # RIF: turn each quantile into a regression outcome, then decompose it.
     for q in [0.10, 0.25]:
         rif_f, qf, df_f = rif_values(y[female], weights[female], q)
         rif_m, qm, df_m = rif_values(y[~female], weights[~female], q)
@@ -140,6 +142,7 @@ def main() -> None:
         })
 
     robustness = []
+    # The mean decomposition under four alternative specifications.
     for label, part_col, use_weights, reference in [
         ("Pooled reference, weighted", "part_time", True, "pooled"),
         ("Male reference, weighted", "part_time", True, "male"),

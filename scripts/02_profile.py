@@ -26,6 +26,7 @@ CATEGORICAL_NUMERIC = {"B23"}
 
 
 def numeric_stats(series: pl.Series) -> dict:
+    """Count, mean, standard deviation and percentiles, as plain floats."""
     values = series.drop_nulls().to_numpy().astype(float)
     if values.size == 0:
         return {"n": 0}
@@ -47,11 +48,13 @@ def numeric_stats(series: pl.Series) -> dict:
 
 
 def top_values(series: pl.Series, n: int = 10) -> dict:
+    """The n most frequent values, for categorical and identifier columns."""
     counts = series.value_counts(sort=True).head(n)
     return {str(row[0]): int(row[1]) for row in counts.iter_rows()}
 
 
 def hours_table(df: pl.DataFrame, group: str) -> list[dict]:
+    """Hours, earnings and part-time share for one grouping variable."""
     table = (
         df.group_by(group)
         .agg(
@@ -75,6 +78,7 @@ def ordered(rows: list[dict], group: str, order: list[str]) -> list[dict]:
 
 
 def weighted_corr(x, y, w) -> float:
+    """Weighted Pearson correlation, dropping rows with missing values."""
     x = np.asarray(x, dtype=float)
     y = np.asarray(y, dtype=float)
     w = np.asarray(w, dtype=float)
@@ -89,6 +93,7 @@ def weighted_corr(x, y, w) -> float:
 
 
 def main() -> None:
+    # Inventory the raw extract, then the cleaned sample.
     raw = pl.read_csv(
         RAW / "DUS_2018.csv",
         null_values=["", "NA"],
@@ -96,6 +101,7 @@ def main() -> None:
     )
     clean = load_analysis()
 
+    # One entry per raw variable: type, missing count and a short summary.
     variables = {}
     for name in raw.columns:
         series = raw[name]
@@ -138,6 +144,7 @@ def main() -> None:
         pl.col(HOURS).mean().alias("firm_mean"),
         pl.len().alias("n"),
     )
+    # Split the variance of hours into a between-unit and a within-unit part.
     hours = clean[HOURS].to_numpy().astype(float)
     firm_mean = firm["firm_mean"].to_numpy().astype(float)
     firm_n = firm["n"].to_numpy().astype(float)
@@ -147,6 +154,7 @@ def main() -> None:
     within_var = float(total_var - between_var)
 
     wage_deciles = (
+        # Wage deciles use unweighted percentile cutoffs of hourly earnings.
         clean.with_columns(
             pl.Series(
                 "wage_decile",
@@ -177,6 +185,7 @@ def main() -> None:
     )
 
     demeaned = clean.with_columns(
+        # Within-unit deviations, so the correlation ignores firm averages.
         (
             pl.col(HOURS)
             - (pl.col(HOURS) * pl.col(WEIGHT)).sum().over("firm_id")

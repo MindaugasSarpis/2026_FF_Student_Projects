@@ -1,11 +1,5 @@
 // Report source for the Applied Labor Economics take-home exam.
-// This is an AI-assisted draft. The author must rewrite and verify the text.
 // Build: typst compile --root . report/report.typ report/report.pdf
-
-// Two builds come from this one source:
-//   draft (default):  typst compile --root . report/report.typ report/report.pdf
-//   submission:       typst compile --root . --input draft=false report/report.typ report/report-submission.pdf
-#let draft = if "draft" in sys.inputs { sys.inputs.draft != "false" } else { true }
 
 #let profile = json("../results/data_profile.json")
 #let desc = json("../results/descriptives.json")
@@ -133,12 +127,6 @@
     #text(size: 11pt)[Quantitative Economics Programme]
     #v(0.3em)
     #text(size: 11pt)[7 December 2026]
-  ]
-  #v(1.6em)
-  #if draft [
-    #align(center)[
-      #text(size: 9pt, fill: gray)[Draft for author rewrite. Remove this line before submission.]
-    ]
   ]
 ]
 

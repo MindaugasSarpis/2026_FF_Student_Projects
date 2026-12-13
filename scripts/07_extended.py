@@ -82,6 +82,7 @@ def main() -> None:
 
     payload: dict = {"outcome": "weekly paid hours, B32 divided by 4.345"}
 
+    # Where the hours mass sits: the standard schedule, short hours, long hours.
     payload["mass_points"] = {
         "share_exactly_183_monthly": round(weighted_share(hours_month == 183, w), 4),
         "share_below_183_monthly": round(weighted_share(hours_month < 183, w), 4),
@@ -94,6 +95,7 @@ def main() -> None:
     }
 
     rows = []
+    # Part-time incidence and mean hours across the life cycle, by sex.
     for sex_label, sex_mask in (("women", female), ("men", ~female)):
         for age in AGE_ORDER:
             mask = sex_mask & (df["age_group"] == age).to_numpy()
@@ -134,6 +136,7 @@ def main() -> None:
     payload["gap_by_age"] = gaps("age_group", AGE_ORDER)
     payload["gap_by_education"] = gaps("education", EDUCATION_ORDER)
 
+    # How much of the variance local units add beyond worker composition.
     X, cols = design(df)
     firm = df["firm_id"].to_numpy()
     r2_composition = weighted_r2(y, X, w)
@@ -149,6 +152,8 @@ def main() -> None:
     }
 
     wmask, mmask = female, ~female
+    # Counterfactual: give women the male part-time rate, keep their hours
+    # within each contract type, and read the remaining gap.
     pt_w = weighted_share(pt[wmask], w[wmask])
     pt_m = weighted_share(pt[mmask], w[mmask])
     h_ft_w = weighted_mean(y[wmask & ~pt], w[wmask & ~pt])

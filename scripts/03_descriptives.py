@@ -60,6 +60,7 @@ def main() -> None:
     hours = df[HOURS].to_numpy().astype(float)
     overall = weighted_mean(df[HOURS], df[WEIGHT])
 
+    # Mean hours and part-time share for each grouping variable.
     groups = {
         "sex": summarize(df, "sex"),
         "age_group": summarize(df, "age_group", AGE_ORDER),
@@ -73,9 +74,11 @@ def main() -> None:
         pl.col(HOURS).std().alias("firm_sd_hours"),
         pl.len().alias("employees"),
     )
+    # Firm means describe how much workplaces differ from each other.
     firm_means = firm["firm_mean_hours"].to_numpy().astype(float)
 
     deciles = (
+        # Hours by decile of hourly earnings, to compare the two margins.
         df.with_columns(
             pl.Series(
                 "wage_decile",
@@ -148,6 +151,7 @@ def main() -> None:
     }
     write_json("descriptives.json", payload)
 
+    # Each figure is saved under results/figures and never edited by hand.
     # Figure 1: distribution of paid hours, overall and by contract.
     fig, axes = plt.subplots(1, 2, figsize=(7.4, 2.9))
     bins = np.arange(0, 311, 10)

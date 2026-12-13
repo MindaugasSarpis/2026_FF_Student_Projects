@@ -42,6 +42,7 @@ RENAME = {
 
 
 def main() -> None:
+    # Read the extract as it comes from Statistics Lithuania.
     raw = pl.read_csv(
         RAW / "DUS_2018.csv",
         null_values=["", "NA"],
@@ -51,6 +52,7 @@ def main() -> None:
     if missing:
         raise ValueError(f"raw extract is missing columns: {missing}")
 
+    # Give the SES codes readable names and derive the analysis variables.
     df = raw.rename(RENAME).with_columns(
         (pl.col("sex") == "F").alias("female"),
         (pl.col("contract_time") == "PT").alias("part_time"),
@@ -61,6 +63,7 @@ def main() -> None:
         (pl.col("occupation_isco") // 100).alias("occupation_major"),
     )
 
+    # Sample restrictions: plausible paid hours, positive earnings and weight.
     hours_out = (df["hours_paid"] < 1) | (df["hours_paid"] > 300)
     hourly_bad = df["hourly_earnings"] <= 0
     annual_bad = df["annual_earnings"] <= 0
@@ -72,9 +75,11 @@ def main() -> None:
     if clean["employee_id"].n_unique() != clean.height:
         raise ValueError("employee identifier is not unique in the analysis sample")
 
+    # Write the analysis sample and the audit of every exclusion.
     PROCESSED.mkdir(parents=True, exist_ok=True)
     clean.write_parquet(PROCESSED / "analysis.parquet")
 
+    # The audit records each rule separately, so an exclusion is never silent.
     write_json(
         "prepare_audit.json",
         {

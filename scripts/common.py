@@ -18,6 +18,7 @@ HOURS = "hours_paid"
 WEIGHT = "weight"
 
 # Official SES 2018 variable dictionary (DUS_01_variables_2018.xlsx).
+# Code to meaning, used by the profile step and the documentation.
 VARIABLES = {
     "YEAR": "Reference year",
     "NACE": "Principal economic activity of the local unit (NACE Rev. 2)",
@@ -55,6 +56,7 @@ FIRM_SIZE_ORDER = ["1_49", "50_249", "GT_250"]
 
 def load_analysis():
     """Load the cleaned analysis sample produced by 01_prepare.py."""
+    # Every analysis script reads the same parquet through this loader.
     import polars as pl
 
     path = PROCESSED / "analysis.parquet"
@@ -84,6 +86,7 @@ def weighted_mean(values, weights) -> float:
 
 def style() -> None:
     """Monochrome, print-ready defaults shared by every figure."""
+    # One style for all figures, so the report looks consistent.
     matplotlib.rcParams.update(
         {
             "font.family": "serif",

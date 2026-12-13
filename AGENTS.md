@@ -4,7 +4,7 @@
 
 Applied Labor Economics take-home exam (Exam Type 5): heterogeneity in hours
 worked, using the 2018 Lithuanian Structure of Earnings Survey. A uv-managed
-Polars/statsmodels pipeline; the layout mirrors `macrofinance-country-evaluation`.
+Polars/statsmodels pipeline.
 
 The lecturer's rules are in `docs/exam-brief.md` (copied from
 `data/raw/Exam_Hours_SES.docx`): research question, expected report structure,
@@ -36,7 +36,6 @@ uv run python scripts/05_decompose.py
 uv run python scripts/06_rif_robustness.py
 uv run python scripts/07_extended.py
 typst compile --root . report/report.typ report/report.pdf
-typst compile --root . --input draft=false report/report.typ report/report-submission.pdf
 ```
 
 On NixOS use a Nix Python and the gcc runtime:
@@ -64,9 +63,10 @@ uv run --python "$PY/bin/python3.15" python scripts/02_profile.py
 
 - Never hand-edit `data/processed/*`, `results/*.json`, `results/*.csv`,
   `results/figures/*` or `report/report.pdf`; all are generated.
-- The report PDF is a draft. The exam permits AI for code and feedback, not for
-  report sections. The author rewrites the prose and completes the AI-use
-  statement.- Do not describe OLS coefficients as causal effects; the data are a single
+- The report PDF is generated from `report/report.typ`. The exam permits AI for
+  code and feedback, not for report sections. The author rewrites the prose and
+  completes the AI-use statement.
+- Do not describe OLS coefficients as causal effects; the data are a single
   cross-section.
 - Do not drop observations silently; record exclusions in
   `results/prepare_audit.json`.

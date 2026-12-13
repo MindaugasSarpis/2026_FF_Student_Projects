@@ -9,10 +9,9 @@ The data are the 2018 **Structure of Earnings Survey (SES)** microdata for
 Lithuania, collected by Statistics Lithuania: 43,164 employees in 4,446 local
 units, with hours, earnings, worker characteristics and firm characteristics.
 
-This repository is a reproducible `uv` project laid out like
-`macrofinance-country-evaluation`: raw data under `data/raw`, a generated
-analysis sample under `data/processed`, analysis scripts under `scripts/`, and
-JSON and figure outputs under `results/`.
+This repository is a reproducible `uv` project: raw data under `data/raw`, a
+generated analysis sample under `data/processed`, analysis scripts under
+`scripts/`, and JSON and figure outputs under `results/`.
 
 ## Layout
 
@@ -45,9 +44,8 @@ JSON and figure outputs under `results/`.
 │   ├── regression_table.csv
 │   └── figures/
 ├── report/
-│   ├── report.typ               # Typst source for both builds
-│   ├── report.pdf               # draft build, with the draft line
-│   ├── report-submission.pdf    # submission build, no draft line
+│   ├── report.typ               # Typst source
+│   ├── report.pdf               # generated PDF
 │   ├── refs.bib                 # bibliography
 │   └── interpretation-notes.md  # author working notes, not submitted
 ├── docs/
@@ -107,28 +105,15 @@ so it has no Typst package dependencies and no Typst lockfile. `uv.lock` remains
 the only lockfile in the repository. The PDF uses TeX Gyre Termes, a
 Times-compatible font, because Times New Roman is not installed on this machine.
 
-One source produces two PDFs. They differ only in the draft line on the title
-page:
-
-```bash
-# draft, for your own reading
-typst compile --root . report/report.typ report/report.pdf
-
-# submission, no draft line
-typst compile --root . --input draft=false report/report.typ report/report-submission.pdf
-```
-
-The checked-in `report.pdf` is the draft. `report-submission.pdf` is the file to
-put in the ZIP. Both build from `report/report.typ`, so the text cannot drift
-apart. The prose is edited for plain English: short sentences, active voice, no
+The prose is edited for plain English: short sentences, active voice, no
 jargon. The exam permits AI for code and feedback, not for report sections, so
 rewrite the prose in your own words and check the AI-use statement before you
 submit.
 
 `report/interpretation-notes.md` holds working notes for the author: the
 argument, the numbers behind each claim, the mechanisms, the policy reading and
-the questions a grader may ask. It is not part of the PDF and not part of the
-submission. Delete it from the ZIP if you prefer.
+the questions a grader may ask. It is not part of the PDF, and it is left out
+of the submission ZIP.
 
 ## Submission
 

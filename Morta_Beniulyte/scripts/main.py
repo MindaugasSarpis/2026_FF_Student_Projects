@@ -2,7 +2,6 @@ import argparse
 import analysis_module as pcr
 from pprint import pprint
 import sys
-import statistics as stats
 
 parser = argparse.ArgumentParser(description = 
 "Process qPCR files of experiments and biological replicates using a config file")
@@ -20,79 +19,53 @@ for experiment in list(paths_json.keys()):
         for rep in list(paths_json[experiment].keys()):
                 for file in (paths_json[experiment][rep]):
 
-                        had_errors = False
+                        had_negative_cntrl_errors = False
+                        had_technical_threshold_errors = False
+                        had_less_technical_replicates_than_2 = False
 
                         try:    
-                            pcr.check_file(file)    
+                            pcr.check_negative_cntrl(file)    
                         except ValueError as e:
                                 print(f"Error: {e}", file = sys.stderr)
-                                had_errors = True
-if not had_errors:
-         print(f"No negative control errors")
+                                had_negative_cntrl_errors = True
+                        try:
+                            pcr.check_technical_rep(file, names_json)
+                        except ValueError as e:
+                                error_str = str(e)
+                                print(f"Error: {e}", file = sys.stderr)
+                                if error_str.startswith("Ct SD"):
+                                        had_technical_threshold_errors = True
+                                if error_str.startswith("Less"):
+                                        had_less_technical_replicates_than_2 = True
+                        
+if not had_negative_cntrl_errors:
+         print("No negative control issues")
 
-answer = input("Do you want to use the data for analysis and visualisation? [y/n]\n").strip().lower()  
+if not had_technical_threshold_errors:
+       print("No technical replicates SD issues")
+
+if not had_less_technical_replicates_than_2:
+       print("No missing technical replicates issues")
+
+answer = input("Do you want to use the data for analysis? [y/n]\n").strip().lower()  
 if answer in ("y", "yes"):
         
-        summary = pcr.make_summary(paths_json, names_json)
-        combined_deldelCt_table = {}
-        for experiment in list(paths_json.keys()):
-                combined_deldelCt_table[experiment] = {}
-                for rep in list(paths_json[experiment].keys()):
-                        combined_deldelCt_table[experiment][rep] = {}
-                        file_nr = 1
-                        for file in (paths_json[experiment][rep]):
+        blank_summary = pcr.make_blank_summary(paths_json, names_json)
 
-                                combined_deldelCt_table[experiment][rep][file_nr] = {}  
+        combined_deldelCt_table = pcr.make_deldelCt_summary(paths_json, names_json, blank_summary)
 
-                                mean_table = pcr.make_mean_table(file, names_json)  
-                                mean_table_minus_hk_gene = pcr.make_mean_minus_hk_table(mean_table)      
-                                deldel_Ct_table = pcr.make_deldel_Ct_table(mean_table_minus_hk_gene)
-                                combined_deldelCt_table[experiment][rep][file_nr] = deldel_Ct_table   
-                                #relative_table = pcr.make_results_relative_uni_table(deldel_Ct_table)   
+        deldel_Ct_values_for_fc = pcr.make_deldel_Ct_values_for_fc(blank_summary)
+
+        fc_values = pcr.make_fc_values(deldel_Ct_values_for_fc)
+
+        pcr.save_file(fc_values)
+                                 
+        answer = input("Do you want to use the data for visualisation? [y/n]\n").strip().lower()  
+        if answer in ("y", "yes"):
+
+                pcr.visualise(fc_values)
+
                 
-                                file_nr += 1 
-
-                                for sample in list(deldel_Ct_table.keys()):
-                                        for gene in list(deldel_Ct_table[sample].keys()):
-                                                summary[experiment][sample][gene][rep] = deldel_Ct_table[sample][gene]
-                                        
-                                
-
-
-        #,printf"{file}" 
-        # 
-        # print 
-        # # 
-        # pprint(summary)print(sd)
-
-        deldel_Ct_values_for_fc = {}
-        for experiment in summary:
-                deldel_Ct_values_for_fc[experiment] = {}
-                for sample in summary[experiment]:
-                        deldel_Ct_values_for_fc[experiment][sample] = {}
-                        for gene, reps in summary[experiment][sample].items():
-                                deldel_Ct_values_for_fc[experiment][sample][gene] = {}
-                                mean_value = sum(reps.values()) / len(reps)
-                                deldel_Ct_values_for_fc[experiment][sample][gene]["mean_value"] = mean_value
-                                sd = stats.stdev(list(reps.values()))
-                                deldel_Ct_values_for_fc[experiment][sample][gene]["lower_error_bar"] = mean_value - sd
-                                deldel_Ct_values_for_fc[experiment][sample][gene]["upper_error_bar"] = mean_value + sd
-
-        fc_values = {}
-        for experiment in deldel_Ct_values_for_fc:
-                fc_values[experiment] = {}
-                for sample in deldel_Ct_values_for_fc[experiment]:
-                        fc_values[experiment][sample] = {}
-                        for gene in deldel_Ct_values_for_fc[experiment][sample]:
-                                fc_values[experiment][sample][gene] = {}
-                                for value_name, value in deldel_Ct_values_for_fc[experiment][sample][gene].items():
-                                        fc_values[experiment][sample][gene][value_name] = pow(2, -deldel_Ct_values_for_fc[experiment][sample][gene][value_name])
-                                
-                                                        
-        pprint(fc_values)
-
-
-
 
 
 

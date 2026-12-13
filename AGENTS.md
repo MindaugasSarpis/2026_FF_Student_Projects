@@ -35,7 +35,8 @@ uv run python scripts/04_regressions.py
 uv run python scripts/05_decompose.py
 uv run python scripts/06_rif_robustness.py
 uv run python scripts/07_extended.py
-typst compile --root . report/report.typ report/report.pdf
+FONTS=$(NIXPKGS_ALLOW_UNFREE=1 nix build --impure --no-link --print-out-paths nixpkgs#corefonts)
+typst compile --root . --font-path "$FONTS/share/fonts/truetype" report/report.typ report/report.pdf
 ```
 
 On NixOS use a Nix Python and the gcc runtime:

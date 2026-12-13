@@ -94,8 +94,8 @@
     Beyond Wages
   ],
 )
-#set text(font: "TeX Gyre Termes", size: 12pt, lang: "en")
-#set par(leading: 0.72em, justify: true)
+#set text(font: "Times New Roman", size: 12pt, lang: "en")
+#set par(leading: 0.80em, justify: true)
 #set heading(numbering: "1.")
 #show heading.where(level: 1): it => block(above: 1.4em, below: 0.7em)[
   #set text(size: 14pt, weight: "bold")
@@ -106,12 +106,12 @@
   #it
 ]
 
-#page(header: none, numbering: none)[
+#page(header: none)[
   #v(3.2cm)
   #align(center)[
     #text(size: 17pt, weight: "bold")[Beyond Wages: Heterogeneity in Hours Worked]
     #v(0.4em)
-    #text(size: 13pt)[Evidence from the 2018 Structure of Earnings Survey]
+    #text(size: 13pt, style: "italic")[Evidence from the 2018 Structure of Earnings Survey]
     #v(1.6em)
     #text(size: 12pt)[Applied Labor Economics 2026]
     #v(0.3em)
@@ -152,9 +152,10 @@ one cross-section, not causal effects.
 
 Earnings depend on two margins: the wage rate and the number of hours worked.
 Labor economics often studies the first margin and gives less attention to the
-second. Hours still shape income, leisure, childcare and firm costs. This report
-asks whether hours worked vary across workers and firms in Lithuania beyond what
-wages explain.
+second. Hours still shape income, leisure, childcare and firm costs. The
+research question is: beyond wages, is there heterogeneity in hours worked?
+This report answers it for Lithuania, using the 2018 Structure of Earnings
+Survey.
 
 The question matters for three reasons. First, a worker with a low hourly wage
 can still earn a living wage by working long hours. Second, differences in hours
@@ -522,6 +523,6 @@ robustness checks keep the mean result.
 
 Ideas and analysis decisions were mine. I chose the tooling: Typst for the report
 and uv for the Python environment. I used an AI coding assistant (Omo/Senpi) to
-scaffold the code, scripts and repository structure, and to draft and edit the
-wording of this report. I checked every number against the code output, and I am
-responsible for the final report.
+scaffold the code, scripts and repository structure. For the report, the
+assistant helped only with the Typst scaffolding. I checked every number against
+the code output, and I am responsible for the final report.

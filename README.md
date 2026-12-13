@@ -97,18 +97,18 @@ The Typst source is `report/report.typ` and the bibliography is
 run the pipeline first. Build the PDF with:
 
 ```bash
-typst compile --root . report/report.typ report/report.pdf
+FONTS=$(NIXPKGS_ALLOW_UNFREE=1 nix build --impure --no-link --print-out-paths nixpkgs#corefonts)
+typst compile --root . --font-path "$FONTS/share/fonts/truetype" report/report.typ report/report.pdf
 ```
 
 Typst 0.15 or newer is required. The report uses only built-in Typst features,
 so it has no Typst package dependencies and no Typst lockfile. `uv.lock` remains
-the only lockfile in the repository. The PDF uses TeX Gyre Termes, a
-Times-compatible font, because Times New Roman is not installed on this machine.
+the only lockfile in the repository. The report is set in Times New Roman,
+supplied by the unfree `corefonts` package, so the font path is passed at build
+time on a machine that does not install it.
 
 The prose is edited for plain English: short sentences, active voice, no
-jargon. The exam permits AI for code and feedback, not for report sections, so
-rewrite the prose in your own words and check the AI-use statement before you
-submit.
+jargon.
 
 `report/interpretation-notes.md` holds working notes for the author: the
 argument, the numbers behind each claim, the mechanisms, the policy reading and

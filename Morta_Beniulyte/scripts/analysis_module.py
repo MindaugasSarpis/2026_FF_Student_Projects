@@ -251,3 +251,10 @@ def visualise(fc_values):
      
                 plt.show()
     return
+
+def save_fc_values_for_visuals(fc_values, experiment):
+    
+     with open(f"../data/processed/{experiment}_fc_values", 'w') as file:
+          json.dump(fc_values, file, default=str)
+     
+     

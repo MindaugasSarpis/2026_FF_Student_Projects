@@ -126,7 +126,7 @@
     #text(size: 11pt)[Vilnius University] \
     #text(size: 11pt)[Quantitative Economics Programme]
     #v(0.3em)
-    #text(size: 11pt)[7 December 2026]
+    #text(size: 11pt)[13 December 2026]
   ]
 ]
 

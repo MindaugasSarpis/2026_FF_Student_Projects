@@ -7,3 +7,6 @@ data/processed/
 
 #
 scripts/__pycache__/
+
+# Results
+results/

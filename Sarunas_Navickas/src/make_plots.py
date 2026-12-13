@@ -5,6 +5,7 @@
     python src/make_plots.py --years 2022-2024            # ... or one interval (a single image)
     python src/make_plots.py --years 2020,2021,2022       # ... or several images, one per entry
     python src/make_plots.py --years each                 # ... one image for every year in the data
+    python src/make_plots.py --years each,2016-2025       # ... every year AND the whole interval
     python src/make_plots.py --years 2024 --months 6-9    # ... only summer
     python src/make_plots.py --figures 1,2,3,4            # also build the heatmaps (figure 2)
 
@@ -85,10 +86,15 @@ def parse_years(text: str):
 
 
 def parse_periods(text: str, available_years: list) -> list:
-    """'2024' | '2022-2024' | '2020,2021,2022' | '2019,2022-2024' | 'each' -> list of (y0, y1)"""
-    if text.strip().lower() == "each":
-        return [(y, y) for y in available_years]
-    return [parse_years(part.strip()) for part in text.split(",") if part.strip()]
+    """'2024' | '2022-2024' | '2020,2021,2022' | '2019,2022-2024' | 'each' | 'each,2016-2025'
+    -> list of (y0, y1); 'each' expands to every year in the data; duplicates are dropped."""
+    out = []
+    for part in (p.strip() for p in text.split(",") if p.strip()):
+        items = [(y, y) for y in available_years] if part.lower() == "each" else [parse_years(part)]
+        for it in items:
+            if it not in out:
+                out.append(it)
+    return out
 
 
 def months_tag(ms: list) -> str:
@@ -377,7 +383,9 @@ def main() -> None:
     ap.add_argument("--data-dir", type=Path, default=DATA_DIR)
     ap.add_argument("--out-dir", type=Path, default=RESULTS_DIR / "figures")
     ap.add_argument("--figures", default="1,3,4", help="which figures to build, e.g. 1,2,3,4")
-    ap.add_argument("--years", help="figure 3 periods: 2024 | 2022-2024 | 2020,2021,2022 | each")
+    ap.add_argument("--years", action="append",
+                    help="figure 3 periods: 2024 | 2022-2024 | 2020,2021,2022 | each | each,2016-2025 "
+                         "(may be repeated; the entries are added up)")
     ap.add_argument("--months", default="1-12", help="e.g. 6-9 for June-September (figures 3 and 4)")
     ap.add_argument("--top", type=int, default=15)
     ap.add_argument("--highlight", default="LTU", help="ISO-3 code always shown in figure 3 ('' = none)")
@@ -405,7 +413,7 @@ def main() -> None:
                              if all((int(y), m) not in partial and (int(y), m) in tr.index for m in range(1, 13))})
     last_full = complete_years[-1] if complete_years else int(tr.index.get_level_values(0).max())
     data_years = sorted({int(y) for y in tables["arr_atfm_flt"]["year"].unique()})
-    periods = parse_periods(args.years, data_years) if args.years else [(last_full, last_full)]
+    periods = parse_periods(",".join(args.years), data_years) if args.years else [(last_full, last_full)]
     for y0, y1 in periods:
         if y1 < y0:
             raise SystemExit(f"--years: {y0}-{y1} ends before it starts")

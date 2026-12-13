@@ -23,13 +23,15 @@
 #let g_age = ext.gap_by_age
 #let g_edu = ext.gap_by_education
 
-#let fmt(x, d: 1) = str(calc.round(x, digits: d))
-#let fmt2(x) = {
-  let s = fmt(x, d: 2)
-  if not s.contains(".") { s + ".00" }
-  else if s.split(".").at(1).len() == 1 { s + "0" }
-  else { s }
+#let zeros(n) = range(n).map(_ => "0").join()
+#let fmt(x, d: 1) = {
+  let s = str(calc.round(x, digits: d))
+  if d == 0 { return s }
+  let parts = s.split(".")
+  if parts.len() == 1 { s + "." + zeros(d) }
+  else { parts.at(0) + "." + parts.at(1) + zeros(d - parts.at(1).len()) }
 }
+#let fmt2(x) = fmt(x, d: 2)
 #let pct(x, d: 1) = fmt(x * 100, d: d) + "%"
 #let pval(x) = if x < 0.001 { "<0.001" } else { fmt(x, d: 3) }
 #let ptext(x) = if x < 0.001 { "p < 0.001" } else { "p = " + fmt(x, d: 3) }
@@ -154,7 +156,7 @@ Earnings depend on two margins: the wage rate and the number of hours worked.
 Labor economics often studies the first margin and gives less attention to the
 second. Hours still shape income, leisure, childcare and firm costs. The
 research question is: beyond wages, is there heterogeneity in hours worked?
-This report answers it for Lithuania, using the 2018 Structure of Earnings
+This report answers it for Lithuania with the 2018 Structure of Earnings
 Survey.
 
 The question matters for three reasons. First, a worker with a low hourly wage
@@ -219,8 +221,8 @@ decomposition of the unadjusted gender pay gap #cite(<eurostat2018>).
 
 The decomposition splits the mean gap into an explained part and an unexplained
 part. The explained part values the difference in average characteristics at the
-pooled coefficients. The unexplained part captures differences in coefficients,
-including the intercept. The detailed contributions group the dummy variables
+pooled coefficients. The unexplained part captures differences in coefficients.
+These differences include the intercept. The detailed contributions group the dummy variables
 into part-time, age, education, occupation, firm size, industry and tenure. The
 detailed unexplained terms depend on the omitted category, so the report reads
 only the aggregate unexplained part.
@@ -234,7 +236,7 @@ same workplace. A second within-unit model leaves out part-time work.
 All estimates are associations. The data are one cross-section. Part-time work
 is a choice or a constraint, not a random treatment. The analysis does not model
 selection into employment. `B32` refers to October. The report makes no causal
-claim. The robustness checks repeat the mean decomposition with male reference
+claim. The robustness checks do the mean decomposition again with male reference
 coefficients, without weights, and with an alternative part-time definition
 (`B271` below 100).
 
@@ -461,7 +463,7 @@ within-unit variance. Part-time work alone explains about 76%.
     [Log hourly wage, within unit], [#fmt(wage_within.coef, d: 2)], [#pval(wage_within.p_value)],
     [Log hourly wage, within unit, no part-time], [#fmt(wage_within_only.coef, d: 2)], [#pval(wage_within_only.p_value)],
   ),
-  caption: [Selected coefficients from the weighted hours regressions. Standard errors are clustered by local unit. The outcome is weekly paid hours.],
+  caption: [Selected coefficients from the weighted hours regressions. The regressions cluster standard errors by local unit. The outcome is weekly paid hours.],
 )
 
 A negative within-unit association can come from salaried jobs, overtime,
@@ -474,7 +476,7 @@ much more.
 Three mechanisms fit the results. The first is the part-time margin: some groups
 work fewer contractual hours. The second is firm sorting: workers with different
 hours work in different local units. The third is wage setting: hourly pay and
-hours are weakly related, so low hours do not simply mean low pay.
+hours are weakly related, so low hours do not mean low pay.
 
 The data cannot separate preferences, constraints and employer practices. A
 woman can choose part-time work to care for children. A firm can offer part-time

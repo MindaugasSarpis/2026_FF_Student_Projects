@@ -232,6 +232,14 @@ METRIC_SPECS = [
 SPEC_BY_ID = {s["id"]: s for s in METRIC_SPECS}
 
 
+# Gaps that are in EUROCONTROL's own files (confirmed by downloading again), as
+# {(dataset folder, year): last date present}. No warning is printed while a file ends exactly there;
+# a file that ends anywhere else is still reported. Mention these gaps in the README.
+KNOWN_GAPS = {
+    ("daily_en-route_delays", 2025): "2025-11-30",     # December 2025 missing in the source
+}
+
+
 def check_coverage(df: pd.DataFrame, name: str, sparse: bool = False) -> None:
     """Warn when a completed year looks cut off (truncated download).
 
@@ -250,6 +258,9 @@ def check_coverage(df: pd.DataFrame, name: str, sparse: bool = False) -> None:
             cut = g["d"].max() < pd.Timestamp(y, 12, 15) or g["d"].min() > pd.Timestamp(y, 1, 20)
         else:
             cut = n < 0.97 * full
+        known = KNOWN_GAPS.get((name, y))
+        if known and g["d"].max() == pd.Timestamp(known):
+            continue                                        # the documented source gap, nothing new
         if y < last_year and cut:
             print(f"  [WARN] {name} {y}: only {n} of {full} days present "
                   f"({g['d'].min():%Y-%m-%d} to {g['d'].max():%Y-%m-%d}). Delete the file and download "

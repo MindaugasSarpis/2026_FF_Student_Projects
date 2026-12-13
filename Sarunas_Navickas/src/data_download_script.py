@@ -21,7 +21,7 @@ def years(start, ext="csv"):
 DATASETS = [
     ("all_pre_departure_delays", "all_pre_departure_delays", 2020, "csv"),
     ("atc_pre_departure_delays", "atc_pre_departure_delays", 2016, "csv"),  # optional, from the site list
-    ("atfm_slot_adherence", "atfm_slot_adherence", 2016, "csv"),
+    #("atfm_slot_adherence", "atfm_slot_adherence", 2016, "csv"),  #Not used in this data analysis project
     ("airport_traffic", "airport_traffic", 2016, "csv"),
     ("airport_arrival_atfm_delays", "apt_dly", 2016, "csv.bz2"),
     ("daily_en-route_delays", "ert_dly_ansp", 2016, "csv.bz2"),

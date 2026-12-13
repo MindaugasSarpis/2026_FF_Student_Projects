@@ -1,0 +1,9 @@
+"""Physical constants and unit conventions."""
+
+GAUSS_K = 0.01720209895
+G = GAUSS_K ** 2
+
+J2000_JD = 2451545.0
+DAYS_PER_YEAR = 365.25
+DAYS_PER_CENTURY = 36525.0
+AU_KM = 149_597_870.7

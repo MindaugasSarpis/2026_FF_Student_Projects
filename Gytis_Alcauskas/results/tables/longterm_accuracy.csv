@@ -1,0 +1,4 @@
+integrator,dt_days,years,force_evals,max_position_error_km,worst_body,earth_position_error_km
+leapfrog,0.5,100,73050,60116666,Mercury,2394311.2
+rk4,0.5,100,292200,1319771.5,Mercury,71.201346
+yoshida4,0.5,100,219150,524065.51,Mercury,467.6546

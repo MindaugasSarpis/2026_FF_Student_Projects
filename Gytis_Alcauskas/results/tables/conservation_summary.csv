@@ -1,0 +1,5 @@
+integrator,dt_days,years,force_evals_per_step,max_rel_energy_error,final_rel_energy_error,max_rel_angmom_error
+euler,2,100,1,0.19365953,0.19365953,0.079330202
+leapfrog,2,100,1,1.0401215e-05,2.9146e-07,1.0919439e-14
+rk4,2,100,4,2.7112637e-05,2.711262e-05,1.472965e-07
+yoshida4,2,100,3,5.676613e-07,2.6482624e-08,9.0252509e-15

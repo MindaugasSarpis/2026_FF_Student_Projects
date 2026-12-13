@@ -1,0 +1,30 @@
+{
+  "source": "elements",
+  "source_label": "JPL 'Approximate Positions of the Planets' Keplerian elements (Standish, Table 1, valid 1800-2050)",
+  "epoch": "2026-01-01",
+  "epoch_jd_tdb": 2461041.5,
+  "frame": "ecliptic and equinox of J2000; origin = Solar System barycentre (initial state), Sun (reference ephemeris)",
+  "units": {
+    "length": "AU",
+    "time": "day (TDB)",
+    "mass": "solar masses"
+  },
+  "bodies": [
+    "Sun",
+    "Mercury",
+    "Venus",
+    "Earth",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune"
+  ],
+  "validation_grid": {
+    "years": 50.0,
+    "step_days": 30.0
+  },
+  "settings_hash": "e041685d4830",
+  "method": "Elements evaluated at the epoch as Jacobi orbits (around the centre of mass of all interior bodies), converted to barycentric states. Reference positions are JPL's heliocentric elements model at each date.",
+  "caveat": "JPL rates these elements for 1800-2050 only; reference dates after 2050 are extrapolations. Mean elements are not osculating elements, so a few arc-minutes of drift against this reference is expected even for a perfect integrator."
+}

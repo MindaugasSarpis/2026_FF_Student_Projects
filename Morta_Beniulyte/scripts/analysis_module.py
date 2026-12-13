@@ -18,7 +18,7 @@ def load_json(file_name):
             sys.exit(1)
     return json_file
 
-def check_file(file_name):
+def check(file_name):
 
     with open(file_name, "r") as file:
         lines = file.read().splitlines() 
@@ -29,15 +29,53 @@ def check_file(file_name):
             if not data[0]:
                 break
 
-            sample_name = data[1]
             gene_name = data[2]
 
             if gene_name == CONFIG["NEGATIVE_CNTRL"] and data[9] != CONFIG["UNDETERMINED"]:
-                raise ValueError (f"Negative control issue in {file_name}, Ct is {data[9]}")
+                raise ValueError (f"Negative control issue in file: {file_name}, Ct is {data[9]}")
 
-            #if 
     return    
 
+def check_II(file_name, names_json):
+     
+    with open(file_name, "r") as file:
+            lines = file.read().splitlines()
+
+            Ct_table = {}
+
+            for line in lines[8:]:
+                data = line.split(",")
+    
+                if not data[0]:
+                    break
+
+                sample_name = data[1]
+                gene_name = data[2]
+
+                samples = {}
+                for key in list(names_json["Sample"].keys()):
+                    for value in names_json["Sample"][key]:
+                        samples[value] = key
+                                #
+                             
+                        if sample_name in samples.keys():
+                            sample_name = samples[sample_name]
+                            if sample_name not in Ct_table:
+                                Ct_table[sample_name] = {}
+                            analysed_genes = set(names_json["Genes"]) | {CONFIG["HOUSEKEEPING_GENE"]}
+                            Ct_table[sample_name][gene_name] = [Decimal(data[11])]
+                            if gene_name in analysed_genes and gene_name != CONFIG["NEGATIVE_CNTRL"]:
+                                Ct = Decimal(data[9])
+                                Ct_table[sample_name].append(Ct) 
+
+            for sample in Ct_table:
+                for genes in Ct_table[sample]:
+                    sd = Ct_table[sample][genes][0]
+                    if sd > 0.5:    
+                        raise ValueError(f"Ct SD > 0.5, issue in file: {file_name}, sample: {sample_name}, gene: {gene_name}, Ct SD is {sd}, values: {Ct_table[sample][genes]}")
+    return
+                         
+                     
 def make_mean_table(file_name, names_json):
 
     """Creates a dictionary where each sample has its own dictionary where gene names are keys and mean Ct value is the value"""
@@ -69,6 +107,9 @@ def make_mean_table(file_name, names_json):
                 analysed_genes = set(names_json["Genes"]) | {CONFIG["HOUSEKEEPING_GENE"]}
                 if gene_name in analysed_genes and not gene_name in mean_table[sample_name] and gene_name != CONFIG["NEGATIVE_CNTRL"]:
                     mean_table[sample_name][gene_name] = Decimal(data[10])
+                    #pprint(data[11])
+
+                     
 
     return mean_table
 
@@ -105,19 +146,6 @@ def make_deldel_Ct_table(mean_table_minus_hk_gene):
                  deldel_Ct_table[sample][gene] = mean_table_minus_hk_gene[sample][gene] - mean_table_minus_hk_gene[CONFIG["CNTRL_SAMPLE"]][gene]
 
     return deldel_Ct_table
-
-def make_results_relative_uni_table(deldel_Ct_table):
-
-    relative_table = {}
-
-    for sample in list(deldel_Ct_table.keys()):
-        relative_table[sample] = {}
-        
-        for gene in deldel_Ct_table[sample]:
-            number = 2 ** -(deldel_Ct_table[sample][gene])
-            relative_table[sample][gene] = number.quantize(Decimal("0.00000001"))
-
-    return  relative_table
 
 def make_summary(paths_json, names_json):
     summary = {}

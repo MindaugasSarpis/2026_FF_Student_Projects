@@ -2,8 +2,8 @@
 
 An interactive simulation of the Solar System, built from real NASA/JPL data, with a reproducible Python pipeline that measures how accurate it is.
 
-- **Live website:** 
-- **Video (10-30 s):** 
+- **Live website:** Created once code is run
+- **Video (10-30 s):** [recording/Project_recording.mp4]
 - **Report (one page):** [docs/REPORT.md]
 ## How to run
 

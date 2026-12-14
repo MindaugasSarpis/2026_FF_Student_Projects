@@ -9,13 +9,13 @@ from sklearn.preprocessing import MinMaxScaler
 from sklearn.manifold import TSNE
 import shutil
 from tqdm import tqdm
-np.random.seed(19491001) 
+RNG = np.random.default_rng(19491001) 
 output_graph_dir = Path(r'./Results/Plots')
 read_me_path =  Path(r'./README.md')
 presentation_path = Path(r'./Presentation.md')
 
-def shuffler(df : pd.DataFrame):
-    rng = np.random.default_rng()
+def shuffler(df : pd.DataFrame, rng: np.random.Generator = RNG):
+    # rng = np.random.default_rng()
     dom_col_variance = df[['Dominant_Colour_CIELAB', 'Pallete_Spread']].to_numpy()
     shuffled = rng.permutation(x = dom_col_variance, axis=0)
     df[['Dominant_Colour_CIELAB', 'Pallete_Spread']] = shuffled

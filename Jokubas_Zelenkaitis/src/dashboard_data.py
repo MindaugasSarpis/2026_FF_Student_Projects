@@ -1,6 +1,5 @@
-"""Data loading and feature preparation shared by the local Streamlit dashboard."""
+"""Shared, validated data-loading helpers for the Economic Crisis Monitor."""
 from __future__ import annotations
-
 from pathlib import Path
 import json
 import numpy as np
@@ -11,12 +10,29 @@ DATA_DIR = ROOT / "data"
 RESULTS_DIR = ROOT / "results"
 MACRO_PATH = DATA_DIR / "us_macro_quarterly.csv"
 RECESSION_PATH = DATA_DIR / "nber_recession_dates.csv"
-FRED_PATH = DATA_DIR / "fred_extended_monthly.csv"
-PLOT_HISTORY_PATH = DATA_DIR / "fred_extended_quarterly.csv"
-PLOT_RECESSIONS_PATH = DATA_DIR / "fred_extended_recession_dates.csv"
+EXTENDED_PATH = DATA_DIR / "fred_extended_quarterly.csv"
+EXTENDED_RECESSIONS_PATH = DATA_DIR / "fred_extended_recession_dates.csv"
 METRICS_PATH = RESULTS_DIR / "metrics.json"
 
-INDICATORS = {
+EXTENDED_INDICATORS = {
+    "Real GDP growth (quarter-on-quarter, annualized)": "real_gdp_growth_qoq_annualized",
+    "Real GDP growth (year-on-year)": "real_gdp_growth_yoy",
+    "Unemployment rate": "unemployment_rate",
+    "CPI inflation (year-on-year)": "cpi_inflation_yoy",
+    "3-month Treasury bill rate": "three_month_tbill_rate",
+    "Effective federal funds rate": "effective_fed_funds_rate",
+    "2-year Treasury yield": "treasury_2y_rate",
+    "10-year Treasury yield": "treasury_10y_rate",
+    "10-year minus 2-year spread": "spread_10y2y",
+    "Industrial production growth (year-on-year)": "industrial_production_growth_yoy",
+    "Payroll growth (year-on-year)": "payroll_growth_yoy",
+    "Retail sales growth (year-on-year)": "retail_sales_growth_yoy",
+    "M2 money growth (year-on-year)": "m2_growth_yoy",
+    "Real consumption growth (year-on-year)": "real_pce_growth_yoy",
+    "Real disposable income growth (year-on-year)": "real_disposable_income_growth_yoy",
+}
+
+LEGACY_INDICATORS = {
     "Real GDP growth (quarter-on-quarter, annualized)": "gdp_growth_qoq_annualized",
     "Real GDP growth (year-on-year)": "gdp_growth_yoy",
     "Unemployment rate": "unemployment_rate",
@@ -33,17 +49,24 @@ INDICATORS = {
 }
 
 
-def load_historical_data() -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Load the bundled quarterly data and NBER dates; derive extra indicators."""
-    if not MACRO_PATH.exists() or not RECESSION_PATH.exists():
-        raise FileNotFoundError("Expected data/us_macro_quarterly.csv and data/nber_recession_dates.csv")
-    macro = pd.read_csv(MACRO_PATH, parse_dates=["date"]).set_index("date").sort_index()
-    recessions = pd.read_csv(RECESSION_PATH, parse_dates=["nber_peak_month", "nber_trough_month"])
-    required = {"realgdp", "realcons", "realinv", "realgovt", "realdpi", "cpi", "m1", "tbilrate", "unemp", "pop", "realint"}
-    missing = required.difference(macro.columns)
-    if missing:
-        raise ValueError(f"Historical dataset is missing required columns: {sorted(missing)}")
+def load_json(path: Path, default=None):
+    if not path.exists():
+        return {} if default is None else default
+    with path.open("r", encoding="utf-8") as handle:
+        return json.load(handle)
 
+
+def load_historical_data() -> tuple[pd.DataFrame, pd.DataFrame, bool]:
+    """Use full FRED quarterly history when available; otherwise use bundled teaching data."""
+    if EXTENDED_PATH.exists():
+        data = pd.read_csv(EXTENDED_PATH, parse_dates=["date"]).set_index("date").sort_index()
+        if EXTENDED_RECESSIONS_PATH.exists():
+            recessions = pd.read_csv(EXTENDED_RECESSIONS_PATH, parse_dates=["nber_peak_month", "nber_trough_month"])
+        else:
+            recessions = pd.read_csv(RECESSION_PATH, parse_dates=["nber_peak_month", "nber_trough_month"])
+        return data, recessions, True
+
+    macro = pd.read_csv(MACRO_PATH, parse_dates=["date"]).set_index("date").sort_index()
     d = macro.copy()
     d["gdp_growth_qoq_annualized"] = 400 * np.log(d["realgdp"] / d["realgdp"].shift(1))
     d["gdp_growth_yoy"] = 100 * np.log(d["realgdp"] / d["realgdp"].shift(4))
@@ -58,78 +81,27 @@ def load_historical_data() -> tuple[pd.DataFrame, pd.DataFrame]:
     d["m1_growth_yoy"] = 100 * np.log(d["m1"] / d["m1"].shift(4))
     d["real_interest_rate"] = d["realint"]
     d["population_growth_yoy"] = 100 * np.log(d["pop"] / d["pop"].shift(4))
-
-    # When the user has refreshed the chart data from FRED, extend the same core
-    # indicators through the latest published GDP quarter. Other variables that
-    # are only present in the bundled academic sample remain unchanged and are
-    # visibly missing after their source sample ends.
-    if PLOT_HISTORY_PATH.exists():
-        extended = pd.read_csv(PLOT_HISTORY_PATH, parse_dates=["date"]).set_index("date").sort_index()
-        d = d.reindex(d.index.union(extended.index)).sort_index()
-        core_columns = [
-            "gdp_growth_qoq_annualized", "unemployment_rate",
-            "cpi_inflation_yoy", "three_month_tbill_rate",
-        ]
-        for column in core_columns:
-            if column in extended.columns:
-                d.loc[extended.index, column] = extended[column]
-        if PLOT_RECESSIONS_PATH.exists():
-            recessions = pd.read_csv(
-                PLOT_RECESSIONS_PATH,
-                parse_dates=["nber_peak_month", "nber_trough_month"],
-            )
-
     d["quarter"] = d.index.to_period("Q").astype(str)
-    return d, recessions
-
-
-def load_json(path: Path, default=None):
-    if not path.exists():
-        return {} if default is None else default
-    with path.open("r", encoding="utf-8") as handle:
-        return json.load(handle)
-
-
-def load_fred_extended() -> pd.DataFrame | None:
-    """Load optional FRED monthly extension if it has been downloaded locally."""
-    if not FRED_PATH.exists():
-        return None
-    frame = pd.read_csv(FRED_PATH, parse_dates=["date"]).set_index("date").sort_index()
-    return frame
-
-
-def latest_summary(data: pd.DataFrame) -> dict:
-    latest = data.iloc[-1]
-    return {
-        "latest_quarter": data.index[-1].to_period("Q").strftime("%Y Q%q"),
-        "last_observation": data.index[-1].date().isoformat(),
-        "gdp_growth_qoq_annualized": float(latest["gdp_growth_qoq_annualized"]),
-        "unemployment_rate": float(latest["unemployment_rate"]),
-        "cpi_inflation_yoy": float(latest["cpi_inflation_yoy"]),
-        "three_month_tbill_rate": float(latest["three_month_tbill_rate"]),
-    }
-
-CURRENT_SNAPSHOT_PATH = DATA_DIR / "current_macro_snapshot.csv"
-CURRENT_GDP_PATH = DATA_DIR / "current_gdp_growth.csv"
-CURRENT_CPI_PATH = DATA_DIR / "current_cpi_monthly.csv"
-CURRENT_YIELDS_PATH = DATA_DIR / "current_treasury_yields.csv"
-CURRENT_CONCLUSIONS_PATH = DATA_DIR / "current_conclusions.json"
+    recessions = pd.read_csv(RECESSION_PATH, parse_dates=["nber_peak_month", "nber_trough_month"])
+    return d, recessions, False
 
 
 def load_current_assets():
-    """Load the bundled, dated current-release snapshot and trend series."""
-    paths = [
-        CURRENT_SNAPSHOT_PATH, CURRENT_GDP_PATH, CURRENT_CPI_PATH,
-        CURRENT_YIELDS_PATH, CURRENT_CONCLUSIONS_PATH,
-    ]
-    missing = [str(path.relative_to(ROOT)) for path in paths if not path.exists()]
-    if missing:
-        raise FileNotFoundError("Current dashboard data files are missing: " + ", ".join(missing))
-    snapshot = pd.read_csv(CURRENT_SNAPSHOT_PATH)
-    gdp = pd.read_csv(CURRENT_GDP_PATH, parse_dates=["date"])
-    cpi = pd.read_csv(CURRENT_CPI_PATH)
-    yields = pd.read_csv(CURRENT_YIELDS_PATH, parse_dates=["date"])
-    conclusions = load_json(CURRENT_CONCLUSIONS_PATH, {})
-    if snapshot.empty or gdp.empty or cpi.empty or yields.empty:
-        raise ValueError("One or more current dashboard datasets are empty.")
-    return snapshot, gdp, cpi, yields, conclusions
+    snapshot = pd.read_csv(DATA_DIR / "current_macro_snapshot.csv")
+    gdp = pd.read_csv(DATA_DIR / "current_gdp_growth.csv")
+    cpi = pd.read_csv(DATA_DIR / "current_cpi_monthly.csv")
+    yields = pd.read_csv(DATA_DIR / "current_treasury_yields.csv", parse_dates=["date"])
+    outlook = load_json(DATA_DIR / "recession_outlook.json", {})
+    required = {"indicator", "value", "unit", "observation_period", "release_date", "source_url"}
+    if not required.issubset(snapshot.columns):
+        raise ValueError("Current macro snapshot has missing provenance columns.")
+    for name, frame, cols in [
+        ("GDP", gdp, {"quarter", "real_gdp_growth_saar"}),
+        ("CPI", cpi, {"month", "headline_monthly_change_sa", "core_monthly_change_sa"}),
+        ("Treasury yields", yields, {"date", "three_month_yield", "two_year_yield", "ten_year_yield", "ten_year_minus_two_year"}),
+    ]:
+        if not cols.issubset(frame.columns):
+            raise ValueError(f"{name} data file has missing columns: {sorted(cols - set(frame.columns))}")
+    if not outlook.get("primary_probability_pct"):
+        raise ValueError("Recession outlook file is missing the current one-year benchmark.")
+    return snapshot, gdp, cpi, yields, outlook

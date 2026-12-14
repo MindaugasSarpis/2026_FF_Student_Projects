@@ -1,34 +1,23 @@
 # Analysis walkthrough
 
-This project is intentionally script-based so that a fresh clone can reproduce the full workflow without relying on hidden notebook state.
+## Research question
 
-## Research design
+The project asks whether current U.S. macroeconomic conditions point to a recession within the next 12 months, and how historical indicators behaved before NBER-dated U.S. recessions. It also reproduces a separate, interpretable logistic-regression exercise on the original teaching dataset.
 
-**Unit of analysis:** U.S. calendar month.
+## Three separate evidence layers
 
-**Forecast origin:** month t.
+1. **Current release snapshot (through 14 December 2026).** Official BEA, BLS, Federal Reserve, Census Bureau and Federal Reserve Bank model releases. The latest period differs by indicator: GDP 2026 Q3; CPI and employment November 2026; Treasury yields 14 December; retail sales October 2026.
+2. **Long-run FRED chart panel.** Fifteen public FRED series are downloaded from 1959 through the latest published observation on the day the refresh is run. Monthly series are aligned to quarters; GDP supplies the quarter index. The dashboard uses this data in the first two long-run graphs and the Historical Data page.
+3. **Historical course model.** The original 1959 Q1–2009 Q3 teaching dataset is retained to make the earlier logistic-regression experiment reproducible. It is not presented as a current 2026 model.
 
-**Outcome window:** months t+1 through t+12 (inclusive by default).
+## Why these indicators?
 
-**Sample eligibility:** month t must be an expansion month (`USREC_t = 0`). A positive label means at least one recession month occurs during the forward horizon.
+Real GDP and industrial production describe economic activity; unemployment, payrolls and retail sales track labour and demand; CPI, PCE and disposable income describe household price and income conditions; Treasury yields, the federal funds rate and yield spreads reflect financing conditions and market expectations; M2 provides a broad monetary aggregate.
 
-**Predictors:** the 10y–2y Treasury spread, unemployment rate, 12-month change in unemployment, CPI inflation year-over-year, industrial production growth year-over-year, effective federal funds rate, and 10-year Treasury yield.
+## Current recession assessment
 
-## Why these variables?
-
-- The yield curve is a widely monitored financial indicator of expected future economic conditions.
-- Unemployment summarizes labor-market slack.
-- CPI inflation captures price pressure.
-- Industrial production approximates cyclical real activity.
-- The federal funds rate and 10-year yield summarize short- and longer-term interest-rate conditions.
-
-These variables are plausible indicators, not a complete representation of the economy.
+The dashboard reports published Cleveland Fed and New York Fed Treasury-curve estimates (about 13–16% one-year risk in the 2026 vintage). It does not average them into a student-created probability: they are different models and share yield-curve inputs. The conclusion is national U.S. context, not a personal prediction and not a Lithuania/euro-area forecast.
 
 ## Reproducibility
 
-Run `python src/download_data.py`, then `python src/run_analysis.py`. The scripts use relative paths rooted at the project directory, not the current shell directory. The data download is cached locally.
-
-
-## Extending the plotted time series
-
-The modelling exercise intentionally keeps its original 1959 Q1–2009 Q3 source file unchanged. To extend only the first two plots, run `python src/refresh_plot_history.py` and then `python src/run_analysis.py`. The updater retrieves the same indicator series from FRED at their latest available vintage, aggregates monthly series to quarterly means, and regenerates the existing files `01_gdp_growth_and_recessions.png` and `02_macro_indicators.png`. Model diagnostic charts 03–07 continue to describe the original historical holdout.
+Run `python src/refresh_plot_history.py` with internet access, then `python src/run_analysis.py`. The first script writes the aligned FRED panels and recession intervals; the second keeps the historic teaching-model sample but uses the extended FRED panel for Figures 01 and 02. Commit the downloaded FRED CSVs and refreshed first two figures so the repository includes the exact data used.

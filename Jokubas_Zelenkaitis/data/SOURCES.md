@@ -1,46 +1,33 @@
-# Data sources and coverage
+# Data sources and provenance
 
-## Bundled historical training dataset
+## 2026 release snapshot (bundled)
 
-- `us_macro_quarterly.csv`: U.S. macrodata sample distributed with Statsmodels, 203 quarterly rows, 1959 Q1–2009 Q3. Source compilation accessed 2009-12-15. It is not current data.
-- `nber_recession_dates.csv`: NBER U.S. business-cycle peaks and troughs. A recession starts in the month after the peak and continues through the trough.
+The project contains current-release observations that were available by **14 December 2026**. For Cleveland Fed figures the page provides an access date only. The release date is left blank. Each row in `current_macro_snapshot.csv` records the observation period, publication date when available, source URL and a note on units or caveats. Different series have different latest available periods; the file is a release snapshot, not a synchronized real-time panel.
 
-## Current-release snapshot (updated for releases available by 2026-12-13)
+- **GDP:** U.S. Bureau of Economic Analysis, Q3 2026 second estimate, released 25 November 2026. Latest quarter available by the cutoff is Q3; Q4 is not yet a published observation. https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026
+- **Personal income and spending:** BEA, October 2026, released 25 November 2026. https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026
+- **Employment:** U.S. Bureau of Labor Statistics, November 2026 Employment Situation, released 4 December 2026. https://www.bls.gov/news.release/empsit.nr0.htm
+- **CPI:** BLS, November 2026 CPI release, published 10 December 2026. The chart uses monthly changes in CPIAUCSL and CPILFESL from January to November. Annual changes use CPIAUCNS. October lacks a year-earlier comparison. https://www.bls.gov/news.release/cpi.htm
+- **Real earnings:** BLS, November 2026 real earnings, released 10 December 2026. https://www.bls.gov/news.release/realer.nr0.htm
+- **Productivity and unit labour costs:** BLS, Q3 2026, released 8 December 2026. https://www.bls.gov/news.release/prod2.nr0.htm
+- **Daily par yields** through 14 December from [Treasury](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026). Effective funds rate through 11 December from [EFFR](https://fred.stlouisfed.org/series/EFFR). GDP history uses [A191RL1Q225SBEA](https://fred.stlouisfed.org/series/A191RL1Q225SBEA). Older GDP rows are revised series values with no vintage date.
+- **Monetary policy:** Federal Reserve FOMC statement, 9 December 2026. https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm
+- **FOMC projections:** December 9, 2026 Summary of Economic Projections. 2027 median GDP growth = 2.5%; median PCE inflation = 2.4%. https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm
+- **Retail sales:** U.S. Census Bureau, October 2026 advance estimate, released 17 November 2026. The estimate's 90% confidence interval includes zero and nominal sales are not price-adjusted. https://www.census.gov/retail/sales.html
+- **Cleveland Fed recession-risk estimate:** November 2026 one-year yield-curve probability (13.2%) and predicted GDP growth (2.9%). https://www.clevelandfed.org/indicators-and-data/yield-curve-and-predicted-gdp-growth
+- **New York Fed recession-risk estimate:** Treasury-spread model, updated 4 December 2026; forecast through November 2027 using data through November 2026. https://www.newyorkfed.org/medialibrary/media/research/capital_markets/Prob_Rec.pdf
 
-The current files are a compact, explicitly dated teaching snapshot—not a continuously updating feed:
+## Long-run series for the first two figures and Historical Data page
 
-- `current_macro_snapshot.csv`: selected key statistics and source/release dates.
-- `current_gdp_growth.csv`: quarterly real GDP growth rates reported in the BEA 2026 Q3 second-estimate release (published 2026-11-25).
-- `current_cpi_monthly.csv`: monthly CPI-U percentage changes transcribed from the BLS November 2026 CPI release chart (published 2026-12-10).
-- `current_treasury_yields.csv`: 3-month, 2-year and 10-year constant-maturity Treasury rates from the Federal Reserve H.15 release dated 2026-12-11; latest observations in the table are for 2026-12-10. The 10y–2y spread is calculated from the two yields.
-- `current_conclusions.json`: short scenario assessment based on the cited releases.
+These are downloaded by `src/refresh_plot_history.py` from the public FRED graph CSV endpoint (no API key). The script is designed to retrieve the latest observations available when the user runs it. It saves the complete quarterly panel, monthly panel, recession intervals and retrieval metadata under `data/`. The chart data are revised historical series, not ALFRED real-time vintages.
 
-Primary references:
+Core series: `GDPC1` (real GDP), `UNRATE` (unemployment), `CPIAUCSL` (CPI), `TB3MS` (3-month Treasury bill), `USREC` (NBER-based recession indicator). Additional series: `FEDFUNDS`, `GS2`, `GS10`, `T10Y2Y`, `INDPRO`, `PAYEMS`, `RSAFS`, `M2SL`, `PCEC96`, and `DSPIC96`.
 
-1. BEA, [GDP Q3 2026 second estimate](https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026/).
-2. BLS, [Employment Situation, November 2026](https://www.bls.gov/news.release/empsit.nr0.htm).
-3. BLS, [CPI, November 2026](https://www.bls.gov/news.release/pdf/cpi.pdf).
-4. Federal Reserve, [H.15 Selected Interest Rates, 2026-12-11](https://www.federalreserve.gov/releases/H15/).
-5. Federal Reserve, [FOMC statement, 2026-12-09](https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm).
-6. U.S. Census Bureau, [Monthly Retail Trade, October 2026](https://www.census.gov/retail/sales.html).
-7. Statsmodels, [United States Macroeconomic data](https://www.statsmodels.org/stable/datasets/generated/macrodata.html).
-8. NBER, [U.S. business-cycle expansions and contractions](https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions).
+FRED: https://fred.stlouisfed.org/
 
-**Important:** indicators have different observation periods and publication dates. The snapshot reports each period separately. It is not a real-time synchronous dataset. Some values are estimates and may be revised. The current snapshot is descriptive and is not used to fit or score the historical recession model.
+## Historical course-model dataset
 
+`us_macro_quarterly.csv` is the Statsmodels U.S. macroeconomic teaching dataset (1959 Q1–2009 Q3). `nber_recession_dates.csv` provides historical cycle dates, based on the NBER chronology. This old sample is retained so the original course experiment remains reproducible; it is not used to calculate the 2026 recession-risk conclusion.
 
-## Long-run chart extension (refreshed locally from FRED)
-
-The first two existing charts are regenerated from a separate extended chart panel. Run `python src/refresh_plot_history.py` to retrieve the following public FRED series from 1959 onward (the endpoint requires internet access but no API key):
-
-- `GDPC1` — Real Gross Domestic Product, quarterly, seasonally adjusted annual rate, sourced from the U.S. Bureau of Economic Analysis.
-- `UNRATE` — Civilian unemployment rate, monthly, seasonally adjusted, sourced from the U.S. Bureau of Labor Statistics.
-- `CPIAUCSL` — CPI for All Urban Consumers, monthly, seasonally adjusted, sourced from the U.S. Bureau of Labor Statistics.
-- `TB3MS` — 3-month Treasury bill secondary-market rate, monthly, not seasonally adjusted, sourced from the Federal Reserve Board.
-- `USREC` — NBER-based U.S. recession indicator, monthly.
-
-Monthly values are averaged within each calendar quarter. GDP growth is calculated as the annualized quarter-over-quarter log change; CPI inflation is calculated as the year-over-year log change in quarterly-average CPI. Recession shading is built from contiguous monthly `USREC=1` periods. The extended chart panel is not used to retrain the historical model.
-
-Series pages: [GDPC1](https://fred.stlouisfed.org/series/GDPC1), [UNRATE](https://fred.stlouisfed.org/series/UNRATE), [CPIAUCSL](https://fred.stlouisfed.org/series/CPIAUCSL), [TB3MS](https://fred.stlouisfed.org/series/TB3MS), [USREC](https://fred.stlouisfed.org/series/USREC). Public CSV download endpoint: https://fred.stlouisfed.org/graph/fredgraph.csv
-
-**Latest-date rule:** the chart panel ends at the latest quarter for which GDP, unemployment, CPI and the 3-month Treasury series are all available. As of 13 December 2026, FRED reports GDP through 2026 Q3 (released 25 November 2026). Thus, 2026 Q4 should not be plotted before its release.
+- Statsmodels macrodata documentation: https://www.statsmodels.org/stable/datasets/generated/macrodata.html
+- NBER business-cycle dates: https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions

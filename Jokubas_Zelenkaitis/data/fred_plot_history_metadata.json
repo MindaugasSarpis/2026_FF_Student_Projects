@@ -1,16 +1,28 @@
 {
-  "source": "Federal Reserve Bank of St. Louis FRED public CSV graph endpoint",
+  "source": "Federal Reserve Bank of St. Louis, FRED public CSV graph endpoint",
   "series": [
     "GDPC1",
     "UNRATE",
     "CPIAUCSL",
     "TB3MS",
-    "USREC"
+    "USREC",
+    "FEDFUNDS",
+    "GS2",
+    "GS10",
+    "T10Y2Y",
+    "INDPRO",
+    "PAYEMS",
+    "RSAFS",
+    "M2SL",
+    "PCEC96",
+    "DSPIC96"
   ],
-  "downloaded_at_utc": "2026-12-12T23:56:48.940488+00:00",
+  "missing_optional_series": [],
+  "downloaded_at_utc": "2026-12-14T21:07:27.917905+00:00",
   "first_quarter": "1959Q1",
   "latest_quarter": "2026Q3",
   "latest_quarter_end": "2026-09-30",
-  "observations": 271,
-  "notes": "Chart-only extended dataset. It does not retrain the historical logistic-regression model."
+  "observations_quarterly": 271,
+  "observations_monthly": 816,
+  "notes": "FRED values are revised. Monthly/quarterly observations are not publication-lag-adjusted. The model training dataset is unchanged."
 }

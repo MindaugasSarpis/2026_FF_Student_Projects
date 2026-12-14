@@ -1,22 +1,33 @@
 @echo off
+setlocal
 cd /d "%~dp0"
-if not exist ".venv\Scripts\python.exe" (
-  echo Creating Python virtual environment...
+echo ============================================
+echo Economic Crisis Monitor - local dashboard
+echo ============================================
+where py >nul 2>nul
+if errorlevel 1 (
+  echo Python launcher 'py' was not found. Install Python 3.10 or newer and enable PATH.
+  pause
+  exit /b 1
+)
+if not exist .venv\Scripts\python.exe (
+  echo Creating virtual environment...
   py -3 -m venv .venv
+  if errorlevel 1 goto failed
 )
-call ".venv\Scripts\activate.bat"
-echo Installing or checking dashboard dependencies...
+call .venv\Scripts\activate.bat
 python -m pip install --upgrade pip
+if errorlevel 1 goto failed
 pip install -r requirements.txt
-if not exist "data\fred_extended_quarterly.csv" (
-  echo Downloading extended FRED data for the historical charts...
-  python src\refresh_plot_history.py
-  if errorlevel 1 (
-    echo Data download failed. You can still view the existing dashboard, but the long-run charts will stop at 2009.
-    pause
-    exit /b 1
-  )
-)
-echo Starting the Economic Crisis Prediction dashboard...
+if errorlevel 1 goto failed
+echo Starting dashboard.
 streamlit run app.py
+if errorlevel 1 goto failed
+goto end
+:failed
+echo.
+echo Something went wrong. Read the error above and check Python and internet access.
 pause
+exit /b 1
+:end
+endlocal

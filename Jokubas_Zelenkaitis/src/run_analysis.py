@@ -370,6 +370,8 @@ def main():
 if __name__ == "__main__":
     try:
         main()
+        from current_figures import render
+        render()
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         raise

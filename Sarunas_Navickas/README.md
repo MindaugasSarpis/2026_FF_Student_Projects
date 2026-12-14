@@ -43,7 +43,7 @@ cd 2026_FF_Student_Projects/Sarunas_Navickas
 
 pip install -r requirements.txt
 
-python src/download_data.py      # 1. download the data into data (folder)
+python src/data_download_script.py      # 1. download the data into data (folder)
 python src/make_map.py           # 2. interactive map  -> results/delay_map.html
 python src/make_plots.py         # 3. figures          -> results/figures/
 ```
@@ -76,9 +76,10 @@ By default it builds figures 1, 3 and 4, with figure 3 for the last complete yea
 
 ![Cause mix by year](results/figures/fig4_cause_mix_by_year.png)
 
-- **[Overall trend]** total flights slightly increase with each year with the exception of Covid-19 pandemic, which reset this tendency. 
-- **[Seasonality]** consistently there are more flights and more delays in summer than in winter.
-- **[Countries]** larger countries like France experience larger en-route delays than smaller countries, most likely because air traffic in these countries are the largest. On the other hand, countries like the Netherlands experience larger arrival delays, presumely because of these countries having very popular (frequently visited) airports.
+- **[Overall trend]** total flights slightly increase with each year with the exception of COVID-19 pandemic, which reset this tendency. 
+- **[Seasonality]** consistently there are more flights and more delays in summer than in winter. For example, in the summer of 2018, we see a peak of ~1.25 for en-route delay and ~0.9 min/flight for arrival delay, whereas winter of 2018 (January, February) has a peak of ~0.1 en-route delay and ~0.6 min/flight arrival delay.
+- **[Countries]** larger central countries like France experience larger en-route delays than smaller countries, most likely because air traffic in these countries are the largest. For instance, France had 1.38 whereas Belgium 0.26 min/flight average en-route ATFM delay for 2016-2025.
+ On the other hand, countries like the Netherlands experience larger arrival delays, presumably because of these countries having very popular (frequently visited) airports. For example, Netherlands had 2.7 whereas Sweden 0.16 min/flight average arrival airport ATFM delay for 2016-2025.
 - **[Causes]** consistently for arrival delays, the main causes are weather and aerodrome capacity, whereas for en-route delays - they are weather and capacity/staffing.
 
 

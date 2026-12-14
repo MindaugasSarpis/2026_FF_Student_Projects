@@ -1,6 +1,6 @@
 """Figures for the project  ->  results/figures/*.png
 
-    python src/make_plots.py                              # figures 1, 3, 4; last complete year
+    python src/make_plots.py                              # figures 1, 3, 4; fig 3 defaults to 2016-2025, no highlight  
     python src/make_plots.py --years 2024                 # figure 3 for one year
     python src/make_plots.py --years 2022-2024            # ... or one interval (a single image)
     python src/make_plots.py --years 2020,2021,2022       # ... or several images, one per entry
@@ -388,7 +388,7 @@ def main() -> None:
                          "(may be repeated; the entries are added up)")
     ap.add_argument("--months", default="1-12", help="e.g. 6-9 for June-September (figures 3 and 4)")
     ap.add_argument("--top", type=int, default=15)
-    ap.add_argument("--highlight", default="LTU", help="ISO-3 code always shown in figure 3 ('' = none)")
+    ap.add_argument("--highlight", default="", help="ISO-3 code always shown in figure 3 ('' = none)")
     ap.add_argument("--free-scale", action="store_true",
                     help="figure 3: do not force the same x-axis on all images of one run")
     ap.add_argument("--min-flights", type=int, default=20000)
@@ -413,7 +413,7 @@ def main() -> None:
                              if all((int(y), m) not in partial and (int(y), m) in tr.index for m in range(1, 13))})
     last_full = complete_years[-1] if complete_years else int(tr.index.get_level_values(0).max())
     data_years = sorted({int(y) for y in tables["arr_atfm_flt"]["year"].unique()})
-    periods = parse_periods(",".join(args.years), data_years) if args.years else [(last_full, last_full)]
+    periods = parse_periods(",".join(args.years), data_years) if args.years else [(2016, 2025)]
     for y0, y1 in periods:
         if y1 < y0:
             raise SystemExit(f"--years: {y0}-{y1} ends before it starts")

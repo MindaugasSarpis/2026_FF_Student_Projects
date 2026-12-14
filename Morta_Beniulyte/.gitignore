@@ -2,11 +2,6 @@
 .DS_Store
 .ipynb_checkpoints/
 
-# Made by scripts/rebuild.sh
-data/processed/
-
 #
 scripts/__pycache__/
 
-# Results
-results/

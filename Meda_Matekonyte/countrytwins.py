@@ -43,7 +43,7 @@ import pandas as pd
 # ---------------------------------------------------------------------------
 # Folder with 2015.csv ... 2019.csv (the page is saved here too)
 # ---------------------------------------------------------------------------
-DATA_DIR = Path("/Users/meda/Documents/Meda_Matekonyte/2026_FF_Student_Projects/Meda_Matekonyte")
+DATA_DIR = Path(__file__).resolve().parent
 YEARS = [2015, 2016, 2017, 2018, 2019]
 OUTPUT_HTML = DATA_DIR / "country_twins.html"
 

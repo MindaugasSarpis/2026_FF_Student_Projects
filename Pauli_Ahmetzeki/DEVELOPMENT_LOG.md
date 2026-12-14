@@ -17077,3 +17077,265 @@ datasets and analytical outputs remain unchanged.
 - Day 13: Final submission.
 
 ---
+
+## Day 12 — Project Demonstration Video
+
+### 12.1 Objectives
+
+Prepare a short demonstration video showing the
+project's computational workflow, reproducibility
+verification and principal scientific findings.
+
+The target video duration was 10–30 seconds.
+
+### 12.2 Binary File Configuration
+
+During the Day 11 commit, Git incorrectly treated
+presentation.pdf as a text file and reported
+trailing whitespace warnings.
+
+A project-specific .gitattributes file was
+created to classify binary document and media
+formats correctly.
+
+Verification command:
+
+    git check-attr diff text merge -- presentation.pdf
+
+All three attributes were reported as unset,
+confirming binary classification.
+
+No existing PDF or presentation content was
+modified to resolve the warnings.
+
+### 12.3 Final Analytical Rebuild
+
+The complete analytical pipeline was executed
+twice using:
+
+    bash rebuild.sh
+
+Both executions completed successfully.
+
+Verification results:
+
+- Python version: 3.14.7.
+- Dependency integrity check passed.
+- Seven source and reference checksums passed.
+- All twelve rebuild stages completed.
+- All 71 automated tests passed.
+- Test execution times: 18.51 and 15.60 seconds.
+- Supplementary analysis protected 39 original
+  analytical and configuration files.
+- No changes to tracked analytical outputs
+  were reported by Git.
+
+### 12.4 Scientific Result Verification
+
+The original analytical findings were reproduced.
+
+Primary 2023 analysis:
+
+- Complete-case countries: 23.
+- Spearman correlation: 0.2974.
+- Asymptotic p-value: 0.168107.
+- Permutation p-value: 0.16700833.
+- 95% bootstrap CI: -0.2032 to 0.6614.
+
+Secondary Spearman correlations:
+
+- Healthcare expenditure per capita: 0.8093.
+- GDP per capita: 0.8053.
+
+Supplementary 2024 analysis:
+
+- Complete-case countries: 22.
+- Primary Spearman correlation: 0.4153.
+- Asymptotic p-value: 0.05462667.
+
+No scientific methodology or analytical
+interpretation was changed.
+
+### 12.5 Video Preparation
+
+A project demonstration recording was prepared
+on macOS.
+
+The initial recording exceeded the target duration
+and required subsequent editing.
+
+Video development:
+
+| Version | Duration (seconds) | Displayed size |
+|---|---:|---:|
+| Original | 38.3383 | 19 MB |
+| Intermediate | 33.4334 | 22 MB |
+| Final | 29.4771 | 21 MB |
+
+The final recording satisfies the required
+10–30-second duration.
+
+Only the final recording is intended for inclusion
+in the submitted repository.
+
+### 12.6 Troubleshooting
+
+During video preparation, filename inconsistencies
+caused file-not-found errors.
+
+The shortened recording was renamed using:
+
+    mv project_demo_shortened.mp4 project_demo_final.mp4
+
+An unwanted .DS_Store file appeared in the parent
+repository directory.
+
+A local Git exclusion was configured using:
+
+    printf '\n.DS_Store\n' >> "$(git rev-parse --git-path info/exclude)"
+
+This resolved the issue without modifying shared
+repository configuration.
+
+The ffprobe command was unavailable on the local
+system. No additional software installation was
+required because macOS metadata provided the
+video duration.
+
+### 12.7 Final Video Verification
+
+Final filename:
+
+    project_demo_final.mp4
+
+Verification commands:
+
+    ls -lh project_demo_final.mp4
+    mdls -name kMDItemDurationSeconds project_demo_final.mp4
+    shasum -a 256 project_demo_final.mp4
+
+Final duration:
+
+    29.47706666666667 seconds
+
+Displayed file size:
+
+    21 MB
+
+SHA-256 checksum:
+
+    3ea867150cfd9bc1d628c362a898e5d7980e01734cb703e607f7b1b0b5b4e680
+
+The final video was opened for playback inspection.
+
+### 12.8 Documentation and Repository Verification
+
+The README was updated to include a link to the
+project demonstration video.
+
+The Git working tree was inspected using:
+
+    git status --short
+    git diff --check
+
+No whitespace warnings were reported.
+
+The only reported pending changes before this
+development log entry were:
+
+- README.md
+- .gitattributes
+- project_demo_final.mp4
+
+### 12.9 Completion
+
+The project demonstration video was prepared
+and its duration and checksum were verified.
+
+The original scientific analysis, source datasets,
+statistical methodology and analytical outputs
+remain unchanged according to the repository checks.
+
+Remaining development activity:
+
+- Day 13: Final repository audit and submission.
+
+---
+
+### 12.10 Pre-Commit Development Log Audit
+
+The complete development log was inspected with
+assistance from ChatGPT before the Day 12 commit.
+
+The audit included programmatic inspection of
+the uploaded Markdown file, historical checksum
+verification, structural inspection and comparison
+of the documented principal scientific results
+with previously established analytical results.
+
+File characteristics before this audit entry:
+
+- Total lines: 17263.
+- File size: 423036 bytes.
+- Encoding: valid UTF-8.
+- Trailing whitespace lines: 0.
+- Unclosed Markdown code fences: 0.
+- All twelve main development days present.
+- Final newline present.
+- No obvious unfinished TODO placeholders.
+- No obvious GitHub access tokens or private
+  keys detected by pattern-based inspection.
+
+Historical preservation verification:
+
+- Original historical content: 379066 bytes.
+- Calculated SHA-256 of historical prefix:
+
+    1f2fe356161964488cf3d5e5e2062eb93c8fb3c77343fa365f7087b8b4efcde2
+
+The calculated checksum matches the previously
+recorded checksum of the original historical README.
+
+The original historical documentation remains
+unchanged.
+
+SHA-256 of the complete development log before
+this audit entry:
+
+    e35d968bf5a7d8475638781b70c47187d0daf8fb2fcc40671814c991e2843b5d
+
+The principal scientific results documented in
+Day 12 were consistent with the previously
+established analytical results.
+
+Historical project status statements and minor
+differences in heading hierarchy were deliberately
+preserved to maintain the integrity of the
+development history.
+
+No historical entries were rewritten or removed.
+
+The current README remains the authoritative
+summary of project status and execution instructions.
+
+Audit limitations:
+
+- This was a documentation audit, not a new
+  execution of the analytical pipeline.
+- The actual demonstration video content and
+  playback quality were not independently inspected.
+- External references were not individually
+  revalidated during this audit.
+- Pattern-based credential inspection does not
+  guarantee the absence of all sensitive information.
+- Final Git staging, commit and remote
+  synchronisation remain to be verified.
+
+Audit conclusion:
+
+No blocking documentation defects were identified.
+
+The development log is ready for the Day 12
+commit, subject to final local Git verification.
+
+---

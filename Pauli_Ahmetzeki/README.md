@@ -407,24 +407,24 @@ and reproducibility verification.
 - [PDF presentation](presentation.pdf)
 - [Speaking transcript](presentation_speaker_notes.md)
 
+### Project Demonstration Video
+
+A short demonstration of the computational workflow,
+automated reproducibility verification and principal
+scientific findings.
+
+[Watch the project demonstration](project_demo_final.mp4)
+
 ## 9. Remaining Work
 
-The technical and scientific development of the project
-is complete.
+All scientific analysis, computational development
+and submission materials have been completed.
 
-The statistical analyses, supplementary analyses,
-visualisations, automated tests, rebuild pipeline,
-fresh-clone reproducibility verification, source
-attribution audit and observation status audit have
-been completed.
+Remaining activities:
 
-Remaining submission activities:
-
-- Short project video.
+- Final repository verification.
 - Final pull request review and submission.
-
-No additional statistical analyses are planned within
-the current project scope.
+- Scientific presentation to the lecturer.
 
 ## 10. References and Acknowledgements
 

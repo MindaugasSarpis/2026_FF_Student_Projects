@@ -1,10 +1,11 @@
 """Prepare the data for the website.
 
-Joins the raw flicker fusion table with the common names and writes a small
-JavaScript file that the website loads.
+Joins the raw flicker fusion table with the common names, and passes the
+analysis results to the website as small JavaScript files it can load.
 
-Reads:  data/raw/flicker_fusion_raw.csv, data/species_names.csv
-Writes: site/species_data.js
+Reads:  data/raw/flicker_fusion_raw.csv, data/species_names.csv,
+        results/fit_summary.csv
+Writes: site/species_data.js, site/fit_data.js
 Run from the project folder:  python scripts/build_site_data.py
 """
 import json
@@ -12,12 +13,25 @@ from pathlib import Path
 
 import pandas as pd
 
+# Paths: defined once here, used everywhere below
 ROOT = Path(__file__).resolve().parent.parent
 RAW_FILE = ROOT / "data" / "raw" / "flicker_fusion_raw.csv"
 NAMES_FILE = ROOT / "data" / "species_names.csv"
+FIT_FILE = ROOT / "results" / "fit_summary.csv"
 SITE_DIR = ROOT / "site"
+
 SITE_DIR.mkdir(exist_ok=True)
 
+
+def write_js_variable(name, records, out_file):
+    """Write records as a JavaScript variable, so index.html works by double-click."""
+    out_file.write_text(
+        f"const {name} = " + json.dumps(records, indent=2) + ";\n",
+        encoding="utf-8",
+    )
+
+
+# --- 1. Species data: raw table + common names ---------------------------
 species = pd.read_csv(RAW_FILE)
 names = pd.read_csv(NAMES_FILE)
 
@@ -33,33 +47,12 @@ columns = ["species_id", "common_name", "latin_name",
            "flicker_fusion_hz", "body_mass_g", "light_level"]
 records = table[columns].to_dict(orient="records")
 
-# Write the records as a JavaScript variable, so index.html works by double-click.
-out_file = SITE_DIR / "species_data.js"
-out_file.write_text("const SPECIES = " + json.dumps(records, indent=2) + ";\n", encoding="utf-8")
-print("Saved:", out_file, "with", len(records), "species")
+species_file = SITE_DIR / "species_data.js"
+write_js_variable("SPECIES", records, species_file)
+print("Saved:", species_file, "with", len(records), "species")
 
 
-# Copy the latest plot into the site folder, so the website is self-contained
-import shutil
-
-site_results = Path(__file__).resolve().parent.parent / "site" / "results"
-site_results.mkdir(exist_ok=True)
-shutil.copy(
-    Path(__file__).resolve().parent.parent / "results" / "cff_vs_mass.png",
-    site_results / "cff_vs_mass.png",
-)
-print("Copied cff_vs_mass.png into site/results")
-
-
-# Write the analysis results (fit_summary.csv) for the website's result cards
-import json
-
-import pandas as pd
-
-fit = pd.read_csv(Path(__file__).resolve().parent.parent / "results" / "fit_summary.csv")
-fit_file = Path(__file__).resolve().parent.parent / "site" / "fit_data.js"
-fit_file.write_text(
-    "const FIT = " + json.dumps(fit.to_dict(orient="records"), indent=2) + ";\n",
-    encoding="utf-8",
-)
+# --- 2. Analysis results for the plot's trend lines and result box -------
+fit = pd.read_csv(FIT_FILE)
+write_js_variable("FIT", fit.to_dict(orient="records"), SITE_DIR / "fit_data.js")
 print("Saved fit_data.js")

@@ -351,7 +351,8 @@ def visualise(fc_values_filename):
                 ax.set_xticks(x)
                 ax.set_xticklabels(genes, rotation = 50)
                 ax.set_ylabel('Fold change, relative units')
-
+                ax.axhline(y = 0.5, color = "blue", linestyle = "--", linewidth = 1.2)
+                ax.axhline(y = 2, color = "blue", linestyle = "--", linewidth = 1.2)
     return fig
 
 def save_fc_values_for_visuals(fc_values, experiment):

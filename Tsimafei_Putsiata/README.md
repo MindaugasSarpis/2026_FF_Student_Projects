@@ -52,7 +52,7 @@ The Wordle Lab generator combines the solution list, letter-position statistics,
 
 ## Project structure
 
-```text
+```
 results/
 └── index.html
 data/

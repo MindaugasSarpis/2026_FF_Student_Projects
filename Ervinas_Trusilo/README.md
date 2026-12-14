@@ -2,6 +2,8 @@
 
 Semester project for *Best Research and Data Analysis Practices from CERN* (Vilnius University, autumn 2026), Ervinas Trusilo.
 
+▶ **[Project video (25 s)](video/project_video.mp4)** · 📄 **[One-page report](report.md)**
+
 ## Question
 
 Supermarket shelves are full of products whose name makes a promise: **"zero"** (no sugar), **"protein"** (more protein), **"light"** (less fat or fewer calories). Do these products really differ from ordinary products of the same kind, and what do they give up in return?
@@ -108,6 +110,7 @@ Ervinas_Trusilo/
 │   ├── raw/             downloads as received, never edited
 │   └── processed/       written by clean.py
 ├── scripts/             download.py, clean.py, analyze.py, rebuild.sh
+├── video/               project_video.mp4 and make_video.py (needs ffmpeg; not part of the pipeline)
 └── results/             figures (SVG and PNG) and tables (CSV), written by analyze.py
                          summary.csv, sweeteners.csv, claim_thresholds.csv, fig1–fig4
 ```

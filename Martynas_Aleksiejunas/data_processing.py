@@ -34,15 +34,16 @@ def converted_axis_label(column_name, from_unit, to_unit):
 
     label = str(column_name).strip()
 
-    if from_unit == to_unit:
+    if from_unit is None or to_unit is None or from_unit == to_unit:
         return label
 
     for opening, closing in [("(", ")"), ("[", "]")]:
-       new_suffix = f"{opening}{to_unit}{closing}"
-       old_suffix = f"{opening}{from_unit}{closing}"
+        new_suffix = f"{opening}{to_unit}{closing}"
+        old_suffix = f"{opening}{from_unit}{closing}"
 
-    if label.endswith(old_suffix):
-        
-        return label[:-len(old_suffix)] + new_suffix
+        if label.endswith(old_suffix):
+            return label[:-len(old_suffix)] + new_suffix
+
+    return f"{label} ({to_unit})"
        
  

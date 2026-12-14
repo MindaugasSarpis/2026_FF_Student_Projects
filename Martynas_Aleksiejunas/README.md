@@ -4,15 +4,45 @@ A python based application designed to make your life easier!
 
 
 ## ℹ️ Overview
-writing laboratory work reports is ussualy mundaine and takes awhile, so i thought that I should make something to speed up process. The main idea was: you provide a spreadsheet with lab data, and the the most anoying tasks are almost** done for you
+Writing laboratory work reports is usually mundane and takes a while, so I made this application to speed up the process. Provide a spreadsheet with laboratory data and use the app to clean the data, convert units, plot graphs, fit linear curves, and export the result.
 
 
 ## 🌟 Highlights
 
-- Drag and drop spreadsheets (.xlsx and .xlsm), removes empty rows and columns, 
-- can generate scatter plots and line graphs, configures axis labels and limits, linear and logarithmic scales, export graphs in PNG and PDF formats
-- Unit conversion,
-- Curve fitting, calculates slopes and Intercepts
+- Upload spreadsheets (`.xlsx` and `.xlsm`) by drag-and-drop.
+- Preview and clean spreadsheet data.
+- Generate scatter plots and line graphs.
+- Configure axis labels and limits and use linear or logarithmic scales.
+- Convert units for supported quantities.
+- Fit linear curves and calculate slopes, intercepts, standard errors, and R-squared.
+- Download plots as PNG or PDF files.
+
+
+## Requirements
+
+- Python 3.10 or newer
+- The packages listed in `requirements.txt`
+
+
+## How to run
+
+From the project folder, install the dependencies and start the app:
+
+```powers
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Open the local address printed by Streamlit. Use `sample_data.xlsx` to try the application immediately: select the `Measurements` worksheet and plot `Current (mA)` against `Voltage (V)`.
+
+The app opens a YouTube video in a new browser tab after 10 minutes of use.
+
+
+## Results
+
+The application shows the selected data and a fitted plot with the linear equation and fit statistics.
+
+![Example laboratory plot](example_plot.png)
 
 
 

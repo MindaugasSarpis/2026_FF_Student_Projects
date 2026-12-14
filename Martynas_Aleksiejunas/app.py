@@ -193,19 +193,24 @@ if ikeltas_failas is not None:
 
                     st.pyplot(fig)
 
-                    buffer = BytesIO()
-                    fig.savefig(buffer, format="png")
-                    buffer.seek(0)
+                    png_buffer = BytesIO()
+                    fig.savefig(png_buffer, format="png")
+                    png_buffer.seek(0)
 
                     st.download_button(
                         label="Download plot as PNG",
-                        data=buffer,
+                        data=png_buffer,
                         file_name=f"{y_column}_vs_{x_column}.png",
                         mime="image/png"
                     )
+
+                    pdf_buffer = BytesIO()
+                    fig.savefig(pdf_buffer, format="pdf")
+                    pdf_buffer.seek(0)
+
                     st.download_button(
                         label="Download plot as PDF",
-                        data=buffer,
+                        data=pdf_buffer,
                         file_name=f"{y_column}_vs_{x_column}.pdf",
                         mime="application/pdf"
                     )

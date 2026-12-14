@@ -1,4 +1,5 @@
-"""Wie oft eine Strecke abgefragt wird (listen/takt.csv, geschrieben von skripte/strecken_gewichten.py).
+"""Wie oft eine Strecke abgefragt wird (listen/takt.csv; im eigenen Projekt wöchentlich von strecken_gewichten.py
+nach den Seitenaufrufen der Website geschrieben, in diesem Ordner eine feste Liste).
 
 Eine Strecke läuft, wenn (Tagesnummer + versatz) durch alle_tage teilbar ist. Dieser Takt ist bewusst nie 7: Bei
 festem Wochentag der Abfrage läge auch der Reisetag immer auf denselben Wochentagen (Vorlauf 1, 7, 21, 42).

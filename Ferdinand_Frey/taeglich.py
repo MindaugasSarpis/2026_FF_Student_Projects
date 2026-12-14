@@ -8,23 +8,19 @@ jeder Lauf ein neuer Reisetag (keine Wiederholungen), und es gibt Vergleiche fü
 
 Die Ausgabe jedes Reisetags steht wie bei alle_strecken.py in logs/<heute>_reise-<Reisetag>/konsole.txt.
 Am Ende laufen skripte/auswertung.py und skripte/unbeteiligte_streichen.py (Streichungen in logs/gestrichen.csv)
-sowie skripte/temp_aufraeumen.py (löscht übrig gebliebene Chrome-Profile aus %TEMP%), danach wird die Website erzeugt und zu Cloudflare Pages hochgeladen (Protokoll in logs/<heute>_hochladen.txt).
+sowie skripte/temp_aufraeumen.py (löscht übrig gebliebene Chrome-Profile aus %TEMP%).
+Im eigenen Projekt werden danach noch die Website sametrain.eu erzeugt und hochgeladen und der Takt der Strecken
+(listen/takt.csv) nach den Seitenaufrufen angepasst; diese Teile gehören nicht zur Analyse und fehlen in diesem Ordner.
 Zuletzt fragt skripte/oebb_von_hand.py ÖBB im sichtbaren Chrome ab (Protokoll in logs/<heute>_oebb_von_hand.txt).
 """
 import ctypes
 import msvcrt
 import os
-import shutil
 import subprocess
 import sys
-import time
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 VORLAUF_TAGE = [1, 7, 21, 42]  # Reisetage: heute + so viele Tage (1 = morgen, Kauf am Vortag)
-HOCHLADEN = True            # lädt webseite/ nach jedem Lauf zu Cloudflare hoch (Einstellungen in wrangler.toml)
-# Schlägt das Hochladen fehl (am 24. und 27.10. nachts war das WLAN weg), so oft im Abstand von HOCHLADEN_PAUSE
-# Sekunden erneut versuchen: 13 Versuche = sofort und dann 2 Stunden lang alle 10 Minuten
-HOCHLADEN_VERSUCHE, HOCHLADEN_PAUSE = 13, 10 * 60
 UHRZEIT = "08:00"           # Verbindungen ab dieser Abfahrtszeit
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -65,45 +61,8 @@ with open(os.path.join("logs", f"{date.today().isoformat()}_auswertung.txt"), "w
 subprocess.run([sys.executable, os.path.join("skripte", "unbeteiligte_streichen.py")])
 # Gleichpreis-Regel: Strecken, auf denen alle Verkäufer immer gleich viel verlangen, nur noch montags abfragen
 subprocess.run([sys.executable, os.path.join("skripte", "gleichpreis_pruefen.py")])
-# Einmal pro Woche den Takt der Strecken nach den Seitenaufrufen neu festlegen (listen/takt.csv)
-if START.weekday() == 0:
-    subprocess.run([sys.executable, os.path.join("skripte", "strecken_gewichten.py")])
 # Übrig gebliebene Chrome-Profile aus %TEMP% löschen (bis 26.10. ~47 GB; Protokoll in logs/temp_aufraeumen.csv)
 subprocess.run([sys.executable, os.path.join("skripte", "temp_aufraeumen.py")])
-# Daten und Skripte per Git sichern (Ausgabe auch bei Fehlern nur hier; der Lauf geht in jedem Fall weiter)
-subprocess.run([sys.executable, os.path.join("skripte", "sichern.py")], env={**os.environ, "PYTHONIOENCODING": "utf-8"})
-
-# Website neu erzeugen und zu Cloudflare hochladen (Worker "sametrain", Domain sametrain.eu, siehe wrangler.toml).
-# Hochgeladen wird nur, wenn die Seite fehlerfrei erzeugt wurde; sonst bleibt die Version vom Vortag online.
-# Voraussetzung: einmalig "npx wrangler login" (Anmeldung bleibt auf dem Laptop gespeichert).
-print("=== Website erzeugen und hochladen ===", flush=True)
-with open(os.path.join("logs", f"{date.today().isoformat()}_hochladen.txt"), "w", encoding="utf-8") as f:
-    erzeugt = subprocess.run([sys.executable, os.path.join("skripte", "webseite.py")], stdout=f,
-                             stderr=subprocess.STDOUT, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
-    npx = shutil.which("npx")
-    if erzeugt.returncode != 0:
-        print("Website-Erzeugung fehlgeschlagen - nichts hochgeladen.", file=f, flush=True)
-    elif not HOCHLADEN:
-        print("Website lokal erzeugt; Hochladen ist ausgeschaltet (HOCHLADEN = False in taeglich.py).", file=f, flush=True)
-    elif not npx:
-        print("npx nicht gefunden (Node.js fehlt?) - nichts hochgeladen.", file=f, flush=True)
-    else:
-        for versuch in range(1, HOCHLADEN_VERSUCHE + 1):
-            print(f"--- Versuch {versuch} um {datetime.now():%H:%M} ---", file=f, flush=True)
-            # CI=true: wrangler fragt nichts nach, sondern bricht bei Problemen (z. B. nicht angemeldet) mit Fehler ab
-            hoch = subprocess.run([npx, "--yes", "wrangler", "deploy"],
-                                  stdout=f, stderr=subprocess.STDOUT, env={**os.environ, "CI": "true"})
-            if hoch.returncode == 0:
-                print("Hochgeladen.", file=f, flush=True)
-                break
-            print(f"Hochladen fehlgeschlagen (Code {hoch.returncode}).", file=f, flush=True)
-            if versuch < HOCHLADEN_VERSUCHE:
-                print(f"Nächster Versuch in {HOCHLADEN_PAUSE // 60} min.", file=f, flush=True)
-                time.sleep(HOCHLADEN_PAUSE)
-        # Bing & Co. per IndexNow Bescheid geben, dass die Seiten neu sind (nur nach erfolgreichem Hochladen)
-        if hoch.returncode == 0:
-            subprocess.run([sys.executable, os.path.join("skripte", "indexnow.py")], stdout=f,
-                           stderr=subprocess.STDOUT, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
 
 # Zum Schluss ÖBB im normalen Chrome (skripte/oebb_von_hand.py, laut Nutzer von ÖBB erlaubt): öffnet sichtbar Seiten
 # und drückt Strg+A/C/W, bis zu einige Stunden lang. Die Preise kommen mit dem nächsten Lauf in Auswertung und Website.

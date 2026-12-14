@@ -10,6 +10,7 @@ PARAMS_FILE = ROOT / "data" / "vision_parameters.csv"
 
 # Assumptions (written down so they can be changed and explained)
 FIELD_DEGREES = 10   # we pretend the photo covers 10 degrees of the view
+MAX_WIDTH = 1000     # pixels; the page shows the pictures small, so bigger is wasted
 
 # Dichromats have two cone types, so red and green look alike.
 # This matrix mixes the red and green channels together.
@@ -42,6 +43,14 @@ def apply_acuity(image, acuity_cpd):
 
 
 original = Image.open(VISION / "scene.jpg").convert("RGB")
+
+# Shrink the meadow photo once so the page loads fast. If it is already
+# small enough, nothing happens, so running the script again is safe.
+if original.width > MAX_WIDTH:
+    new_height = round(original.height * MAX_WIDTH / original.width)
+    original = original.resize((MAX_WIDTH, new_height), Image.Resampling.LANCZOS)
+    original.save(VISION / "scene.jpg", quality=85)
+    print("Shrunk scene.jpg to", MAX_WIDTH, "px wide")
 params = pd.read_csv(PARAMS_FILE)
 
 for _, row in params.iterrows():

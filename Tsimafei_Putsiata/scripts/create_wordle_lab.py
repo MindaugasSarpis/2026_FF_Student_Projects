@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / 'data/raw'
 PROCESSED_DIR = ROOT / 'data/processed'
-OUTPUT_FILE = ROOT / 'index.html'
+OUTPUT_FILE = ROOT / 'results' / 'index.html'
 
 VIEWS = ('home', 'results', 'openers', 'letters', 'rate')
 NAV_ITEMS = (

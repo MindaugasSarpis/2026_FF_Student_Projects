@@ -8,7 +8,7 @@ The source lists are `data/raw/valid_guesses.csv` and `data/raw/valid_solutions.
 
 ## Setup
 
-The generated app needs no installation: open `index.html` in a browser. To rebuild the analysis data and app, install Python 3 and the packages listed in `requirements.txt`:
+The generated app needs no installation: open `results/index.html` in a browser. To rebuild the analysis data and app, install Python 3 and the packages listed in `requirements.txt`:
 
 ```bash
 python -m pip install -r requirements.txt
@@ -25,7 +25,7 @@ python scripts/compare_opening_strategies.py
 python scripts/create_wordle_lab.py
 ```
 
-Open the generated `index.html` directly in a browser. The app is a self-contained HTML file with inline CSS and JavaScript; Google Fonts are its only external resources. Its five hash-routed views are Overview, Results, Openers, Letters, and Rate a word. Navigation history, theme switching, keyboard navigation, and responsive layouts are supported.
+Open the generated `results/index.html` directly in a browser. The app is a self-contained HTML file with inline CSS and JavaScript; Google Fonts are its only external resources. Its five hash-routed views are Overview, Results, Openers, Letters, and Rate a word. Navigation history, theme switching, keyboard navigation, and responsive layouts are supported.
 
 The preparation script (`scripts/sort.py`) validates both source lists and creates `data/processed/valid_solutions_by_position.csv` from the possible solutions:
 
@@ -48,12 +48,13 @@ After each guess, duplicate-aware green/yellow/gray feedback filters the remaini
 
 `data/processed/multi_turn_simulation.csv` contains the per-answer paths for the OATER letter-frequency strategy. `data/processed/strategy_comparison.csv` contains aggregate results for all four strategies. `data/processed/strategy_comparison_paths.csv` contains per-answer paths for every strategy. The app reports solve rate and average guesses per answer. The latter includes every solution; a game that reaches the six-guess limit unsolved counts as six guesses.
 
-The Wordle Lab generator combines the solution list, letter-position statistics, opening rankings, and strategy comparison outputs into the root-level `index.html`. The rater compares a guess’s average distinct letters found per answer to the top score of 1.7892; OATER, ORATE, and ROATE receive 100. It also reports answer coverage and a short assessment. This relative opener score is not a win probability or a measure of a complete adaptive strategy.
+The Wordle Lab generator combines the solution list, letter-position statistics, opening rankings, and strategy comparison outputs into `results/index.html`. The rater compares a guess’s average distinct letters found per answer to the top score of 1.7892; OATER, ORATE, and ROATE receive 100. It also reports answer coverage and a short assessment. This relative opener score is not a win probability or a measure of a complete adaptive strategy.
 
 ## Project structure
 
 ```text
-index.html
+results/
+└── index.html
 data/
 ├── processed/
 │   ├── letter_position_statistics.csv

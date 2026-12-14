@@ -280,6 +280,16 @@ or causal conclusions.
 The results do not establish that increased healthcare
 expenditure causes increased chlamydia transmission.
 
+### Provisional economic observations
+
+An audit of the original Eurostat observation status flags identified 16 provisional economic values among 135 economic observations across the two full analytical samples (11.85%).
+
+These included seven observations in 2023 and nine in 2024. No observations flagged as estimated were included.
+
+Provisional observations were retained as officially published values. Subsequent revisions may affect the estimated associations, although their potential impact was not quantified.
+
+The original observation flags remain available in the frozen Eurostat JSON snapshots. Detailed audit results are documented in [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
+
 ## 7. Reproducibility and Data Snapshot Policy
 
 The project uses frozen, committed source-data snapshots.
@@ -311,6 +321,7 @@ To preserve reproducibility:
 The original checksums must not be replaced simply to
 make revised source files pass verification.
 
+
 ### Verification status
 
 The lecturer independently installed the dependencies
@@ -321,14 +332,33 @@ within floating-point precision.
 All 71 automated tests passed during that independent
 verification.
 
-The completed rebuild.sh was subsequently tested in the
-development environment. All 12 stages completed, all
-71 tests passed, and no existing tracked analytical
-outputs changed.
+The completed automated rebuild script was subsequently
+tested in both the development environment and a fresh
+GitHub clone with a newly created Python virtual environment.
+
+Fresh-clone verification results:
+
+| Verification | Result |
+| --- | --- |
+| Python version | 3.14.7 |
+| Pinned dependencies installed | 22 |
+| Source and reference checksums | 7/7 passed |
+| Analytical scripts | 9/9 successful |
+| Rebuild stages | 12/12 successful |
+| Automated tests | 71/71 passed |
+| Unexpected tracked output changes | None |
+
+All statistical results and tracked figure exports were
+reproduced without Git-detected changes in the tested
+macOS environment.
 
 Exact byte-level reproducibility across different
 operating systems and numerical-library environments
 is not guaranteed.
+
+Further verification details are available in
+[DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
+
 
 ## 8. Repository Structure
 
@@ -359,14 +389,17 @@ records and verification results, is preserved in
 
 ## 9. Remaining Work
 
-The statistical analysis, supplementary analyses,
-visualisations, automated tests and rebuild pipeline
-have been implemented.
+The technical and scientific development of the project
+is complete.
+
+The statistical analyses, supplementary analyses,
+visualisations, automated tests, rebuild pipeline,
+fresh-clone reproducibility verification, source
+attribution audit and observation status audit have
+been completed.
 
 Remaining submission activities:
 
-- Fresh-environment verification of the completed rebuild script.
-- Final documentation and repository quality audit.
 - One-page scientific report.
 - Presentation preparation.
 - Short project video.
@@ -388,8 +421,34 @@ the current project scope.
 3. Eurostat. GDP and main components per capita (nama_10_pc).
    [Dataset](https://ec.europa.eu/eurostat/databrowser/view/nama_10_pc/default/table?lang=en).
 
-Source data remain subject to the respective providers'
-reuse and attribution conditions.
+### Data attribution and reuse
+
+ECDC and Eurostat source datasets were accessed during
+Day 2 of project development (4 December 2026).
+
+The original ECDC publication and Eurostat API snapshots
+are preserved without modification.
+
+Selected ECDC observations were manually transcribed
+from Table 1. Eurostat observations were extracted,
+filtered, harmonised and merged by the project author.
+
+Applicable source policies:
+
+- [ECDC intellectual property notices](https://www.ecdc.europa.eu/en/ecdc-intellectual-property-notices).
+- [Eurostat copyright and free reuse policy](https://ec.europa.eu/eurostat/help/copyright-notice).
+- [Eurostat observation status definitions](https://ec.europa.eu/eurostat/data/database).
+
+Third-party materials remain subject to their respective
+copyright and reuse conditions.
+
+ECDC and Eurostat are not responsible for the author's
+data processing, statistical analysis, interpretations
+or conclusions.
+
+This independent educational project does not represent
+the official views of ECDC, Eurostat, CERN or Vilnius
+University.
 
 This project was developed for the CERN Methods of Data
 Analysis for Everyone course at Vilnius University.

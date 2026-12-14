@@ -16177,3 +16177,672 @@ Day 8 documentation implementation and preservation
 verification completed.
 
 ---
+
+## Day 9 — Final Reproducibility and Quality Audit
+
+### 9.1 Objectives
+
+- Extend source integrity verification.
+- Test the complete project in a fresh GitHub clone.
+- Install dependencies in an isolated Python environment.
+- Execute the automated rebuild pipeline.
+- Confirm numerical and file-level reproducibility.
+- Review final source attribution and data quality.
+- Prepare the repository for final submission.
+
+### 9.2 Reference data integrity improvement
+
+The reference checksum manifest was extended to include:
+
+data/reference/country_codes.csv
+
+This file is essential for harmonising ECDC country names
+with Eurostat geographical identifiers.
+
+Commands:
+
+```bash
+if ! grep -q 'data/reference/country_codes.csv' data/reference/SHA256SUMS.txt; then
+    shasum -a 256 data/reference/country_codes.csv >> data/reference/SHA256SUMS.txt
+fi
+
+shasum -a 256 -c data/raw/SHA256SUMS.txt
+shasum -a 256 -c data/reference/SHA256SUMS.txt
+```
+
+The integrity verification system now covers seven files:
+
+| File | Category |
+| --- | --- |
+| ecdc_chlamydia_2024.pdf | Raw |
+| ecdc_chlamydia_table1.csv | Raw |
+| eurostat_gdp_per_capita.json | Raw |
+| eurostat_health_expenditure_pct_gdp.json | Raw |
+| eurostat_health_expenditure_per_capita.json | Raw |
+| eurostat_norway_investigation.json | Reference |
+| country_codes.csv | Reference |
+
+No underlying source data were modified.
+
+The updated repository was successfully pushed to GitHub.
+
+Commit before fresh-clone verification: 8674041.
+
+### 9.3 Fresh-clone verification procedure
+
+An isolated temporary repository was created to test
+whether the project could be reproduced without relying
+on the existing development environment.
+
+Commands:
+
+```bash
+ORIGINAL_PROJECT="$(pwd)"
+PROJECT_PYTHON="$(python -c 'import sys; print(sys._base_executable)')"
+
+VERIFY_DIR="$(mktemp -d "${TMPDIR:-/tmp}/cern-verification.XXXXXX")"
+
+git clone --depth 1 \
+https://github.com/paulipalipeh/2026_FF_Student_Projects.git \
+"$VERIFY_DIR/repository"
+
+cd "$VERIFY_DIR/repository/Pauli_Ahmetzeki"
+```
+
+The GitHub clone completed successfully.
+
+Clone statistics:
+
+- Objects received: 459.
+- Transfer size: 11.64 MiB.
+- Transfer speed: 17.09 MiB/s.
+- Delta resolution: successful.
+
+These statistics describe the entire course repository,
+not exclusively the individual student project.
+
+### 9.4 Isolated Python environment
+
+Commands:
+
+```bash
+"$PROJECT_PYTHON" -m venv .venv
+
+source .venv/bin/activate
+
+python --version
+
+python -m pip install -r requirements.txt
+
+python -m pip check
+```
+
+Python version: 3.14.7.
+
+All 22 pinned packages were successfully installed.
+
+Major analytical dependencies:
+
+| Package | Version |
+| --- | --- |
+| pandas | 3.1.2 |
+| numpy | 2.5.5 |
+| matplotlib | 3.11.2 |
+| scipy | 1.18.1 |
+| requests | 2.34.2 |
+| pytest | 9.2.0 |
+
+Dependency verification:
+
+```text
+No broken requirements found.
+```
+
+The installation used locally cached package wheels.
+
+A new virtual environment was created, but the underlying
+Python installation and operating system were unchanged.
+
+A pip update notification was displayed. It was informational
+and did not indicate a dependency installation failure.
+
+### 9.5 Automated rebuild execution
+
+Command:
+
+```bash
+bash rebuild.sh
+```
+
+All twelve stages completed successfully.
+
+| Stage | Operation | Result |
+| --- | --- | --- |
+| 1 | Python environment verification | Passed |
+| 2 | Source checksum verification | Passed |
+| 3 | Coverage assessment | Passed |
+| 4 | ECDC source validation | Passed |
+| 5 | Data cleaning and merging | Passed |
+| 6 | Descriptive statistics | Passed |
+| 7 | Descriptive visualisations | Passed |
+| 8 | Correlation and sensitivity analyses | Passed |
+| 9 | Statistical visualisations | Passed |
+| 10 | Permutation analysis | Passed |
+| 11 | Supplementary year analysis | Passed |
+| 12 | Automated tests | Passed |
+
+All seven source and reference checksum checks passed.
+
+No new epidemiological or economic data were downloaded.
+
+### 9.6 Analytical coverage verification
+
+| Year | Eligible countries | Complete cases | Coverage |
+| --- | ---: | ---: | ---: |
+| 2023 | 30 | 23 | 76.7% |
+| 2024 | 30 | 22 | 73.3% |
+
+Matched countries: 22.
+
+Liechtenstein was included only in the primary year
+because its supplementary-year GDP observation was missing.
+
+The ECDC source validation reproduced:
+
+| Year | Total reported cases | Available notification rates |
+| --- | ---: | ---: |
+| 2023 | 230788 | 24 |
+| 2024 | 213443 | 24 |
+
+### 9.7 Primary statistical result verification
+
+The fresh-clone rebuild reproduced all six primary
+correlation estimates.
+
+| Exposure | Method | n | Coefficient | p-value |
+| --- | --- | ---: | ---: | ---: |
+| Healthcare expenditure (% GDP) | Spearman | 23 | 0.2974308300 | 0.1681072411 |
+| Healthcare expenditure (% GDP) | Pearson | 23 | 0.3532170129 | 0.0982714403 |
+| Healthcare expenditure per capita | Spearman | 23 | 0.8092885375 | 2.92328486e-06 |
+| Healthcare expenditure per capita | Pearson | 23 | 0.6535206028 | 0.0007206299 |
+| GDP per capita | Spearman | 23 | 0.8053359684 | 3.55885774e-06 |
+| GDP per capita | Pearson | 23 | 0.4305117507 | 0.0403005624 |
+
+Primary Spearman 95% bootstrap confidence interval:
+
+[-0.2032175565, 0.6613730631]
+
+All 10,000 bootstrap estimates were valid for each
+of the six main correlation analyses.
+
+### 9.8 Permutation verification
+
+The fresh-clone rebuild reproduced the permutation
+results using 100,000 permutations per association
+and random seed 42.
+
+| Exposure | Permutation p-value | Extreme permutations |
+| --- | ---: | ---: |
+| Healthcare expenditure (% GDP) | 0.16700833 | 16700 |
+| Healthcare expenditure per capita | 1.99998e-05 | 1 |
+| GDP per capita | 1.99998e-05 | 1 |
+
+All significance classifications agreed with the
+corresponding asymptotic Spearman tests.
+
+### 9.9 Supplementary analysis verification
+
+The supplementary year analysis successfully reproduced
+all 24 correlation results across four scenarios.
+
+The supplementary analysis also verified the integrity
+of 39 original analytical files and the configuration
+collectively, with the configuration included in that
+39-file count.
+
+Actual output:
+
+```text
+Original files verified: 39
+All original analytical outputs and configuration remain unchanged.
+```
+
+### 9.10 Automated test verification
+
+Actual output:
+
+```text
+71 passed in 15.28s
+```
+
+All automated tests passed in the newly created
+Python environment.
+
+Final pipeline output:
+
+```text
+REBUILD COMPLETED SUCCESSFULLY
+```
+
+### 9.11 Post-rebuild repository integrity
+
+Commands:
+
+```bash
+git status --short -- .
+git diff --stat -- .
+git diff --check -- .
+
+shasum -a 256 -c data/raw/SHA256SUMS.txt
+shasum -a 256 -c data/reference/SHA256SUMS.txt
+
+cat results/correlation_results.csv
+```
+
+The Git status and difference commands produced no
+output for the student project directory.
+
+No tracked analytical outputs differed from the
+committed versions.
+
+All seven source checksum checks passed again.
+
+The regenerated statistical tables and figure files
+were therefore reproduced without Git-detected changes
+in the tested environment.
+
+### 9.12 Return to the original development repository
+
+Commands:
+
+```bash
+deactivate
+
+cd "$ORIGINAL_PROJECT"
+
+source .venv/bin/activate
+
+pwd
+git status
+```
+
+The original development environment was successfully
+reactivated.
+
+Final repository status:
+
+```text
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+```
+
+### 9.13 Fresh-clone verification summary
+
+| Verification | Result |
+| --- | --- |
+| Fresh GitHub clone | Successful |
+| New virtual environment | Successful |
+| Pinned dependencies | 22 installed |
+| Dependency compatibility | Passed |
+| Source integrity checks | 7/7 |
+| Analytical scripts | 9/9 |
+| Rebuild stages | 12/12 |
+| Automated tests | 71/71 |
+| Test execution time | 15.28 seconds |
+| Figure designs regenerated | 12 |
+| Figure exports regenerated | 24 |
+| Unexpected tracked changes | None |
+| Primary statistical result | Reproduced |
+| Permutation results | Reproduced |
+| Supplementary results | Reproduced |
+
+### 9.14 Reproducibility limitations
+
+The fresh-clone verification demonstrates reproducibility
+on the tested macOS environment with Python 3.14.7 and
+the pinned dependencies.
+
+The test used a new virtual environment but the same
+underlying Python installation and operating system.
+
+Package installation used cached distribution files.
+
+Cross-platform byte-level reproducibility was not tested.
+
+The lecturer had previously independently reproduced
+the numerical results and passed all 71 tests.
+
+The completed automated rebuild script has now also
+been successfully tested in a fresh GitHub clone.
+
+The statistical analysis is considered complete.
+
+Final source attribution and data quality documentation
+remain to be reviewed before closing Day 9.
+
+
+### 9.15 Lecturer Follow-up and Pull Request Verification
+
+The lecturer reiterated the five requested corrections
+and clarified that the first three were mandatory for
+merging the pull request.
+
+The lecturer confirmed that the scientific analysis
+itself was satisfactory and reproducible.
+
+All five requested corrections had subsequently been
+implemented during Days 7 and 8.
+
+Local and remote repository synchronisation was checked
+using the following commands:
+
+git remote -v
+git branch -vv
+git fetch origin
+git status
+git log --oneline -8
+git rev-list --left-right --count origin/main...main
+git ls-remote origin refs/heads/main
+
+The local and remote divergence count was 0 0.
+
+Relevant commits:
+
+- ab0da04: Lecturer feedback corrections, automated
+  rebuild and documentation restructuring.
+- 8674041: Extended reference data integrity verification.
+
+The GitHub REST API was queried using Python urllib
+and json to verify the existing pull request.
+
+API endpoint:
+
+https://api.github.com/repos/MindaugasSarpis/2026_FF_Student_Projects/pulls/51
+
+Actual verification results:
+
+| Property | Result |
+| --- | --- |
+| Pull request | 51 |
+| State | Open |
+| Merged | False |
+| Head repository | paulipalipeh/2026_FF_Student_Projects |
+| Head branch | main |
+| Base repository | MindaugasSarpis/2026_FF_Student_Projects |
+| Base branch | main |
+| Head commit | 8674041fcbb2dae67d4f9d8b3e0bc6b12c4c5584 |
+| Mergeable | True |
+| Latest pushed commit matches PR | Yes |
+
+Actual verification output:
+
+PASS: Pull request tracks the latest pushed commit.
+
+All five lecturer recommendations were implemented
+and pushed successfully.
+
+No additional pull request, force push or modification
+of the statistical analysis was necessary.
+
+Technical mergeability was confirmed. Final academic
+approval and merging remain under the lecturer's control.
+
+### 9.16 Source Attribution and Reuse Audit
+
+The existing historical attribution section and the
+current README references were inspected using:
+
+```bash
+grep -A 85 '^## 12. Data Attribution and Reuse Conditions' DEVELOPMENT_LOG.md
+tail -n 100 README.md
+```
+
+Both ECDC and Eurostat were appropriately identified
+as the original source data providers.
+
+The original source snapshots remain unmodified.
+
+The ECDC Table 1 observations were manually transcribed,
+while Eurostat observations were extracted, filtered,
+harmonised and merged by the project author.
+
+The official Eurostat copyright and reuse policy was
+reviewed:
+
+https://ec.europa.eu/eurostat/help/copyright-notice
+
+Eurostat permits reuse of published statistical data
+subject to source acknowledgement and applicable
+source-specific restrictions.
+
+Modifications to the original material must be
+identified, and responsibility for the resulting
+analysis remains with the project author.
+
+The ECDC source publication permits reproduction
+provided the source is acknowledged.
+
+Third-party materials remain subject to their
+respective copyright and reuse conditions.
+
+### 9.17 Eurostat Observation Status Audit
+
+A read-only Python audit was executed to identify
+observation status flags in the original Eurostat
+JSON snapshots.
+
+The audit reconstructed multidimensional observation
+coordinates using the JSON-stat dimension ordering.
+
+The geographical identifiers and observation years
+were matched against the complete-case analytical
+datasets for 2023 and 2024.
+
+Relevant Python libraries:
+
+- json
+- pathlib
+- collections.Counter
+- itertools.product
+- pandas
+
+Official observation status definitions:
+
+https://ec.europa.eu/eurostat/data/database
+
+- p: provisional
+- e: estimated
+
+The original snapshots contained the following
+observation and status counts:
+
+| Dataset | Available values | Status entries | Status frequencies |
+| --- | ---: | ---: | --- |
+| GDP per capita | 87 | 18 | e: 4; p: 14 |
+| Healthcare expenditure (% GDP) | 74 | 5 | p: 5 |
+| Healthcare expenditure per capita | 75 | 6 | p: 6 |
+
+These raw counts include geographical entities
+outside the complete-case analytical samples.
+
+### 9.18 Flagged Observations in Analytical Samples
+
+GDP per capita:
+
+| Country | Geo | Year | Value | Flag |
+| --- | --- | ---: | ---: | --- |
+| Cyprus | CY | 2024 | 37240 | p |
+| Greece | EL | 2023 | 21670 | p |
+| Greece | EL | 2024 | 22920 | p |
+| Spain | ES | 2024 | 32710 | p |
+| Iceland | IS | 2023 | 77170 | p |
+| Iceland | IS | 2024 | 79290 | p |
+| Liechtenstein | LI | 2023 | 185840 | p |
+| Luxembourg | LU | 2024 | 128710 | p |
+
+Healthcare expenditure as percentage of GDP:
+
+| Country | Geo | Year | Value | Flag |
+| --- | --- | ---: | ---: | --- |
+| Finland | FI | 2023 | 10.49 | p |
+| Finland | FI | 2024 | 10.64 | p |
+| Malta | MT | 2023 | 8.68 | p |
+| Malta | MT | 2024 | 8.67 | p |
+
+Healthcare expenditure per capita:
+
+| Country | Geo | Year | Value | Flag |
+| --- | --- | ---: | ---: | --- |
+| Finland | FI | 2023 | 5130.83 | p |
+| Finland | FI | 2024 | 5224.33 | p |
+| Malta | MT | 2023 | 3286.28 | p |
+| Malta | MT | 2024 | 3527.09 | p |
+
+### 9.19 Data Quality Audit Summary
+
+| Indicator | 2023 provisional | 2024 provisional | Total |
+| --- | ---: | ---: | ---: |
+| Healthcare expenditure (% GDP) | 2 | 2 | 4 |
+| Healthcare expenditure per capita | 2 | 2 | 4 |
+| GDP per capita | 3 | 5 | 8 |
+| Total | 7 | 9 | 16 |
+
+The two complete-case datasets contain 45 country-year
+observations collectively.
+
+Each country-year contributes three economic indicator
+observations, producing 135 economic values.
+
+Of these:
+
+- 16 of 135 economic observations were provisional.
+- Overall provisional proportion: 11.85%.
+- Primary-year provisional proportion: 7/69 (10.14%).
+- Supplementary-year provisional proportion: 9/66 (13.64%).
+- Eight distinct countries had provisional observations.
+- No observations flagged as estimated were included.
+
+These counts describe the two full analytical samples.
+Repeated use of observations in sensitivity analyses
+and matched-year analyses is not counted again.
+
+### 9.20 Source Snapshot Metadata
+
+The GDP per capita snapshot contained the following
+dataset update timestamp:
+
+2026-12-02T23:00:00+0100
+
+Both healthcare expenditure snapshots contained the
+following dataset update timestamp:
+
+2026-11-04T23:00:00+0100
+
+These are provider-reported update timestamps embedded
+in the original JSON responses, not download dates.
+
+The original snapshots remain the authoritative
+inputs for reproducing this project.
+
+### 9.21 Data Quality Decisions and Limitations
+
+Provisional observations were retained because they
+represent officially published numerical values.
+
+Provisional status does not establish that a value
+is erroneous.
+
+Excluding these observations would further reduce
+the available analytical samples.
+
+The statistical pipeline was not modified.
+
+No new statistical analyses were performed.
+
+The possible effect of future revisions on the
+correlation estimates was not quantified.
+
+The existing analytical datasets do not retain
+observation-level Eurostat status flags as columns.
+
+The original flags remain available in the frozen
+JSON snapshots, and the included provisional
+observations are documented in this development log.
+
+The audit was descriptive and did not establish
+the overall accuracy of unflagged observations.
+
+Actual audit completion output:
+
+AUDIT COMPLETED
+No source files or analytical outputs modified.
+
+### 9.22 Historical Documentation Integrity
+
+The original committed README from commit 5323b43
+was compared with the historical prefix of the
+current DEVELOPMENT_LOG.md.
+
+Actual results before the final audit entry:
+
+- Original historical bytes: 379066.
+- Current development log bytes: 405554.
+- Current development log lines: 16591.
+- Current README lines: 424.
+
+Original historical SHA-256:
+
+1f2fe356161964488cf3d5e5e2062eb93c8fb3c77343fa365f7087b8b4efcde2
+
+Actual verification output:
+
+PASS: All original historical documentation preserved.
+
+### 9.23 Formatting Audit
+
+The documentation difference check identified one
+additional blank line at the end of DEVELOPMENT_LOG.md.
+
+This was a cosmetic formatting warning and did not
+affect the historical content or scientific results.
+
+The final documentation verification includes removal
+of unnecessary trailing blank lines while preserving
+the exact original historical prefix.
+
+### 9.24 Day 9 Completion Summary
+
+| Task | Result |
+| --- | --- |
+| Extended reference checksum coverage | Completed |
+| Fresh GitHub clone | Passed |
+| New Python virtual environment | Passed |
+| Dependency verification | Passed |
+| Source integrity checks | 7/7 passed |
+| Automated rebuild stages | 12/12 passed |
+| Analytical scripts | 9/9 successful |
+| Automated tests | 71/71 passed |
+| Numerical reproducibility | Verified |
+| Tracked output reproducibility | Verified |
+| Historical documentation preservation | Verified |
+| GitHub fork synchronisation | Verified |
+| Pull request synchronisation | Verified |
+| Technical mergeability | Verified |
+| Source attribution audit | Completed |
+| Eurostat quality flag audit | Completed |
+
+The technical and scientific development phase is
+complete, subject to final documentation verification
+and commit.
+
+Remaining activities concern scientific communication
+and final submission.
+
+No additional statistical analyses are planned.
+
+Final academic approval and merging remain under
+the lecturer's control.
+
+---

@@ -48,9 +48,8 @@ Then in VS Code press `Cmd+Shift+P`, choose "Python: Select Interpreter" and pic
 1. Open the program in VS Code.
 2. Check the `DATA_DIR` line near the top. It must be the folder that contains the five CSV files:
    ```python
-   DATA_DIR = Path("/Users/meda/Documents/Meda_Matekonyte/2026_FF_Student_Projects/Meda_Matekonyte")
+   DATA_DIR = Path(__file__).resolve().parent
    ```
-   (`happiness_map.py` was written first and still has a placeholder path, `/Users/yourname/Documents/happiness`. Change it to the same folder.)
 3. Press the play button in VS Code, or run `python3 trust_ranking.py` in the terminal.
 4. The page opens in your browser. If it doesn't, open the `.html` file from the folder.
 

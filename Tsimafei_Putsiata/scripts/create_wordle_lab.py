@@ -230,6 +230,8 @@ details.method p { margin: 12px 0 0; color: var(--muted); line-height: 1.55; }
 .rate-card { margin: 26px auto 0; }
 .rate-inputs { display: flex; justify-content: center; gap: clamp(6px,1.8vw,14px); margin: 4px 0 22px; }
 .rate-input { width: clamp(49px,11vw,74px); height: clamp(54px,12vw,80px); border: 2px solid var(--line); border-radius: 14px; background: var(--panel2); color: var(--ink); font: 800 clamp(1.9rem,6vw,2.8rem)/1 "Bricolage Grotesque",sans-serif; text-align: center; text-transform: uppercase; transition: transform .16s ease,border-color .16s ease; }
+.rate-input:focus:placeholder-shown { caret-color: transparent; background-image: linear-gradient(var(--green),var(--green)); background-position: center; background-repeat: no-repeat; background-size: 2px 1em; animation: caret-blink 1s steps(2,start) infinite; }
+@keyframes caret-blink { 50% { background-size: 0 1em; } }
 .rate-input:focus { transform: translateY(-3px); border-color: var(--green); outline: none; }
 .rate-inputs.shake { animation: shake .4s ease; }
 @keyframes shake { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
@@ -577,7 +579,7 @@ details.method p { margin: 12px 0 0; color: var(--muted); line-height: 1.55; }
   }
 
   const rateInputsHost = document.getElementById("rate-inputs");
-  rateInputsHost.innerHTML = Array.from({length:5},(_,index)=>`<input class="rate-input" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Letter ${index+1}" inputmode="text">`).join("");
+  rateInputsHost.innerHTML = Array.from({length:5},(_,index)=>`<input class="rate-input" type="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Letter ${index+1}" inputmode="text" placeholder=" ">`).join("");
   const rateInputs = [...document.querySelectorAll(".rate-input")];
   const validWords = new Set(data.validWords);
   const possibleAnswers = data.answers;

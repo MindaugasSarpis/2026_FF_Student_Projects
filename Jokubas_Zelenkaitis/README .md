@@ -5,9 +5,9 @@ A data-analysis project that compares current U.S. economic releases with histor
 **Data cutoff:** 14 December 2026. The latest available observations differ by source: GDP through 2026 Q3, CPI and employment through November 2026, Treasury yields through 14 December, and retail sales through October 2026.
 
 * **One-page result recap:** [`results/report.md`](results/report.md)
-* **Longer current conclusion:** [`results/current\_conclusions.md`](results/current_conclusions.md)
+* **Longer current conclusion:** [`results/current\\\_conclusions.md`](results/current_conclusions.md)
 * **Data references:** [`data/SOURCES.md`](data/SOURCES.md)
-* **Recording of the website:** [`recording.mp4`](data/SOURCES.md)
+* **Recording of the website:** [`recording.mp4`](recording.mp4)
 
 ## Questions
 
@@ -21,9 +21,9 @@ A data-analysis project that compares current U.S. economic releases with histor
 
 The project keeps three types of data separate because they have different time coverage and purposes.
 
-* **Current official-release snapshot** (`data/current\_macro\_snapshot.csv`): the latest sourced 2026 observations available by 14 December 2026. Each row has an observation period, release date, source URL and note. The latest values include Q3 GDP growth, November CPI and employment, December Treasury yields, October retail sales, and published recession-model estimates. These observations are bundled, so the dashboard has current KPIs and short recent charts immediately after installation.
-* **Long-run FRED series** (`data/fred\_extended\_quarterly.csv`, `data/fred\_extended\_monthly.csv`): downloaded by `src/refresh\_plot\_history.py` from the public FRED CSV endpoint, without an API key. The script retrieves GDP, unemployment, CPI, Treasury rates, the NBER-based recession flag, industrial production, payrolls, retail sales, M2, real consumption and disposable income. It saves the full available history through the latest published observation when the user runs it. This data powers the first two long-run figures and the Historical data dashboard page. These files are generated on first run (internet required), not fabricated or extrapolated.
-* **Historical teaching/model sample** (`data/us\_macro\_quarterly.csv` and `data/nber\_recession\_dates.csv`): 203 quarterly observations from 1959 Q1 to 2009 Q3. The dataset is distributed with Statsmodels and used only to preserve the original semester-project logistic-regression exercise. It is not the source of the current recession assessment.
+* **Current official-release snapshot** (`data/current\\\_macro\\\_snapshot.csv`): the latest sourced 2026 observations available by 14 December 2026. Each row has an observation period, release date, source URL and note. The latest values include Q3 GDP growth, November CPI and employment, December Treasury yields, October retail sales, and published recession-model estimates. These observations are bundled, so the dashboard has current KPIs and short recent charts immediately after installation.
+* **Long-run FRED series** (`data/fred\\\_extended\\\_quarterly.csv`, `data/fred\\\_extended\\\_monthly.csv`): downloaded by `src/refresh\\\_plot\\\_history.py` from the public FRED CSV endpoint, without an API key. The script retrieves GDP, unemployment, CPI, Treasury rates, the NBER-based recession flag, industrial production, payrolls, retail sales, M2, real consumption and disposable income. It saves the full available history through the latest published observation when the user runs it. This data powers the first two long-run figures and the Historical data dashboard page. These files are generated on first run (internet required), not fabricated or extrapolated.
+* **Historical teaching/model sample** (`data/us\\\_macro\\\_quarterly.csv` and `data/nber\\\_recession\\\_dates.csv`): 203 quarterly observations from 1959 Q1 to 2009 Q3. The dataset is distributed with Statsmodels and used only to preserve the original semester-project logistic-regression exercise. It is not the source of the current recession assessment.
 
 Primary sources are the U.S. Bureau of Economic Analysis (BEA), Bureau of Labor Statistics (BLS), Federal Reserve Board, Federal Reserve Banks of Cleveland and New York, U.S. Census Bureau, FRED and NBER. The complete list, series IDs and URLs are in `data/SOURCES.md`.
 
@@ -31,7 +31,7 @@ Primary sources are the U.S. Bureau of Economic Analysis (BEA), Bureau of Labor 
 
 There is no single observation date shared by every indicator. For example, the latest GDP release available at the cutoff is 2026 Q3, while the latest CPI and unemployment data are for November and the latest retail-sales data are for October. The dashboard shows both the **observation period** and **release date** to avoid presenting asynchronous releases as if they were measured on the same day.
 
-The FRED download is revised historical data. It is not an ALFRED real-time vintage and does not apply publication lags to every feature. FRED may revise earlier observations after a new download. For a reproducible repository submission, run the refresh once and commit the generated `fred\_extended\_\*.csv` files, `fred\_plot\_history\_metadata.json`, and refreshed figures 01–02. Then another student can reproduce the extended graphs without repeating the initial download.
+The FRED download is revised historical data. It is not an ALFRED real-time vintage and does not apply publication lags to every feature. FRED may revise earlier observations after a new download. For a reproducible repository submission, run the refresh once and commit the generated `fred\\\_extended\\\_\\\*.csv` files, `fred\\\_plot\\\_history\\\_metadata.json`, and refreshed figures 01–02. Then another student can reproduce the extended graphs without repeating the initial download.
 
 ## Left out, and why
 
@@ -49,13 +49,13 @@ Python 3.10 or newer is required. Both historical panels are included. Internet 
 
 ```powershell
 py -3 -m venv .venv
-.venv\\Scripts\\Activate.ps1
+.venv\\\\Scripts\\\\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Or double-click `run\_dashboard.bat` to create the environment, install dependencies and open the local site.
+Or double-click `run\\\_dashboard.bat` to create the environment, install dependencies and open the local site.
 
 ### macOS / Linux
 
@@ -73,8 +73,8 @@ The browser opens at `http://127.0.0.1:8501`. The site runs locally; it is not p
 
 1. `python -m venv .venv` and activation create an isolated Python environment.
 2. `pip install -r requirements.txt` installs the listed dependencies.
-3. `python src/refresh\_plot\_history.py` downloads current FRED time series, aligns them to quarters, and saves source metadata. Run this whenever you want updated long-run charts.
-4. `python src/run\_analysis.py` fits and evaluates the historical teaching model, then regenerates figures and result tables. Figures 01 and 02 use the extended FRED data if the download is present.
+3. `python src/refresh\\\_plot\\\_history.py` downloads current FRED time series, aligns them to quarters, and saves source metadata. Run this whenever you want updated long-run charts.
+4. `python src/run\\\_analysis.py` fits and evaluates the historical teaching model, then regenerates figures and result tables. Figures 01 and 02 use the extended FRED data if the download is present.
 5. `python -m unittest discover -s tests -v` checks the historical sample, current snapshot, refresh logic and output data.
 6. `streamlit run app.py` starts the local website.
 
@@ -92,13 +92,13 @@ The project retains the original figure numbering; it does not add another set o
 
 |#|File|Shows|
 |-|-|-|
-|1|`results/01\_gdp\_growth\_and\_recessions.png`|Real GDP growth and NBER recession periods, using the extended FRED panel when refreshed|
-|2|`results/02\_macro\_indicators.png`|Unemployment, CPI inflation and 3-month Treasury bill rate through the latest available quarterly observation|
-|3|`results/03\_roc\_curve.png`|Historical model ROC curve|
-|4|`results/04\_precision\_recall\_curve.png`|Historical model precision-recall trade-off|
-|5|`results/05\_holdout\_recession\_risk.png`|Historical holdout predictions and realized forward outcomes|
-|6|`results/06\_confusion\_matrix.png`|Historical model classification at a 0.50 threshold|
-|7|`results/07\_model\_coefficients.png`|Standardized coefficients from the historical logistic regression|
+|1|`results/01\\\_gdp\\\_growth\\\_and\\\_recessions.png`|Real GDP growth and NBER recession periods, using the extended FRED panel when refreshed|
+|2|`results/02\\\_macro\\\_indicators.png`|Unemployment, CPI inflation and 3-month Treasury bill rate through the latest available quarterly observation|
+|3|`results/03\\\_roc\\\_curve.png`|Historical model ROC curve|
+|4|`results/04\\\_precision\\\_recall\\\_curve.png`|Historical model precision-recall trade-off|
+|5|`results/05\\\_holdout\\\_recession\\\_risk.png`|Historical holdout predictions and realized forward outcomes|
+|6|`results/06\\\_confusion\\\_matrix.png`|Historical model classification at a 0.50 threshold|
+|7|`results/07\\\_model\\\_coefficients.png`|Standardized coefficients from the historical logistic regression|
 
 The Streamlit dashboard's **Current indicators** page also shows the bundled recent GDP, CPI and Treasury data. The **Historical data** page shows the longer FRED series from the included CSVs.
 
@@ -145,45 +145,45 @@ The test suite contains 13 checks. It verifies that the bundled 2026 snapshot co
 ## Folder layout
 
 ```text
-Jokubas\_Zelenkaitis/
+Jokubas\\\_Zelenkaitis/
 ├── README.md                         project questions, data, method, results
 ├── app.py                            local Streamlit dashboard
 ├── requirements.txt                  Python dependencies
-├── run\_dashboard.bat                 Windows one-click launcher
-├── refresh\_graphs.bat                refresh FRED data and rebuild figures
+├── run\\\_dashboard.bat                 Windows one-click launcher
+├── refresh\\\_graphs.bat                refresh FRED data and rebuild figures
 ├── .gitignore
 ├── .streamlit/
 │   └── config.toml                   high-contrast light theme
 ├── data/
 │   ├── SOURCES.md                    source URLs and provenance
-│   ├── current\_macro\_snapshot.csv    2026 official-release snapshot
-│   ├── current\_gdp\_growth.csv        2023 Q4 to 2026 Q3 BEA GDP observations
-│   ├── current\_cpi\_monthly.csv       Jan–Nov 2026 BLS CPI changes
-│   ├── current\_treasury\_yields.csv   2026 daily par yields
-│   ├── recession\_outlook.json        Cleveland and New York Fed estimates
-│   ├── us\_macro\_quarterly.csv        historical course dataset (1959–2009)
-│   ├── nber\_recession\_dates.csv      historical NBER cycle dates
-│   ├── fred\_extended\_quarterly.csv  generated full FRED quarterly panel
-│   ├── fred\_extended\_monthly.csv    generated monthly FRED panel
-│   ├── fred\_extended\_recession\_dates.csv  generated recession intervals
-│   └── fred\_plot\_history\_metadata.json    generated download metadata
+│   ├── current\\\_macro\\\_snapshot.csv    2026 official-release snapshot
+│   ├── current\\\_gdp\\\_growth.csv        2023 Q4 to 2026 Q3 BEA GDP observations
+│   ├── current\\\_cpi\\\_monthly.csv       Jan–Nov 2026 BLS CPI changes
+│   ├── current\\\_treasury\\\_yields.csv   2026 daily par yields
+│   ├── recession\\\_outlook.json        Cleveland and New York Fed estimates
+│   ├── us\\\_macro\\\_quarterly.csv        historical course dataset (1959–2009)
+│   ├── nber\\\_recession\\\_dates.csv      historical NBER cycle dates
+│   ├── fred\\\_extended\\\_quarterly.csv  generated full FRED quarterly panel
+│   ├── fred\\\_extended\\\_monthly.csv    generated monthly FRED panel
+│   ├── fred\\\_extended\\\_recession\\\_dates.csv  generated recession intervals
+│   └── fred\\\_plot\\\_history\\\_metadata.json    generated download metadata
 ├── src/
-│   ├── dashboard\_data.py             shared data preparation/loading
-│   ├── refresh\_plot\_history.py       download and align long-run FRED series
-│   ├── run\_analysis.py               historical model, figures and metrics
-│   ├── download\_data.py              original FRED downloader
-│   └── update\_fred\_data.py           optional broader monthly data refresh
+│   ├── dashboard\\\_data.py             shared data preparation/loading
+│   ├── refresh\\\_plot\\\_history.py       download and align long-run FRED series
+│   ├── run\\\_analysis.py               historical model, figures and metrics
+│   ├── download\\\_data.py              original FRED downloader
+│   └── update\\\_fred\\\_data.py           optional broader monthly data refresh
 ├── notebooks/
-│   └── analysis\_walkthrough.md       research design notes
+│   └── analysis\\\_walkthrough.md       research design notes
 ├── results/
 │   ├── report.md                     one-page current result recap
-│   ├── current\_conclusions.md        current evidence and scenarios
+│   ├── current\\\_conclusions.md        current evidence and scenarios
 │   ├── metrics.json                  historical model metrics
-│   ├── test\_predictions.csv          historical holdout probabilities
-│   ├── model\_coefficients.csv        model coefficients
-│   ├── threshold\_sensitivity.csv     classification thresholds
+│   ├── test\\\_predictions.csv          historical holdout probabilities
+│   ├── model\\\_coefficients.csv        model coefficients
+│   ├── threshold\\\_sensitivity.csv     classification thresholds
 │   └── 01–07 figures                 existing seven project figures
 └── tests/
-    └── test\_analysis.py              historical model data/label checks
+    └── test\\\_analysis.py              historical model data/label checks
 ```
 

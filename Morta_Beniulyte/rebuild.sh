@@ -16,5 +16,4 @@ cd "$PROJECT_DIR"
 
 python3 scripts/main.py "$FILE1" "$FILE2"
 
-
 echo "Done"

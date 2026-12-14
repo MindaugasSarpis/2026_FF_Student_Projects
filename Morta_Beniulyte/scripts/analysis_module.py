@@ -4,6 +4,7 @@ from decimal import Decimal
 from constant import CONFIG
 import statistics as stats
 import matplotlib.pyplot as plt
+import re
 
 def load_json(file_name):
     try:
@@ -364,7 +365,23 @@ def save_fc_values_for_visuals(fc_values, experiment):
 def save_graph(graph, experiment):
 
     graph.tight_layout()
-    filename = f"results/{experiment}_graph"
-    graph.savefig(f"{filename}.png", dpi = 300)
+    filename = f"results/{experiment}_graph.png"
+    graph.savefig(f"{filename}", dpi = 300)
 
     return filename
+
+def save_log(errors, experiment):
+
+    filename = f"results/{experiment}_log.csv"
+    errors = "\n".join(errors)
+    with open(filename, "w") as file:
+        file.write(errors)
+    
+    return filename
+
+def print_and_save(error_message, errors):
+    print(error_message, file = sys.stderr)
+    ansi_escape = re.compile(r"\x1b\[[0-9;]*m")
+    clean_error_message = ansi_escape.sub("", error_message)
+    errors.append(clean_error_message)
+    return

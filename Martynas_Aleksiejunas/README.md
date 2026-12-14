@@ -35,6 +35,9 @@ streamlit run app.py
 
 Open the local address printed by Streamlit. Use `assets/sample_data.xlsx` to try the application immediately: select the `Measurements` worksheet and plot `Current (mA)` against `Voltage (V)`.
 
+Or use the link:
+https://awesomedataanalyzer.streamlit.app
+
 There is a feature were the app opens a YouTube video in a new browser tab after 10 minutes of use, which will result in Benson from "the regular show" will yell at you to get back to work.
 
 

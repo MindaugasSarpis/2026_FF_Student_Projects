@@ -17339,3 +17339,665 @@ The development log is ready for the Day 12
 commit, subject to final local Git verification.
 
 ---
+# Day 13 — Final Repository Audit and Submission Preparation
+
+## 13.1 — Objectives
+
+The objective of Day 13 was to perform the final comprehensive verification of the completed semester project before academic submission.
+
+The scientific analysis, computational pipeline, documentation, scientific report, presentation and demonstration video had already been developed during the preceding stages.
+
+The final audit focused on:
+
+- Local and remote repository synchronisation.
+- Repository scope verification.
+- Submission deliverable completeness.
+- README link integrity.
+- Source and reference data integrity.
+- Historical documentation preservation.
+- Independent fresh-clone reproducibility.
+- Scientific result consistency.
+- Submission artifact integrity.
+- Pull request status.
+- Final documentation and submission preparation.
+
+No additional scientific analyses or methodological changes were introduced.
+
+## 13.2 — Repository Synchronisation
+
+The original project directory was verified using:
+
+```bash
+pwd
+git status
+git fetch origin
+git fetch upstream
+git rev-list --left-right --count HEAD...origin/main
+git log --oneline -10
+git remote -v
+```
+
+The working directory was:
+
+```text
+/Users/pauliahmetzeki/2026_FF_Student_Projects/Pauli_Ahmetzeki
+```
+
+The latest committed project version at the beginning of the final audit was:
+
+```text
+e1e37d3b760f25f2ed5ffdfe93369ca581e6c40d
+```
+
+Commit description:
+
+```text
+Day 12: Complete project demonstration video and binary file configuration
+```
+
+The local branch was `main`, and the working tree was clean.
+
+Local and remote divergence:
+
+```text
+0    0
+```
+
+This confirmed that the local repository and the GitHub fork were fully synchronised.
+
+The configured remote repositories were:
+
+- Origin: `https://github.com/paulipalipeh/2026_FF_Student_Projects.git`
+- Upstream: `https://github.com/MindaugasSarpis/2026_FF_Student_Projects.git`
+
+## 13.3 — Upstream Divergence and Repository Scope
+
+The following commands were executed:
+
+```bash
+git rev-list --left-right --count upstream/main...HEAD
+git diff --stat upstream/main...HEAD
+git diff --name-only upstream/main...HEAD
+```
+
+The upstream divergence was:
+
+```text
+146    19
+```
+
+The upstream repository contained 146 commits not present in the local branch, while the local branch contained 19 commits not present in upstream.
+
+The initial terminal output was truncated by the Git pager. Therefore, a Python-based repository scope audit was performed.
+
+```python
+import subprocess
+
+output = subprocess.check_output(
+    ["git", "diff", "--name-only", "-z", "upstream/main...HEAD"]
+)
+
+files = [
+    path.decode("utf-8")
+    for path in output.split(b"\0")
+    if path
+]
+
+outside = [
+    path for path in files
+    if not path.startswith("Pauli_Ahmetzeki/")
+]
+
+print("Total changed files:", len(files))
+print("Files inside project directory:", len(files) - len(outside))
+print("Files outside project directory:", len(outside))
+
+assert not outside
+```
+
+Results:
+
+| Indicator | Result |
+|---|---:|
+| Total changed files | 92 |
+| Files inside project directory | 92 |
+| Files outside project directory | 0 |
+
+All changes were confined to the designated student project directory.
+
+No upstream merge, rebase or force-push was performed. Upstream divergence alone was not considered evidence of a merge conflict.
+
+## 13.4 — Final Deliverable Inventory
+
+A Python-based file existence and non-empty file audit was performed using `pathlib.Path`.
+
+The following core deliverables were verified:
+
+| File | Size (bytes) |
+|---|---:|
+| README.md | 15,381 |
+| DEVELOPMENT_LOG.md | 425,372 |
+| config.json | 1,144 |
+| requirements.txt | 365 |
+| environment.yml | 131 |
+| rebuild.sh | 2,195 |
+| .gitignore | 100 |
+| .gitattributes | 156 |
+| report.pdf | 384,902 |
+| report.docx | 825,615 |
+| presentation.pptx | 4,339,620 |
+| presentation.pdf | 4,940,424 |
+| presentation_speaker_notes.md | 6,257 |
+| project_demo_final.mp4 | 22,459,133 |
+| data/raw/SHA256SUMS.txt | 539 |
+| data/reference/SHA256SUMS.txt | 215 |
+
+All 16 expected core deliverables existed and were non-empty.
+
+The recorded sizes represent the files before the final Day 13 documentation modifications.
+
+## 13.5 — README Link Verification
+
+A Python-based Markdown link audit was performed using:
+
+- `pathlib`
+- `re`
+- `urllib.parse`
+
+The audit extracted inline Markdown links, distinguished local paths from external URLs and checked local target existence.
+
+Results:
+
+| Indicator | Result |
+|---|---:|
+| Local link occurrences checked | 36 |
+| External links excluded | 8 |
+| Internal anchors excluded | 0 |
+| Missing local targets | 0 |
+
+All checked local links resolved successfully.
+
+The verified targets included the processed datasets, analytical results, scientific figures, checksum manifests, development log, scientific report, presentation and demonstration video.
+
+External URL availability was outside the scope of this local file-existence audit.
+
+## 13.6 — Source and Reference Data Integrity
+
+The following commands were executed:
+
+```bash
+shasum -a 256 -c data/raw/SHA256SUMS.txt
+shasum -a 256 -c data/reference/SHA256SUMS.txt
+```
+
+All seven checksum verifications passed:
+
+- ecdc_chlamydia_2024.pdf
+- ecdc_chlamydia_table1.csv
+- eurostat_gdp_per_capita.json
+- eurostat_health_expenditure_pct_gdp.json
+- eurostat_health_expenditure_per_capita.json
+- eurostat_norway_investigation.json
+- country_codes.csv
+
+The demonstration video was independently verified using:
+
+```bash
+shasum -a 256 project_demo_final.mp4
+```
+
+SHA-256:
+
+```text
+3ea867150cfd9bc1d628c362a898e5d7980e01734cb703e607f7b1b0b5b4e680
+```
+
+The checksum matched the previously recorded Day 12 value.
+
+No modifications to the frozen source snapshots or final demonstration video were detected.
+
+## 13.7 — Historical Documentation Preservation
+
+The original historical README was retrieved directly from Git commit `5323b43`.
+
+```python
+from pathlib import Path
+import subprocess
+import hashlib
+
+original = subprocess.check_output([
+    "git", "show",
+    "5323b43:Pauli_Ahmetzeki/README.md"
+])
+
+current = Path("DEVELOPMENT_LOG.md").read_bytes()
+
+assert current.startswith(original)
+
+print(hashlib.sha256(original).hexdigest())
+print(hashlib.sha256(current[:len(original)]).hexdigest())
+```
+
+Results:
+
+| Indicator | Result |
+|---|---:|
+| Original historical content | 379,066 bytes |
+| Development log before Day 13 additions | 425,372 bytes |
+| Development log lines | 17,341 |
+| Additional documentation | 46,306 bytes |
+
+Original historical SHA-256:
+
+```text
+1f2fe356161964488cf3d5e5e2062eb93c8fb3c77343fa365f7087b8b4efcde2
+```
+
+The SHA-256 checksum of the corresponding historical prefix in DEVELOPMENT_LOG.md was identical.
+
+Every original historical byte was preserved.
+
+The subsequent `git diff --check` and `git status --short` commands produced no output.
+
+## 13.8 — Final Fresh-Clone Reproducibility Verification
+
+A separate temporary verification directory was created to test the published GitHub repository independently of the original working directory.
+
+```bash
+ORIGINAL_PROJECT="$(pwd)"
+
+PROJECT_PYTHON="$(python -c 'import sys; print(sys._base_executable)')"
+
+VERIFY_DIR="$(mktemp -d "${TMPDIR:-/tmp}/cern-final-verification.XXXXXX")"
+
+git clone --depth 1 \
+https://github.com/paulipalipeh/2026_FF_Student_Projects.git \
+"$VERIFY_DIR/repository"
+
+cd "$VERIFY_DIR/repository/Pauli_Ahmetzeki"
+```
+
+The fresh clone successfully retrieved commit `e1e37d3`.
+
+Clone statistics:
+
+- Git objects received: 466.
+- Transfer size: 42.83 MiB.
+- Initial working tree: clean.
+
+A new Python virtual environment was created:
+
+```bash
+deactivate
+
+"$PROJECT_PYTHON" -m venv .venv
+
+source .venv/bin/activate
+
+python --version
+
+python -m pip install -r requirements.txt
+
+python -m pip check
+```
+
+Python version:
+
+```text
+Python 3.14.7
+```
+
+All 22 pinned dependency packages were installed successfully using cached package distributions.
+
+Dependency verification:
+
+```text
+No broken requirements found.
+```
+
+The pip upgrade notification was informational. No unnecessary dependency or pip upgrades were introduced.
+
+## 13.9 — Automated Rebuild Execution
+
+The complete analytical pipeline was executed using:
+
+```bash
+bash rebuild.sh
+```
+
+All 12 stages completed successfully.
+
+| Stage | Operation | Result |
+|---|---|---|
+| 1 | Environment verification | Passed |
+| 2 | Source checksum verification | Passed |
+| 3 | Data coverage assessment | Passed |
+| 4 | ECDC source validation | Passed |
+| 5 | Data cleaning and merging | Passed |
+| 6 | Descriptive statistics | Passed |
+| 7 | Descriptive visualisations | Passed |
+| 8 | Correlation and sensitivity analyses | Passed |
+| 9 | Statistical visualisations | Passed |
+| 10 | Permutation analysis | Passed |
+| 11 | Supplementary year analysis | Passed |
+| 12 | Automated testing | Passed |
+
+Final automated testing output:
+
+```text
+71 passed in 15.92s
+```
+
+Final rebuild output:
+
+```text
+REBUILD COMPLETED SUCCESSFULLY
+```
+
+The supplementary analytical year workflow additionally verified 39 original analytical and configuration files.
+
+All protected original files remained unchanged.
+
+The rebuild regenerated the analytical datasets, statistical results and 12 scientific figure designs in PNG and PDF formats.
+
+## 13.10 — Post-Rebuild Integrity Verification
+
+The following commands were executed in the fresh clone:
+
+```bash
+git status --short
+git diff --check
+git --no-pager diff --stat
+git --no-pager diff --name-only
+```
+
+All four commands produced no output.
+
+No changes to tracked repository files were detected after the complete automated rebuild.
+
+The seven source and reference checksum checks were repeated and passed.
+
+The demonstration video SHA-256 checksum also remained unchanged.
+
+The original working directory was restored using:
+
+```bash
+deactivate
+cd "$ORIGINAL_PROJECT"
+source .venv/bin/activate
+pwd
+git status
+git --no-pager log -1 --oneline
+```
+
+The original repository remained clean and synchronised with origin/main.
+
+## 13.11 — Final Scientific Results Verification
+
+The reproduced statistical outputs were inspected using:
+
+```bash
+cat results/correlation_results.csv
+cat results/permutation_results.csv
+cat results/supplementary_year_results.csv
+```
+
+### Primary analytical year: 2023
+
+The primary complete-case sample contained 23 of the 30 EU/EEA countries.
+
+Complete-case coverage: 76.7%.
+
+| Exposure | Method | Coefficient | p-value |
+|---|---|---:|---:|
+| Healthcare expenditure (% GDP) | Spearman | 0.297431 | 0.168107 |
+| Healthcare expenditure (% GDP) | Pearson | 0.353217 | 0.098271 |
+| Healthcare expenditure per capita | Spearman | 0.809289 | 0.000002923 |
+| Healthcare expenditure per capita | Pearson | 0.653521 | 0.000720630 |
+| GDP per capita | Spearman | 0.805336 | 0.000003559 |
+| GDP per capita | Pearson | 0.430512 | 0.040301 |
+
+The primary Spearman 95% bootstrap confidence interval was:
+
+```text
+[-0.2032175565, 0.6613730631]
+```
+
+All six principal correlation results agreed with the previously established analytical results.
+
+### Permutation verification
+
+The permutation analysis used 100,000 permutations per association and random seed 42.
+
+| Exposure | Permutation p-value |
+|---|---:|
+| Healthcare expenditure (% GDP) | 0.16700833 |
+| Healthcare expenditure per capita | 0.0000199998 |
+| GDP per capita | 0.0000199998 |
+
+All three permutation-based significance classifications agreed with the corresponding conventional Spearman tests.
+
+### Supplementary analytical year: 2024
+
+The supplementary complete-case sample contained 22 countries.
+
+Complete-case coverage: 73.3%.
+
+| Exposure | Spearman coefficient | p-value |
+|---|---:|---:|
+| Healthcare expenditure (% GDP) | 0.415254 | 0.054627 |
+| Healthcare expenditure per capita | 0.799209 | 0.000008147 |
+| GDP per capita | 0.767015 | 0.000031185 |
+
+All 24 full-sample and matched-sample correlation estimates were regenerated.
+
+No changes to the established scientific interpretation were required.
+
+## 13.12 — Final Scientific Interpretation
+
+The primary analysis did not establish a statistically significant association between healthcare expenditure as a percentage of GDP and reported chlamydia notification rates.
+
+The supplementary 2024 primary association also remained statistically non-significant at the prespecified 0.05 threshold.
+
+Stronger positive correlations were observed for healthcare expenditure per capita and GDP per capita.
+
+These secondary associations remained exploratory and should not be interpreted as independent causal effects.
+
+Differences in diagnostic access, testing practices, surveillance systems, reporting completeness and underlying economic conditions may contribute to the observed associations.
+
+The analysis remains subject to:
+
+- Small country-level sample sizes.
+- Incomplete geographical coverage.
+- Ecological inference limitations.
+- Unmeasured confounding.
+- Potential dependence between countries.
+- Collinearity between economic indicators.
+- Provisional economic observations.
+- Unadjusted exploratory multiple comparisons.
+- Sensitivity to country composition.
+
+Reported notification rates must not be interpreted directly as true infection incidence or prevalence.
+
+## 13.13 — Final Submission Artifact Verification
+
+The final report, presentation and demonstration video were examined using macOS file identification and metadata commands.
+
+```bash
+file report.pdf report.docx presentation.pdf presentation.pptx project_demo_final.mp4
+
+mdls -name kMDItemNumberOfPages report.pdf
+
+mdls -name kMDItemNumberOfPages presentation.pdf
+
+mdls -name kMDItemDurationSeconds project_demo_final.mp4
+```
+
+Results:
+
+| Artifact | Verified property |
+|---|---|
+| report.pdf | PDF 1.4; one page |
+| report.docx | Microsoft Word document |
+| presentation.pdf | PDF 1.4; 13 pages |
+| presentation.pptx | Microsoft OOXML; 13 slides |
+| project_demo_final.mp4 | MP4; 29.47706666666667 seconds |
+
+The report satisfied the one-page requirement.
+
+The demonstration video satisfied the 10–30 second duration requirement.
+
+The document archives were verified using Python's standard-library `zipfile` module.
+
+Both the Word and PowerPoint archive integrity checks passed.
+
+PDF header and end-of-file marker checks also passed.
+
+The following files were confirmed to be tracked by Git:
+
+- README.md
+- DEVELOPMENT_LOG.md
+- rebuild.sh
+- report.pdf
+- report.docx
+- presentation.pdf
+- presentation.pptx
+- presentation_speaker_notes.md
+- project_demo_final.mp4
+
+All nine core artifact tracking checks passed.
+
+## 13.14 — Troubleshooting: Presentation Slide Count
+
+The initial artifact verification script incorrectly assumed that the presentation contained 12 slides.
+
+The following assertion failed:
+
+```python
+assert len(slides) == 12
+```
+
+The actual PowerPoint presentation contained 13 slides, and the corresponding PDF contained 13 pages.
+
+The discrepancy originated from an incorrect expected slide count supplied during verification rather than a detected presentation defect.
+
+The verification approach was corrected to compare the actual PowerPoint slide count with the PDF page count:
+
+```python
+assert slide_count > 0
+assert presentation_pages == slide_count
+```
+
+The corrected verification completed successfully.
+
+No presentation files were modified to accommodate the incorrect initial expectation.
+
+The report and presentation PDFs, PowerPoint file and demonstration video were opened using macOS:
+
+```bash
+open report.pdf
+open presentation.pptx
+open presentation.pdf
+open project_demo_final.mp4
+```
+
+Opening the files and passing structural checks do not independently establish complete visual quality or video playback quality.
+
+## 13.15 — Final README Update
+
+Section 9 of README.md was updated to reflect the completed computational development and successful final reproducibility verification.
+
+The updated section documented:
+
+- Successful completion of all 12 rebuild stages.
+- All 71 automated tests passing.
+- All seven source checksum checks passing.
+- All 36 checked local links resolving.
+- All 16 expected core deliverables being present.
+- No detected changes to tracked analytical outputs.
+- Reproduction of the principal scientific results.
+- Byte-for-byte preservation of historical documentation.
+- Repository changes being confined to the designated student directory.
+- Platform-specific reproducibility limitations.
+
+Remaining academic activities were distinguished from completed technical development.
+
+The README modification was inspected using:
+
+```bash
+git --no-pager diff -- README.md
+git diff --check
+git status --short
+```
+
+Only the intended Remaining Work section was modified.
+
+No whitespace errors were detected.
+
+## 13.16 — Pull Request Verification
+
+The existing pull request was inspected through the GitHub REST API.
+
+API endpoint:
+
+```text
+https://api.github.com/repos/MindaugasSarpis/2026_FF_Student_Projects/pulls/51
+```
+
+Verified results before the final documentation commit:
+
+| Indicator | Result |
+|---|---|
+| Pull request number | 51 |
+| State | Open |
+| Draft | False |
+| Merged | False |
+| Head repository | paulipalipeh/2026_FF_Student_Projects |
+| Head branch | main |
+| Base repository | MindaugasSarpis/2026_FF_Student_Projects |
+| Base branch | main |
+| Changed files | 92 |
+| Commits | 19 |
+| Head SHA | e1e37d3b760f25f2ed5ffdfe93369ca581e6c40d |
+| Local SHA | e1e37d3b760f25f2ed5ffdfe93369ca581e6c40d |
+| Mergeability | Unknown |
+
+The pull request head SHA matched the local repository HEAD exactly.
+
+Repeated API requests returned an unknown mergeability status.
+
+This was not interpreted as evidence of a merge conflict.
+
+The accessible public webpage snapshot was outdated and could not independently establish current mergeability.
+
+The existing pull request was retained. No replacement pull request, force-push, rebase or upstream merge was performed.
+
+Pull request:
+
+https://github.com/MindaugasSarpis/2026_FF_Student_Projects/pull/51
+
+Final approval and merging remain the responsibility of the lecturer.
+
+## 13.17 — Final Reproducibility and Audit Limitations
+
+The final fresh-clone verification demonstrated successful reconstruction of the analytical project from the published repository using a newly created virtual environment.
+
+However:
+
+- Verification was performed on the same macOS computer.
+- The same Python version was used.
+- Dependency installation used cached package distributions.
+- Cross-platform byte-for-byte reproducibility was not established.
+- The Conda environment specification was not independently tested during this final audit.
+- External README URLs were not comprehensively revalidated.
+- Basic document integrity checks do not guarantee complete visual correctness.
+- Pull request mergeability remained unconfirmed during the recorded API checks.
+- Academic acceptance and grading remained outstanding.
+
+These limitations were retained explicitly to avoid overstating the scope of the final verification.
+
+## 13.18 — Final Development Status
+
+The scientific analysis and computational development have been completed.
+
+The final analytical pipeline

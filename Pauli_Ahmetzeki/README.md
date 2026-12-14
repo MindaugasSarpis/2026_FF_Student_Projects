@@ -417,14 +417,41 @@ scientific findings.
 
 ## 9. Remaining Work
 
-All scientific analysis, computational development
-and submission materials have been completed.
+All scientific analysis, computational development,
+documentation and submission materials have been completed.
 
-Remaining activities:
+### Final verification
 
-- Final repository verification.
-- Final pull request review and submission.
-- Scientific presentation to the lecturer.
+The final project was successfully rebuilt from a fresh
+GitHub clone using a newly created Python 3.14.7
+virtual environment and the pinned dependencies.
+
+Final verification results:
+
+- All 12 automated rebuild stages completed successfully.
+- All 71 automated tests passed.
+- All seven source and reference data checksums passed.
+- All 36 checked local README links resolved correctly.
+- All 16 expected core deliverables were present.
+- No changes to tracked analytical outputs were detected.
+- All principal scientific results were reproduced.
+- The original historical development documentation
+  was preserved byte-for-byte.
+- All repository changes were confined to the
+  `Pauli_Ahmetzeki/` project directory.
+
+The final reproducibility verification was performed
+on macOS. Identical behaviour across all operating
+systems and Python versions is not guaranteed.
+
+### Remaining academic activities
+
+- Final submission confirmation and lecturer review.
+- Scientific presentation and discussion.
+- Pull request approval and merging by the lecturer.
+
+No additional computational development or scientific
+analysis is currently planned.
 
 ## 10. References and Acknowledgements
 

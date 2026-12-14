@@ -4,11 +4,11 @@ Wordle Lab compares four deterministic Wordle guessing strategies, explores open
 
 ## Word list
 
-The source lists are `data/raw/valid_guesses.csv` and `data/raw/valid_solutions.csv`. Both contain a `word` column with five-letter words. The valid-guesses list supplies possible opening guesses; the valid-solutions list is the set of possible answers each guess is scored against. The lists are sourced from the [Wordle Valid Words dataset on Kaggle](https://www.kaggle.com/datasets/bcruise/wordle-valid-words/code). The older `data/raw/words.csv` list is no longer used.
+The source lists are `data/raw/valid_guesses.csv` and `data/raw/valid_solutions.csv`. Both contain a `word` column with five-letter words. The valid-guesses list supplies possible opening guesses; the valid-solutions list is the set of possible answers each guess is scored against. The lists are sourced from the [Wordle Valid Words dataset on Kaggle](https://www.kaggle.com/datasets/bcruise/wordle-valid-words/code).
 
 ## Setup
 
-The generated app needs no installation: open `index.html` in a browser. To rebuild the analysis data, the Python processing scripts require Python 3 and pandas:
+The generated app needs no installation: open `index.html` in a browser. To rebuild the analysis data and app, install Python 3 and the packages listed in `requirements.txt`:
 
 ```bash
 python -m pip install -r requirements.txt
@@ -64,8 +64,7 @@ data/
 │   └── valid_solutions_by_position.csv
 └── raw/
     ├── valid_guesses.csv
-    ├── valid_solutions.csv
-    └── words.csv (legacy, unused)
+    └── valid_solutions.csv
 scripts/
 ├── compare_opening_strategies.py
 ├── create_wordle_lab.py

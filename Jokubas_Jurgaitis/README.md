@@ -59,11 +59,21 @@ All settings (on-time window, bunching thresholds, grid size, ...) are in
 - **On time** = between 1 min early and 3 min late (`config.json`).
 - **Delay** comes from the feed. Checked against the GTFS timetable for
   vehicles standing at a stop: 96% agree within 60 s.
+- **Untrustworthy delays are treated as missing** (`scripts/clean.py`):
+  - delays of exactly 0 s: 18% of readings, against about 0.4% for 1 s or −1 s,
+    and mostly late in a trip, so the feed's "no value" rather than "on time";
+  - extreme outliers outside −10 to +30 min (1.6%): a vehicle that far off
+    its timetable is in practice on another trip.
+- **Distributions** are compared with a normal curve covering the same middle
+  75% of the data (between the 12.5th and 87.5th percentiles, so the tails do
+  not stretch it), with skewness and excess kurtosis
+  (`results/distribution_stats.json`).
 - **Means and standard errors** are taken over trips, not over single
   readings, because readings of the same trip are not independent.
 - **Bunching**: gap to the vehicle ahead ÷ the gap planned in the timetable.
   Below 0.5 = bunched, above 1.5 = big gap. Only routes running at least
-  every 30 min.
+  every 30 min. Ratios above 3 (1.8%) are left out: they almost always mean the
+  vehicle ahead dropped out of the feed.
 - **Speed**: distance ÷ time between two readings of the same vehicle on the
   same trip, so stops and traffic lights count. End stations, where vehicles
   wait between trips, are left out.

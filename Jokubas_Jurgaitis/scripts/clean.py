@@ -31,7 +31,6 @@ LAT_RANGE = (54.55, 54.85)
 LON_RANGE = (25.0, 25.5)
 MAX_SPEED_KMH = 100       # faster than any city bus can go
 MAX_AGE_S = 300           # reading older than 5 min when downloaded: vehicle is not reporting
-MAX_ABS_DELAY_S = 3600    # a delay of over an hour is a broken trip assignment, not a late bus
 
 
 def read_raw_file(path):
@@ -121,7 +120,8 @@ def main():
     if not files:
         raise SystemExit(f"No raw files in {RAW_GPS}. Run scripts/collect.py first.")
 
-    df = tidy(pd.concat([read_raw_file(p) for p in files], ignore_index=True))
+    # Tidy each file on its own: numbers take far less memory than the raw text.
+    df = pd.concat([tidy(read_raw_file(p)) for p in files], ignore_index=True)
     report = {"raw_files": len(files), "rows_in_snapshots": len(df)}
 
     # 4. The same reading (same vehicle, same measurement time) in several snapshots,
@@ -136,10 +136,19 @@ def main():
         report["removed"][name] = int(bad.sum())
         df = df[~bad]
 
-    # Delays over an hour are kept as rows (position and speed are fine) but blanked.
-    absurd = df["delay_s"].abs() > MAX_ABS_DELAY_S
-    report["delays_blanked_over_1h"] = int(absurd.sum())
-    df.loc[absurd, "delay_s"] = np.nan
+    # Delays that cannot be trusted are blanked; the rows stay (position and speed are fine).
+    # a) Exactly 0 s: 18% of readings, against ~0.4% for 1 s or -1 s, and mostly late in a
+    #    trip. The feed writes 0 when it has no delay (e.g. a vehicle at its last stop),
+    #    not when a vehicle is on time to the second.
+    zero = df["delay_s"] == 0
+    report["delays_blanked_exactly_zero"] = int(zero.sum())
+    df.loc[zero, "delay_s"] = np.nan
+    # b) Extreme outliers outside valid_delay_window_s (-10 to +30 min): a vehicle that far
+    #    off its timetable is in practice on another trip, or assigned to the wrong one.
+    lo, hi = CONFIG["valid_delay_window_s"]
+    outside = ~df["delay_s"].between(lo, hi) & df["delay_s"].notna()
+    report["delays_blanked_outside_window"] = int(outside.sum())
+    df.loc[outside, "delay_s"] = np.nan
 
     df = add_flags(df).drop(columns=["age_s"]).sort_values(["vehicle_id", "measured_at"])
 

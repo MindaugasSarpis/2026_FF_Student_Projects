@@ -64,3 +64,22 @@ def test_trip_mean_stats_weights_trips_not_readings():
     df = pd.DataFrame({"g": ["x"] * 4, "trip_key": ["A", "A", "A", "B"], "delay_s": [10, 10, 10, 70]})
     out = analyse.trip_mean_stats(df, "delay_s", ["g"])
     assert out.loc["x", "mean"] == 40 and out.loc["x", "trips"] == 2
+
+
+def test_route_label():
+    from common import route_label
+    assert route_label("bus", "53") == "53"
+    assert route_label("bus", "2G") == "2G"
+    assert route_label("trolleybus", "2") == "T2"
+    col = route_label(pd.Series(["bus", "trolleybus"]), pd.Series(["2G", "16"]))
+    assert list(col) == ["2G", "T16"]
+
+
+def test_sortable_route_labels_sort_in_number_order():
+    from common import sortable
+    labels = ["114", "T10", "12", "2G", "T2", "N8", "11", "2", "201"]
+    # The browser sorts text letter by letter, with blanks before digits. An ordinary
+    # space also comes before the digits in Python, so it stands in for the hair space.
+    ordered = sorted(labels, key=lambda r: sortable(r).replace("\u200a", " "))
+    assert ordered == ["2", "2G", "11", "12", "114", "201", "N8", "T2", "T10"]
+    assert sortable("2G").replace("\u200a", "") == "2G"   # looks the same

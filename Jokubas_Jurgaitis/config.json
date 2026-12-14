@@ -5,7 +5,9 @@
   "data_repo_zip": "https://github.com/qathh/vilnius-transport-data/archive/refs/heads/main.zip",
 
   "on_time_window_seconds": [-60, 180],
+  "valid_delay_window_s": [-600, 1800],
   "min_trips_per_route": 5,
+  "min_readings_per_hour": 1000,
 
   "fit_bin_minutes": 5,
   "fit_max_minutes": 60,
@@ -13,6 +15,7 @@
 
   "bunched_below_ratio": 0.5,
   "big_gap_above_ratio": 1.5,
+  "max_gap_ratio": 3,
   "frequent_route_max_headway_s": 1800,
   "min_readings_per_route": 30,
 

@@ -1,6 +1,7 @@
 """Paths and settings shared by all scripts."""
 
 import json
+import re
 from pathlib import Path
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
@@ -35,6 +36,34 @@ GPS_COLUMNS = {
 }
 
 VEHICLE_TYPES = {"Autobusai": "bus", "Troleibusai": "trolleybus"}
+
+
+def route_label(vehicle_type, route):
+    """Short route name as on the vehicles: buses '53', '2G', trolleybuses 'T2'.
+
+    Works on single values and on pandas columns.
+    """
+    if isinstance(route, str):
+        return ("T" + route) if vehicle_type == "trolleybus" else route
+    return route.where(vehicle_type != "trolleybus", "T" + route)
+
+
+HAIR_SPACE = "\u200a"  # a blank so thin it is almost invisible
+
+
+def sortable(label):
+    """'2G' -> two hair spaces + '2G', so that sorting the table by route puts 2G before 11.
+
+    Streamlit sorts text letter by letter ('114' before '12'). Padding the number to
+    three characters with a blank that sorts before every digit makes letter-by-letter
+    order the same as number order. Trolleybuses (T...) and night buses (N...) keep
+    their letter first, so they stay together after the day buses.
+    """
+    match = re.match(r"([A-Z]*)(\d+)(.*)", label)
+    if not match:
+        return label
+    prefix, number, rest = match.groups()
+    return prefix + number.rjust(3, HAIR_SPACE) + rest
 
 
 def latest_gtfs():

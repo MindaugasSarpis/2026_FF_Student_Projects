@@ -1,6 +1,6 @@
 """Extract what the analysis needs from the GTFS timetable.
 
-Input:  data/raw/gtfs/gtfs_*.zip (newest)
+Input:  data/raw/gtfs/gtfs_*.zip (each day uses the version saved on or before it)
 Output: data/processed/scheduled_trips.csv  one row per trip on each collected day:
             date, gtfs_trip_id, route, direction_id, start_s, scheduled_headway_s
         data/processed/shapes.csv           route lines, for drawing maps
@@ -16,7 +16,7 @@ import zipfile
 
 import pandas as pd
 
-from common import PROCESSED, RESULTS, latest_gtfs
+from common import PROCESSED, RAW_GTFS, RESULTS
 
 
 def read(zf, name, **kwargs):
@@ -41,59 +41,84 @@ def active_services(calendar, calendar_dates, date):
     return (set(regular) | set(added)) - set(removed)
 
 
-def main():
-    path = latest_gtfs()
-    positions_dates = json.loads((RESULTS / "data_quality.json").read_text(encoding="utf-8"))
-    first = pd.Timestamp(positions_dates["first_reading"]).date()
-    last = pd.Timestamp(positions_dates["last_reading"]).date()
-    dates = pd.date_range(first, last, freq="D")
-
+def load_gtfs(path):
+    """The tables of one GTFS file that the analysis needs."""
     with zipfile.ZipFile(path) as zf:
         routes = read(zf, "routes.txt", dtype=str)[["route_id", "route_short_name"]]
         trips = read(zf, "trips.txt", dtype={"service_id": str})[
             ["route_id", "service_id", "trip_id", "direction_id", "shape_id"]]
-        calendar = read(zf, "calendar.txt", dtype={"service_id": str})
-        calendar_dates = read(zf, "calendar_dates.txt", dtype={"service_id": str})
-        stop_times = read(zf, "stop_times.txt", usecols=["trip_id", "departure_time", "stop_sequence", "stop_id"],
-                          dtype={"stop_id": str})
-        stops = read(zf, "stops.txt", dtype={"stop_id": str})[["stop_id", "stop_lat", "stop_lon"]]
-        shapes = read(zf, "shapes.txt")
-
+        g = {
+            "calendar": read(zf, "calendar.txt", dtype={"service_id": str}),
+            "calendar_dates": read(zf, "calendar_dates.txt", dtype={"service_id": str}),
+            "stop_times": read(zf, "stop_times.txt",
+                               usecols=["trip_id", "departure_time", "stop_sequence", "stop_id"],
+                               dtype={"stop_id": str}),
+            "stops": read(zf, "stops.txt", dtype={"stop_id": str})[["stop_id", "stop_lat", "stop_lon"]],
+            "shapes": read(zf, "shapes.txt"),
+        }
     # Start of each trip = departure from its first stop.
-    first_stop = stop_times.sort_values("stop_sequence").drop_duplicates("trip_id")
+    first_stop = g["stop_times"].sort_values("stop_sequence").drop_duplicates("trip_id")
     starts = first_stop.assign(start_s=to_seconds(first_stop["departure_time"]))[["trip_id", "start_s"]]
-    trips = trips.merge(starts, on="trip_id").merge(routes, on="route_id")
+    g["trips"] = trips.merge(starts, on="trip_id").merge(routes, on="route_id")
+    return g
 
+
+def gtfs_for_date(files, date):
+    """The newest timetable saved on or before the date (the oldest one for earlier dates)."""
+    valid = [f for f in files if f.stem.split("_")[1] <= date.strftime("%Y-%m-%d")]
+    return valid[-1] if valid else files[0]
+
+
+def main():
+    files = sorted(RAW_GTFS.glob("gtfs_*.zip"))
+    if not files:
+        raise SystemExit(f"No GTFS file in {RAW_GTFS}. Run scripts/collect.py first.")
+    quality = json.loads((RESULTS / "data_quality.json").read_text(encoding="utf-8"))
+    first = pd.Timestamp(quality["first_reading"]).date()
+    last = pd.Timestamp(quality["last_reading"]).date()
+    dates = pd.date_range(first, last, freq="D")
+
+    # The timetable is updated now and then: match each day with the version valid that day.
+    loaded = {}
     per_day = []
     for date in dates:
-        day = trips[trips["service_id"].isin(active_services(calendar, calendar_dates, date))].copy()
+        path = gtfs_for_date(files, date)
+        if path not in loaded:
+            loaded[path] = load_gtfs(path)
+        g = loaded[path]
+        services = active_services(g["calendar"], g["calendar_dates"], date)
+        day = g["trips"][g["trips"]["service_id"].isin(services)].copy()
         # route_id, not the route number: bus 1 and trolleybus 1 are different routes.
         day = day.sort_values(["route_id", "direction_id", "start_s"])
         day["scheduled_headway_s"] = day.groupby(["route_id", "direction_id"])["start_s"].diff()
         day["date"] = date.strftime("%Y-%m-%d")
+        day["gtfs_file"] = path.name
         per_day.append(day)
 
     out = pd.concat(per_day, ignore_index=True).rename(
         columns={"trip_id": "gtfs_trip_id", "route_short_name": "route"})
-    out = out[["date", "gtfs_trip_id", "route_id", "route", "direction_id", "start_s", "scheduled_headway_s", "shape_id"]]
+    out = out[["date", "gtfs_file", "gtfs_trip_id", "route_id", "route", "direction_id", "start_s",
+               "scheduled_headway_s", "shape_id"]]
 
     PROCESSED.mkdir(parents=True, exist_ok=True)
     out.to_csv(PROCESSED / "scheduled_trips.csv", index=False)
 
+    # Stops and route lines for the maps: from the newest timetable.
+    g = loaded.get(files[-1]) or load_gtfs(files[-1])
+
     # Terminal stops (first and last stop of any trip): vehicles stand there between
     # trips, which would look like a traffic jam on the speed map.
-    order = stop_times.sort_values("stop_sequence")
+    order = g["stop_times"].sort_values("stop_sequence")
     ends = pd.concat([order.drop_duplicates("trip_id", keep="first"),
                       order.drop_duplicates("trip_id", keep="last")])
-    terminals = stops[stops["stop_id"].isin(ends["stop_id"])]
-    terminals.to_csv(PROCESSED / "terminals.csv", index=False)
+    g["stops"][g["stops"]["stop_id"].isin(ends["stop_id"])].to_csv(PROCESSED / "terminals.csv", index=False)
 
     # Route lines: keep every 3rd point, enough for a city-scale map.
-    shapes = shapes.sort_values(["shape_id", "shape_pt_sequence"])
+    shapes = g["shapes"].sort_values(["shape_id", "shape_pt_sequence"])
     shapes = shapes[shapes.groupby("shape_id").cumcount() % 3 == 0]
     shapes[["shape_id", "shape_pt_lat", "shape_pt_lon"]].to_csv(PROCESSED / "shapes.csv", index=False)
 
-    print(f"timetable: {len(out)} scheduled trips on {len(dates)} day(s) from {path.name}")
+    print(f"timetable: {len(out)} scheduled trips on {len(dates)} day(s) from {len(loaded)} timetable file(s)")
 
 
 if __name__ == "__main__":

@@ -1,1 +1,2 @@
 fd754003a1c1c0c9cce6d21dd8c7ada567ec221541c4214f07e18757ccd4f8e2  data/reference/eurostat_norway_investigation.json
+9ebd0f11c62f71db7906ac29cef369d5404883586fef7f455c5ed6c1e0f42e6e  data/reference/country_codes.csv

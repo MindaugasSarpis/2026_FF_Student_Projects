@@ -25,6 +25,8 @@ def check_negative_cntrl(file_name):
     with open(file_name, "r") as file:
         lines = file.read().splitlines() 
 
+        ls_problems = []
+
         for line in lines[8:]:
             data = line.split(",") 
 
@@ -32,15 +34,69 @@ def check_negative_cntrl(file_name):
                 break
 
             gene_name = data[2]
-
+        
             if gene_name == CONFIG["NEGATIVE_CNTRL"] and data[9] != CONFIG["UNDETERMINED"]:
-                raise ValueError (f"Negative control issue in file: {file_name}, Ct is {data[9]}")
+                ls_problems.append(f"In file: {file_name}, Ct is {data[9]}")
+
+        if ls_problems:
+            ls_problems = "\n".join(ls_problems)
+            raise ValueError(f"{ls_problems}")
 
     return    
 
-def check_technical_rep(file_name, names_json):
-     
+def check_technical_rep_for_rep(file_name, names_json):
+
     with open(file_name, "r") as file:
+
+            rep_problems = []
+
+            lines = file.read().splitlines()
+
+            Ct_table = {}
+
+            for line in lines[8:]:
+                data = line.split(",")
+    
+                if not data[0]:
+                    break
+
+                sample_name = data[1]
+                gene_name = data[2]
+
+                samples = {}
+                for key in list(names_json["Sample"].keys()):
+                    for value in names_json["Sample"][key]:
+                        samples[value] = key
+                             
+                if sample_name in samples.keys():
+                    sample_name = samples[sample_name]
+                    if sample_name not in Ct_table:
+                        Ct_table[sample_name] = {}
+                        
+                    analysed_genes = set(names_json["Genes"]) | {CONFIG["HOUSEKEEPING_GENE"]}
+                    if gene_name in analysed_genes and gene_name not in Ct_table[sample_name]:
+                        Ct_table[sample_name][gene_name] = []       
+                    if gene_name in analysed_genes and data[9] != CONFIG["UNDETERMINED"]:
+                        Ct = Decimal(data[9])
+                        Ct_table[sample_name][gene_name].append(Ct) 
+                    
+            for sample in Ct_table:
+                 for gene in Ct_table[sample]:
+                      if len(Ct_table[sample][gene]) < 2:
+                           rep_problems.append(f"In file: {file_name}, sample: {sample}, gene: {gene}, values: {Ct_table[sample][gene]}")
+                           
+    if rep_problems:
+        rep_problems = "\n".join(rep_problems)
+        raise ValueError (f"{rep_problems}")
+                                     
+    return
+
+def check_technical_rep_for_sd(file_name, names_json):
+
+    with open(file_name, "r") as file:
+
+            sd_problems = []
+
             lines = file.read().splitlines()
 
             sd_table = {}
@@ -59,7 +115,6 @@ def check_technical_rep(file_name, names_json):
                 for key in list(names_json["Sample"].keys()):
                     for value in names_json["Sample"][key]:
                         samples[value] = key
-                                #
                              
                 if sample_name in samples.keys():
                     sample_name = samples[sample_name]
@@ -81,16 +136,15 @@ def check_technical_rep(file_name, names_json):
                 for genes in sd_table[sample]:
                     sd = sd_table[sample][genes]
                     threshold = Decimal(CONFIG["TECHNICAL_THRESHOLD"])
-                    if sd > threshold :    
-                        raise ValueError(f"Ct SD > {threshold} issue in file: {file_name}, sample: {sample}, gene: {genes}, Ct SD is {sd}, values: {Ct_table[sample][genes]}")
-            for sample in Ct_table:
-                 for gene in Ct_table[sample]:
-                      if len(Ct_table[sample][gene]) < 2:
-                           raise ValueError(f"Less than 2 of technical replicates issue in file: {file_name}, sample: {sample}, gene: {genes}, values: {Ct_table[sample][genes]}")
-                        
-    return
-                         
+                    if sd > threshold :
+                        sd_problems.append(f"In file: {file_name}, sample: {sample}, gene: {genes}, Ct SD is {sd}, values: {Ct_table[sample][genes]}")   
+                              
+    if sd_problems:
+        sd_problems = "\n".join(sd_problems)
+        raise ValueError (f"{sd_problems}")
                      
+    return
+                                          
 def make_mean_table_of_file(file_name, names_json):
 
     """Creates a dictionary where each sample has its own dictionary where gene names are keys and mean Ct value is the value"""
@@ -194,23 +248,50 @@ def make_deldelCt_summary(paths_json, names_json, summary):
                         for sample in list(deldel_Ct_table_of_file.keys()):
                             for gene in list(deldel_Ct_table_of_file[sample].keys()):
                                 summary[experiment][sample][gene][rep] = deldel_Ct_table_of_file[sample][gene]
-    return combined_deldelCt_table
+    return summary
 
-def make_deldel_Ct_values_for_fc(blank_summary):
+def make_deldel_Ct_values_for_fc(summary):
     deldel_Ct_values_for_fc = {}
-    for experiment in blank_summary:
+    for experiment in summary:
             deldel_Ct_values_for_fc[experiment] = {}
-            for sample in blank_summary[experiment]:
+            for sample in summary[experiment]:
                 deldel_Ct_values_for_fc[experiment][sample] = {}
-                for gene, reps in blank_summary[experiment][sample].items():
+                for gene, reps in summary[experiment][sample].items():   
                     sd = stats.stdev(list(reps.values()))
-                    if sd < 0.9:
+                    if sd < float(CONFIG["BIOLOGICAL_THRESHOLD"]) and len(reps) >= 3:
                         mean_value = sum(reps.values()) / len(reps)
                         deldel_Ct_values_for_fc[experiment][sample][gene] = {}
                         deldel_Ct_values_for_fc[experiment][sample][gene]["mean_value"] = mean_value
                         deldel_Ct_values_for_fc[experiment][sample][gene]["upper_error_bar"] = mean_value - sd
                         deldel_Ct_values_for_fc[experiment][sample][gene]["lower_error_bar"] = mean_value + sd
+
     return deldel_Ct_values_for_fc
+
+def check_biological_replicates_for_nr(summary):
+    nr_problems = []
+    for experiment in summary:
+            for sample in summary[experiment]:
+                for gene, reps in summary[experiment][sample].items():
+                    if len(reps) < 3:
+                        nr_problems.append(f"In sample: {sample}, gene: {gene}")                    
+    if nr_problems: 
+        nr_problems = "\n".join(nr_problems)              
+        raise ValueError (f"{nr_problems}")
+    return
+
+def check_biological_replicates_for_sd(summary):
+    sd_problems = []
+    for experiment in summary:
+            for sample in summary[experiment]:
+                for gene, reps in summary[experiment][sample].items():
+                    sd = stats.stdev(list(reps.values()))
+                    if sd > float(CONFIG["BIOLOGICAL_THRESHOLD"]):
+                         sd_problems.append(f"In sample: {sample}, gene: {gene} SD is {f"{sd:.6g}"}, values: {reps}")                  
+    if sd_problems:
+        sd_problems = "\n".join(sd_problems)
+        raise ValueError(f"{sd_problems}")
+    return
+
 
 def make_fc_values(deldel_Ct_values_for_fc):
     fc_values = {}
@@ -221,40 +302,69 @@ def make_fc_values(deldel_Ct_values_for_fc):
             for gene in deldel_Ct_values_for_fc[experiment][sample]:
                 fc_values[experiment][sample][gene] = {}
                 for value_name, value in deldel_Ct_values_for_fc[experiment][sample][gene].items():
-                    fc_values[experiment][sample][gene][value_name] = pow(2, -deldel_Ct_values_for_fc[experiment][sample][gene][value_name])
+                    fc_value = pow(2, -deldel_Ct_values_for_fc[experiment][sample][gene][value_name])
+                    fc_values[experiment][sample][gene][value_name] = float(f"{fc_value:.6g}")
+
     return fc_values
 
-def visualise(fc_values):
+def visualise(fc_values_filename):
+
+    try:
+        with open(fc_values_filename, "r") as file:
+            fc_values = json.load(file)
+    except FileNotFoundError:
+            print(f"File {fc_values_filename} not found", file = sys.stderr)
+            sys.exit(1)
+    except json.JSONDecodeError as e:
+            print(f"Error while decoding JSON in file {fc_values_filename}: {e}", file = sys.stderr)
+            sys.exit(1)
+    except OSError as e:
+            print(f"Unable to read file {fc_values_filename}: {e}", file = sys.stderr)
+            sys.exit(1)
     for experiment in fc_values: 
         fig, ax = plt.subplots()
         for sample in fc_values[experiment]:
             genes = []
-            bar_h = []
+            mean_values = []
             upper = []
             lower = []
      
             for gene, values in fc_values[experiment][sample].items():
                 genes.append(gene)
-                bar_h.append(float(values["mean_value"]))
+                mean_values.append(float(values["mean_value"]))
                 upper.append(float(values["mean_value"] - values["lower_error_bar"]))
                 lower.append(float(values["upper_error_bar"] - values["mean_value"]))
-                print(upper, lower)
      
                 x = list(range(len(genes)))
                 
-                ax.bar(x, bar_h, yerr = [lower, upper], capsize = 5)
+                ax.errorbar(
+                    x,
+                    mean_values, 
+                    yerr = [lower, upper],
+                    fmt = "o",
+                    capsize = 5,
+                    markerfacecolor = CONFIG["DOT_COLOR"],
+                    markeredgecolor = CONFIG["DOT_COLOR"],
+                    ecolor = CONFIG["ERROR_BAR_COLOR"])
 
                 ax.set_xticks(x)
                 ax.set_xticklabels(genes, rotation = 50)
-                ax.set_ylabel('Fold change, rel uni')
-     
-     
-                plt.show()
-    return
+                ax.set_ylabel('Fold change, relative units')
+
+    return fig
 
 def save_fc_values_for_visuals(fc_values, experiment):
-    
-     with open(f"../data/processed/{experiment}_fc_values", 'w') as file:
+
+    file_name = f"../data/processed/{experiment}_fc_values.json"
+    with open(file_name, 'w') as file:
           json.dump(fc_values, file, default=str)
-     
-     
+    
+    return file_name
+
+def save_graph(graph, experiment):
+
+    graph.tight_layout()
+    filename = f"../results/{experiment}_graph"
+    graph.savefig(f"{filename}.png", dpi = 300)
+
+    return filename

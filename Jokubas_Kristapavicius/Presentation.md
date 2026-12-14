@@ -1,31 +1,63 @@
 ---
 marp: true
-title: Statistical Approach to Comparing Mediums 
+title: Statistical Approach to Comparing Mediums
+theme: default
+size: 16:9
+paginate: true
+math: mathjax
+style: |
+  section {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 24px;
+    padding: 40px 55px;
+    justify-content: flex-start;
+  }
+  h1 { font-size: 1.65em; color: #1e293b; margin-bottom: 0.4em; }
+  h2 { font-size: 1.3em; color: #1e293b; margin-bottom: 0.35em; }
+  h3 { font-size: 1.05em; color: #475569; margin-bottom: 0.3em; }
+  table {
+    font-size: 0.62em;
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th, td {
+    padding: 6px 10px;
+  }
+  img[alt~="center"] {
+    display: block;
+    margin: 0 auto;
+  }
+
 --- 
 # About / Hypothesis
 This particular project attempts to quantify one medium's influence on the other.
-For example: Can digital photo one takes almost every day incluence their paintings?
+For example: Can digital photo one takes almost every day influence their paintings?
 - **Choose criteria**: Colour
-- **Hypothesis**: The colours captured on photographic medium influences the colours of other medium 
+- **Hypothesis**: The colours captured on photographic medium influences the colours of other medium.
+
 Investigated Categories:
+---
 - Digital Photography (phone, DSLR, etc)
 - Film (analogue photography, SLR and so on)
 - Collage (analogue photoshop)
 ---
 ## Quantify Colour 
 Colour can be simply treated as a vector $\vec{r}_{RGB} = \left(R,G,B\right)$
-Picture is esential composed of vectors $\vec{p} = \left[\vec{r}_{xy},\vec{r}_{RGB}\right]$.
-1. Flatten the picture
-2. K-cluster to find 3 dominant colours (TSNE library in python)
+Picture is essential composed of vectors $\vec{p} = \left[\vec{r}_{xy},\vec{r}_{RGB}\right]$.
+- Dominant colours
+    1. Flatten the picture
+    2. K-cluster to find 3 dominant colours (TSNE library in python)
+- Palette spread
+    1. Find dominant colours in the picture
+    2. Compute the average $\mathrm{\Delta E}$ 
 ---
 ![**Left**](Results/Showcase_Pairs/Dominant_Colour_Example_2.png)
 ---
 ## Quantify Difference Between Pictures
-Distance between colours is essential vectorial distance $\left| \vec{r}_{1,RGB} - \vec{r}_{2,RGB}\right| $
+Distance between colours is essentially vectorial distance $\left| \vec{r}_{1,RGB} - \vec{r}_{2,RGB}\right| $
 **Criteria**
-- Picture's internal pallete spread --> Compare such internal spreads between the pictures
+- Picture's internal palette spread --> Compare such internal spreads between the pictures
 - Matching and comparing closest (in terms of distance $\Delta E$) 3 dominant colours between the picture and then producing $\Delta \bar{E}$ between the pictures.
-ADD SHORT CODE EXPLANATION??
 ---
 ![](Results/Showcase_Pairs/Pallete_Variance_Example_1.png)
 ![](Results/Showcase_Pairs/Pallete_Variance_Example_0.png)
@@ -37,15 +69,15 @@ ADD SHORT CODE EXPLANATION??
 ## Method for Statistics
 Using pandas `pd.merge_asof(target, ref, direction, tolerance)` to compared mediums.
 - Dates do no coincide
-- direction: Backwards compares target data point with previous data points in reference
-- direction: Nearest compares target data point with nearest data points in reference
+- direction: Backwards compares target data point with previous data point in reference
+- direction: Nearest compares target data point with nearest data point in reference
 - tolerance: largest time interval allowed to compare
+---
 ## Results (Ugly Table)
-
 <!-- RESULTS_START -->
 ### Method: `backward`
 
-| Comparison         |   Tolerance (days) | $\Delta E$ mean        | Shuffled $\Delta E$ mean   | Delta_Pallete Spread mean   | Shuffled pallete variance mean   |
+| Comparison         |   Tolerance (days) | $\Delta E$ mean        | Shuffled $\Delta E$ mean   | Delta_Pallete Spread mean   | Shuffled palette variance mean   |
 |:-------------------|-------------------:|:-----------------------|:---------------------------|:----------------------------|:---------------------------------|
 | Film vs Digital    |                 10 | 23.3828 $\pm$ 0.481886 | 27.1384 $\pm$ 2.05846      | 4.54997 $\pm$ 0.171173      | 5.43343 $\pm$ 0.610397           |
 | Film vs Digital    |                 30 | 23.7993 $\pm$ 0.384867 | 27.0977 $\pm$ 3.00438      | 4.71125 $\pm$ 0.142143      | 5.47864 $\pm$ 0.864572           |
@@ -56,10 +88,10 @@ Using pandas `pd.merge_asof(target, ref, direction, tolerance)` to compared medi
 | Collage vs Film    |                 10 | 20.3524 $\pm$ 0.752833 | 23.5108 $\pm$ 3.36606      | 5.47738 $\pm$ 0.36387       | 4.40102 $\pm$ 1.20297            |
 | Collage vs Film    |                 30 | 20.5912 $\pm$ 0.77283  | 23.6618 $\pm$ 3.31762      | 5.44526 $\pm$ 0.357906      | 4.49058 $\pm$ 1.26896            |
 | Collage vs Film    |                 60 | 21.8039 $\pm$ 0.708222 | 23.5319 $\pm$ 2.82519      | 5.18906 $\pm$ 0.315703      | 4.35894 $\pm$ 1.00836            |
-
+---
 ### Method: `nearest`
 
-| Comparison         |   Tolerance (days) | $\Delta E$ mean        | Shuffled $\Delta E$ mean   | Delta_Pallete Spread mean   | Shuffled pallete variance mean   |
+| Comparison         |   Tolerance (days) | $\Delta E$ mean        | Shuffled $\Delta E$ mean   | Delta_Pallete Spread mean   | Shuffled palette variance mean   |
 |:-------------------|-------------------:|:-----------------------|:---------------------------|:----------------------------|:---------------------------------|
 | Film vs Digital    |                 10 | 22.6552 $\pm$ 0.423373 | 27.1178 $\pm$ 2.09142      | 4.19836 $\pm$ 0.138557      | 5.45595 $\pm$ 0.617649           |
 | Film vs Digital    |                 30 | 25.6499 $\pm$ 0.476916 | 27.1211 $\pm$ 2.79756      | 4.54423 $\pm$ 0.126683      | 5.45987 $\pm$ 0.880969           |
@@ -82,11 +114,32 @@ Using pandas `pd.merge_asof(target, ref, direction, tolerance)` to compared medi
 `tolerance = 10` Film vs Digital
 ![](./Results/Plots/Film_vs_Digital_tolerance_10_days.png)
 ---
-`tolerance = 30` Film vs Digital
-![](./Results/Plots/Film_vs_Digital_tolerance_30_days.png)
----
-`tolerance = 60` Film vs Digital
-![](./Results/Plots/Film_vs_Digital_tolerance_60_days.png)
+## Monte Carlo Approach
+Figure out whether the temporal relationship even exists
+1. Picture has 3 params: Data, dominant colours, palette spread
+2. Attach the pair of dominant colours and palette spread to another date (on large scale, randomly)
+3. Run the analysis again and calculate the received mean ($\mathrm{\Delta E}$ and $\mathrm{Palette\space spread}$)
+4. Repeat 2. -> 3. 1000 times
+5. Calculate the mean of means 
+
+If original mean deviates significantly from the mean of means --> the original data arrangement is special i.e suggests relationship
+
 ---
 ## Results(Monte Carlo Graphs)
-![](./Results/Plots/Tolerance_variable_Collage_vs_Digital.png)
+![](./Results/Plots/Monte_Carlo_Collage_vs_Digital_tolerance_10_days.png)
+
+---
+![](Results/Plots/Monte_Carlo_Collage_vs_Film_tolerance_10_days.png)
+
+---
+
+![](Results/Plots/Monte_Carlo_Film_vs_Digital_tolerance_10_days.png)
+
+---
+# Conclusion
+- Inconclusive for `Collage vs _` due to the method
+- Film and Digital has temporal relationship but not necessarily for one "inspires" the other 
+
+---
+# Possible (if i would continue) methods
+![](Results/Plots/UMAP_Perspective.png)

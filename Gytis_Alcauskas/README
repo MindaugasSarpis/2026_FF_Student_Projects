@@ -29,4 +29,3 @@ The run reproduces every committed result exactly; all settings are in `settings
 | Measured order of accuracy (leapfrog / RK4 / Yoshida-4) | 2.00 / 4.46 / 4.00 |
 
 Figures are in `results/figures/`, tables in `results/tables/`.
-

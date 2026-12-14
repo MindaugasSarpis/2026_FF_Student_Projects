@@ -23,8 +23,10 @@ rebuild.sh FILE1 FILE2
 
 To analyse example data:
 
+From 2026_FF_Student_Projects/Morta_Beniulyte folder run
+
 ```bash
-rebuild.sh paths_file.json names.json
+./rebuild.sh paths_file.json names.json
 ```
 
 If terminal says 'Permission denied', run

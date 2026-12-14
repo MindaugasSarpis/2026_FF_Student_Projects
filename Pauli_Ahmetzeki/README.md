@@ -396,6 +396,17 @@ principal findings, limitations and reproducibility.
 - [Scientific report (PDF)](report.pdf)
 - [Editable report (Word)](report.docx)
 
+### Scientific Presentation
+
+The scientific presentation summarises the research
+question, data sources, computational workflow,
+statistical methodology, findings, limitations
+and reproducibility verification.
+
+- [PowerPoint presentation](presentation.pptx)
+- [PDF presentation](presentation.pdf)
+- [Speaking transcript](presentation_speaker_notes.md)
+
 ## 9. Remaining Work
 
 The technical and scientific development of the project
@@ -409,7 +420,6 @@ been completed.
 
 Remaining submission activities:
 
-- Presentation preparation.
 - Short project video.
 - Final pull request review and submission.
 

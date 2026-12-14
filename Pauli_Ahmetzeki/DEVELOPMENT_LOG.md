@@ -16986,3 +16986,94 @@ Remaining activities:
 - Day 13: Final submission.
 
 ---
+
+## Day 11 — Scientific Presentation
+
+### 11.1 Presentation Objectives
+
+The presentation was prepared to communicate both
+the scientific findings and the computational
+methodology developed throughout the project.
+
+No specific presentation duration was specified
+by the lecturer.
+
+An approximately 8–10 minute presentation was
+selected as a practical academic format.
+
+### 11.2 Presentation Design
+
+Formatting decisions:
+
+- Twelve presentation slides.
+- 16:9 widescreen format.
+- Times New Roman typography.
+- White backgrounds.
+- Restrained blue and orange scientific accents.
+- Original project figures.
+- Embedded speaker notes.
+
+### 11.3 Presentation Structure
+
+1. Introduction.
+2. Public health motivation.
+3. Research question and exposures.
+4. Official sources and sample coverage.
+5. Python workflow and data preparation.
+6. Descriptive findings.
+7. Statistical methodology.
+8. Primary research result.
+9. Secondary research results.
+10. Sensitivity and supplementary analyses.
+11. Reproducibility and technical verification.
+12. Conclusion and limitations.
+
+### 11.4 Scientific Figure Selection
+
+The presentation incorporates existing project
+figures representing country notification rates,
+the primary exposure scatterplot and the
+correlation estimates with confidence intervals.
+
+The original analytical results were not modified.
+
+### 11.5 Presentation Generation
+
+The presentation was generated with assistance
+from ChatGPT using python-pptx.
+
+The PowerPoint file was exported to PDF using
+LibreOffice.
+
+The PDF page count was verified as twelve.
+
+Generated deliverables:
+
+- presentation.pptx
+- presentation.pdf
+- presentation_speaker_notes.md
+
+The speaking transcript includes preparation
+for potential scientific and technical questions.
+
+### 11.6 Scientific Interpretation
+
+The presentation distinguishes reported
+notification rates from true infection incidence.
+
+The primary association is presented as
+statistically non-significant rather than
+evidence that no association exists.
+
+Secondary associations are exploratory and
+cannot establish independent or causal effects.
+
+The original statistical methodology, raw
+datasets and analytical outputs remain unchanged.
+
+### 11.7 Remaining Activities
+
+- Day 12: Short demonstration video.
+- Day 13: Final submission.
+
+---

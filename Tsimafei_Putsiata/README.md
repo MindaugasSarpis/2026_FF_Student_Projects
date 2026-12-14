@@ -1,6 +1,6 @@
-# Wordle Answer Research
+# Wordle Lab
 
-This project compares deterministic Wordle guessing strategies by simulating each one against the same list of possible solutions.
+Wordle Lab compares four deterministic Wordle guessing strategies, explores opening-word and solution-letter data, and rates a user’s own opener in a single-file interactive web app.
 
 ## Word list
 
@@ -8,22 +8,24 @@ The source lists are `data/raw/valid_guesses.csv` and `data/raw/valid_solutions.
 
 ## Setup
 
-Requires Python 3 and pandas. From the project directory, install the dependency with:
+The generated app needs no installation: open `index.html` in a browser. To rebuild the analysis data, the Python processing scripts require Python 3 and pandas:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-## Run
+## Regenerate
 
-From the project directory, run:
+To rebuild all data and generate the app from the project directory, run:
 
 ```bash
 python scripts/sort.py
 python scripts/letter_position_statistics.py
 python scripts/compare_opening_strategies.py
-python scripts/create_visual_deck.py
+python scripts/create_wordle_lab.py
 ```
+
+Open the generated `index.html` directly in a browser. The app is a self-contained HTML file with inline CSS and JavaScript; Google Fonts are its only external resources. Its five hash-routed views are Overview, Results, Openers, Letters, and Rate a word. Navigation history, theme switching, keyboard navigation, and responsive layouts are supported.
 
 The preparation script (`scripts/sort.py`) validates both source lists and creates `data/processed/valid_solutions_by_position.csv` from the possible solutions:
 
@@ -46,13 +48,12 @@ After each guess, duplicate-aware green/yellow/gray feedback filters the remaini
 
 `data/processed/multi_turn_simulation.csv` contains the per-answer paths for the OATER letter-frequency strategy. `data/processed/strategy_comparison.csv` contains aggregate results for all four strategies. `data/processed/strategy_comparison_paths.csv` contains per-answer paths for every strategy. The app reports solve rate and average guesses per answer. The latter includes every solution; a game that reaches the six-guess limit unsolved counts as six guesses.
 
-The app generator combines solution-list letter statistics, opening-guess rankings, and multi-turn strategy comparisons into `results/letter_position_visual_deck.html`. Open the HTML file in a browser and scroll through the analysis. In the solution-letter section, select a position tile to open its full frequency summary and chart.
-
-The final app section includes a centered five-letter guess rater. It scores a word by its average number of distinct letters present in a possible solution, normalized against the highest-scoring letter combination; OATER, ORATE, and ROATE each receive 100. It also reports how many solutions contain at least one of the guessed letters and gives a brief qualitative assessment. This is a relative letter-coverage score for opening guesses, not a win probability or a measure of a complete adaptive strategy. Only words in the supplied guess or solution lists can be rated.
+The Wordle Lab generator combines the solution list, letter-position statistics, opening rankings, and strategy comparison outputs into the root-level `index.html`. The rater compares a guess’s average distinct letters found per answer to the top score of 1.7892; OATER, ORATE, and ROATE receive 100. It also reports answer coverage and a short assessment. This relative opener score is not a win probability or a measure of a complete adaptive strategy.
 
 ## Project structure
 
 ```text
+index.html
 data/
 ├── processed/
 │   ├── letter_position_statistics.csv
@@ -65,11 +66,9 @@ data/
     ├── valid_guesses.csv
     ├── valid_solutions.csv
     └── words.csv (legacy, unused)
-results/
-├── letter_position_visual_deck.html
 scripts/
 ├── compare_opening_strategies.py
-├── create_visual_deck.py
+├── create_wordle_lab.py
 ├── letter_position_statistics.py
 ├── sort.py
 └── word_lists.py

@@ -1,13 +1,12 @@
 import pandas as pd
 import streamlit as st
 import matplotlib.pyplot as plt
-from data_loader import get_sheet_names, load_data
+from src.data_loader import get_sheet_names, load_data
 from io import BytesIO
-import data_processing
-from plotting import papieskim
-from data_processing import unit_groups, convert_units, converted_axis_label
-from antiprocrastination import video_player
-from curve_fitting import linear_fit
+from src.plotting import papieskim
+from src.data_processing import unit_groups, convert_units, converted_axis_label
+from src.antiprocrastination import video_player
+from src.curve_fitting import linear_fit
 
 st.title("Laboratory data analyzer")
 video_player()

@@ -33,7 +33,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Open the local address printed by Streamlit. Use `sample_data.xlsx` to try the application immediately: select the `Measurements` worksheet and plot `Current (mA)` against `Voltage (V)`.
+Open the local address printed by Streamlit. Use `assets/sample_data.xlsx` to try the application immediately: select the `Measurements` worksheet and plot `Current (mA)` against `Voltage (V)`.
 
 There is a feature were the app opens a YouTube video in a new browser tab after 10 minutes of use, which will result in Benson from "the regular show" will yell at you to get back to work.
 
@@ -42,7 +42,7 @@ There is a feature were the app opens a YouTube video in a new browser tab after
 
 The application shows the selected data and a fitted plot with the linear equation and fit statistics.
 
-![Example laboratory plot](example_plot.png)
+![Example laboratory plot](assets/example_plot.png)
 
 
 

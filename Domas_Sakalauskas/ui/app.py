@@ -1,7 +1,6 @@
 """Football Analysis Hub - demo dashboard.
 
 Run from the project root:   python -m streamlit run ui/app.py
-(or double-click run.command on Mac / run.bat on Windows)
 
 Reads only the small tables in data/processed/ that import_game.py creates.
 All numbers are calculated on the fly in hub_tables.py; this file only draws the pages.
@@ -18,6 +17,7 @@ import streamlit as st
 from streamlit.errors import StreamlitAPIException
 
 import hub_tables as ht
+from opposition_page import page_opposition
 
 from visuals import discover
 from visuals import theme as vtheme
@@ -261,12 +261,15 @@ def page_visuals():
 # ----------------------------------------------------------------------------- main
 def main() -> None:
     st.sidebar.title("Football Analysis Hub")
-    page = st.sidebar.radio("Tool", ["Overview", "Team stats", "Player stats", "Visuals"])
+    page = st.sidebar.radio("Tool", ["Overview", "Team stats", "Player stats", "Visuals", "Opposition"])
     if st.sidebar.button("Open data folder"):
         open_folder(PROC)
     st.sidebar.divider()
 
     matches = load("matches")
+    if page == "Opposition":
+        page_opposition(PROC, ht.prepare_matches(matches) if not matches.empty else matches)
+        return
     if matches.empty:
         st.title("Football Analysis Hub")
         st.info("No games imported yet. Import one with:  python scripts/import_game.py path/to/game.json")

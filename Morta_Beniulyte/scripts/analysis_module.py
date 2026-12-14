@@ -381,7 +381,7 @@ def save_log(errors, experiment):
 
 def print_and_save(error_message, errors):
     print(error_message, file = sys.stderr)
-    ansi_escape = re.compile(r"\x1b\[[0-9;]*m")
+    ansi_escape = re.compile(r"\x1b\[0-9;]*m")
     clean_error_message = ansi_escape.sub("", error_message)
     errors.append(clean_error_message)
     return

@@ -55,6 +55,7 @@ if [ ! -d ".venv" ] && [ ! -d "venv" ]; then
     NEW_VENV=true
 fi
 
+VENV_DIR=""
 if [ -f ".venv/bin/activate" ]; then
     source .venv/bin/activate
     VENV_DIR=".venv"
@@ -67,6 +68,9 @@ elif [ -f "venv/bin/activate" ]; then
 elif [ -f "venv/Scripts/activate" ]; then
     source venv/Scripts/activate
     VENV_DIR="venv"
+else
+    echo "Error: Virtual environment folder exists, but no activation script was found." >&2
+    exit 1
 fi
 
 STAMP_FILE="$VENV_DIR/.deps_installed"

@@ -41,7 +41,7 @@ amino_acids:
       threads: null            #null = use global_resources.default_threads
   
     tree:
-      enabled: true
+      enabled: false
       iqtree:
         model: "MFP"              #MFP- ModelFinder Plus; can be fixed model e.g. LG+G4
         bootstrap: 1000           #ultrafast bootstrap replicates (-B); 0 = disabled
@@ -58,7 +58,7 @@ structures:
     threads: null               # null = use global_resources.default_threads
   
   tree_3di:
-    enabled: true
+    enabled: false
     iqtree:
       matrix_file: "Q.3Di.AF"   # or null, if it is the only file in data/substitution_matrix
       bootstrap: 1000
@@ -66,3 +66,22 @@ structures:
       seed: 1
       extra_args: ""
       threads: null
+
+  replicate_variance:
+    enabled: true
+    # Regex that is stripped from a filename to get the protein name,
+    # so files sharing the same protein name are treated as replicates.
+    # e.g. "proteinA_model_0.cif" and "proteinA_model_1.cif" -> "proteinA"
+    replicate_pattern: "_(model|seed|rep)_?\\d+$"
+    columns: 3
+
+  all_vs_all_variance:
+    enabled: true
+    min_occupancy: 0.2        # columns with fewer residues (fraction of structures) get no entropy
+    smooth_window: 20         # width of the smoothed entropy line, in alignment positions
+    entropy_norm: alphabet    # alphabet: H / log2(20)   |   column: H / log2(residues in the column)
+
+report:
+  enabled: true
+  title: "Phylogenetic QC report"
+  figure_dpi: 500

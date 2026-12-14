@@ -23,11 +23,11 @@ for arg in "$@"; do
             MOCK_REBUILD=true
             ;;
         --help|-h)
-            echo "Usage: ./Scripts/rebuild.sh [--full] [--install]"
+            echo "Usage: ./Scripts/rebuild.sh [--full] [--mock] [--install]"
             echo "  (default)      Create .venv if missing, install deps if needed, and run analysis on $PKL_PATH"
             echo "  --full, -f     Re-extract EXIF & dominant colours from raw images before running analysis"
             echo "  --install, -i  Force re-installation of packages from $REQ_FILE"
-            echo " --mock, -m      Uses Mock data to do full rebuild"
+            echo "  --mock, -m     Uses Mock data to do full rebuild"
             exit 0
             ;;
         *)
@@ -51,7 +51,11 @@ fi
 NEW_VENV=false
 if [ ! -d ".venv" ] && [ ! -d "venv" ]; then
     echo "[0/2] No virtual environment found. Creating .venv..."
-    "$SYS_PYTHON" -m venv .venv
+    if ! "$SYS_PYTHON" -m venv .venv; then
+        rm -rf .venv
+        echo "Error: Failed to create .venv (on Debian/Ubuntu, install python3-venv)." >&2
+        exit 1
+    fi
     NEW_VENV=true
 fi
 
@@ -69,7 +73,7 @@ elif [ -f "venv/Scripts/activate" ]; then
     source venv/Scripts/activate
     VENV_DIR="venv"
 else
-    echo "Error: Virtual environment folder exists, but no activation script was found." >&2
+    echo "Error: Virtual environment folder exists, but no activation script was found. Remove .venv and re-run." >&2
     exit 1
 fi
 
@@ -95,7 +99,6 @@ if [ "$FULL_REBUILD" = true ]; then
 elif [ "$MOCK_REBUILD" = true ]; then
     echo "[1/2] Mock rebuild: NOT wiping data and extracting from MOCK raw images(NOTE:All data generated has enging {*MOCK*})..."
     python ./Scripts/Raw_Image_Analysis_MOCK.py
-
 else
     echo "[1/2] Fast rebuild: skipping raw image extraction (using cached .pkl)..."
     if [ ! -f "$PKL_PATH" ]; then
@@ -109,7 +112,6 @@ echo "[2/2] Running statistical analysis, Monte Carlo simulations, and updating 
 if [ "$MOCK_REBUILD" = true ]; then
     echo "MOCK MODE DATA ANALYSIS"
     python ./Scripts/Processed_Data_Analysis_MOCK.py
-
 else
     python ./Scripts/Processed_Data_Analysis.py
 fi

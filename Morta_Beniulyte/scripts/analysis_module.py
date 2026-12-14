@@ -355,7 +355,7 @@ def visualise(fc_values_filename):
 
 def save_fc_values_for_visuals(fc_values, experiment):
 
-    file_name = f"../data/processed/{experiment}_fc_values.json"
+    file_name = f"data/processed/{experiment}_fc_values.json"
     with open(file_name, 'w') as file:
           json.dump(fc_values, file, default=str)
     
@@ -364,7 +364,7 @@ def save_fc_values_for_visuals(fc_values, experiment):
 def save_graph(graph, experiment):
 
     graph.tight_layout()
-    filename = f"../results/{experiment}_graph"
+    filename = f"results/{experiment}_graph"
     graph.savefig(f"{filename}.png", dpi = 300)
 
     return filename

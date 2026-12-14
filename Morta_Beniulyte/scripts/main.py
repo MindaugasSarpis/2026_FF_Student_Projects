@@ -17,17 +17,18 @@ paths_json = pcr.load_json(args.paths)
 names_json = pcr.load_json(args.names)
 
 experiment = list(paths_json.keys())[0]
-for rep in list(paths_json[experiment].keys()):
 
-        had_negative_cntrl_errors = False
-        had_technical_threshold_errors = False
-        had_less_technical_replicates_than_2 = False
+had_negative_cntrl_errors = False
+had_technical_threshold_errors = False
+had_less_technical_replicates_than_2 = False
+
+for rep in list(paths_json[experiment].keys()):
                 
         for file in (paths_json[experiment][rep]):
                 try:    
                     pcr.check_negative_cntrl(file)    
                 except ValueError as e:
-                        print(f"{CONFIG["ERROR_COLOR"]}!Issue: Negative control issue\n{CONFIG["RENEW_COLOR"]} {e}", file = sys.stderr)
+                        print(f"{CONFIG["ERROR_COLOR"]}!Issue: Negative control issue\n{CONFIG["RENEW_COLOR"]}{e}", file = sys.stderr)
                         had_negative_cntrl_errors = True
                 try:
                     pcr.check_technical_rep_for_rep(file, names_json)
@@ -44,10 +45,10 @@ if not had_negative_cntrl_errors:
         print(f"{CONFIG["NO_ERROR_COLOR"]}No negative control issues{CONFIG["RENEW_COLOR"]}")
 
 if not had_technical_threshold_errors:
-       print(f"{CONFIG["NO_ERROR_COLOR"]}No technical replicates SD issues{CONFIG["RENEW_COLOR"]}")
+        print(f"{CONFIG["NO_ERROR_COLOR"]}No technical replicates SD issues{CONFIG["RENEW_COLOR"]}")
 
 if not had_less_technical_replicates_than_2:
-       print(f"{CONFIG["NO_ERROR_COLOR"]}No missing technical replicates issues{CONFIG["RENEW_COLOR"]}")
+        print(f"{CONFIG["NO_ERROR_COLOR"]}No missing technical replicates issues{CONFIG["RENEW_COLOR"]}")
 
 answer = input("Do you want to use the data for analysis? [y/n]\n").strip().lower()  
 if answer in ("y", "yes"):
@@ -64,7 +65,7 @@ if answer in ("y", "yes"):
         try: 
                 pcr.check_biological_replicates_for_sd(combined_deldelCt_table)
         except ValueError as e:
-                print(f"{CONFIG["ERROR_COLOR"]}!Issue: biological replicates SD > CONFIG{["BIOLOGICAL_THRESHOLD"]}\n{CONFIG["RENEW_COLOR"]}{e}", file = sys.stderr)
+                print(f"{CONFIG["ERROR_COLOR"]}!Issue: biological replicates SD > {CONFIG["BIOLOGICAL_THRESHOLD"]}\n{CONFIG["RENEW_COLOR"]}{e}", file = sys.stderr)
                        
                 answer = input("Do you want to make a Fold_Change_table? If there are issues of missing biological replicates or their SD, the genes will be skipped. [y/n]\n").strip().lower()  
                 if answer in ("y", "yes"):

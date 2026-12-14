@@ -1,0 +1,27 @@
+{
+  "delay_s": {
+    "n": 3033668,
+    "mean": 136.8,
+    "sd": 271.006,
+    "median": 53.0,
+    "p12_5": -41.0,
+    "p87_5": 341.0,
+    "mid75_mean": 150.0,
+    "mid75_sd": 166.044,
+    "skewness": 2.87,
+    "excess_kurtosis": 10.05
+  },
+  "gap_ratio": {
+    "n": 2549831,
+    "mean": 0.987,
+    "sd": 0.38,
+    "median": 0.984,
+    "p12_5": 0.66,
+    "p87_5": 1.26,
+    "mid75_mean": 0.96,
+    "mid75_sd": 0.261,
+    "skewness": 1.13,
+    "excess_kurtosis": 4.92
+  },
+  "gap_ratio_readings_removed_above_max": 46784
+}

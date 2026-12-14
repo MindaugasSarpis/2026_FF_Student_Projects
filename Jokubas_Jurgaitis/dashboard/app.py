@@ -3,6 +3,9 @@
 Run from the Jokubas_Jurgaitis folder:
     streamlit run dashboard/app.py
 
+Online, it runs on Streamlit Community Cloud, which installs the packages in
+dashboard/requirements.txt and reads the committed results/ (see README).
+
 Tab "Live now" downloads the live feed every 30 s.
 The other tabs show the analysis of the collected days, read from results/
 (rebuild them with `bash rebuild.sh`).
@@ -22,7 +25,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 from clean import parse_feed  # noqa: E402
-from common import CONFIG, PROCESSED, RESULTS, route_label, sortable  # noqa: E402
+from common import CONFIG, RESULTS, route_label, sortable  # noqa: E402
 
 BLUE, ORANGE, GREY, RED = "#257de0", "#f47230", "#9c9c9c", "#d03b3b"
 TYPE_COLOURS = {"bus": BLUE, "trolleybus": ORANGE}
@@ -266,7 +269,9 @@ timetabled gap were left out of the bunching analysis.""")
 
 
 st.title("🚌 Vilnius public transport")
-if not (RESULTS / "punctuality_overall.csv").exists() or not (PROCESSED / "positions.csv.gz").exists():
+# The tabs only need the small tables in results/, so the dashboard also runs online
+# (Streamlit Community Cloud) without the raw or processed data.
+if not (RESULTS / "punctuality_overall.csv").exists():
     st.warning("No analysis results yet: run `bash rebuild.sh` first. The live tab works anyway.")
     live_tab()
 else:

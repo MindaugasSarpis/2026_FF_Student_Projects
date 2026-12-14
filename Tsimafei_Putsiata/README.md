@@ -27,6 +27,8 @@ python scripts/create_wordle_lab.py
 
 Open the generated `results/index.html` directly in a browser. The app is a self-contained HTML file with inline CSS and JavaScript; Google Fonts are its only external resources. Its five hash-routed views are Overview, Results, Openers, Letters, and Rate a word. Navigation history, theme switching, keyboard navigation, and responsive layouts are supported.
 
+A concise project overview, methods, and headline results are available in the [project report](results/project_report.md).
+
 The preparation script (`scripts/sort.py`) validates both source lists and creates `data/processed/valid_solutions_by_position.csv` from the possible solutions:
 
 - `data/processed/valid_solutions_by_position.csv` contains one solution letter per column, with numeric headers `1` through `5`. For example, `break` is written as `b,r,e,a,k`.
@@ -54,7 +56,8 @@ The Wordle Lab generator combines the solution list, letter-position statistics,
 
 ```
 results/
-└── index.html
+├── index.html
+└── project_report.md
 data/
 ├── processed/
 │   ├── letter_position_statistics.csv

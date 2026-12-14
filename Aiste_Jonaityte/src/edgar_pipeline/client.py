@@ -1,8 +1,8 @@
+import os
 import time
 
 import httpx
 
-USER_AGENT = "Aiste Jonaityte aistejonaityte1@gmail.com"
 MIN_SECONDS_BETWEEN_REQUESTS = 1 / 8  # at most 8 requests per second
 RETRY_STATUS_CODES = {429, 500, 502, 503, 504}
 MAX_RETRIES = 4
@@ -11,6 +11,16 @@ TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
 FACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
 
 _last_request_time = 0.0
+
+
+def get_user_agent():
+    user_agent = os.environ.get("SEC_USER_AGENT")
+    if not user_agent:
+        raise RuntimeError(
+            "Set the SEC_USER_AGENT environment variable to your name and email, "
+            'for example: $env:SEC_USER_AGENT = "Jane Doe jane@example.com"'
+        )
+    return user_agent
 
 
 def wait_for_rate_limit():
@@ -22,10 +32,11 @@ def wait_for_rate_limit():
 
 
 def get_json(url):
+    headers = {"User-Agent": get_user_agent()}
     for attempt in range(MAX_RETRIES + 1):
         wait_for_rate_limit()
         try:
-            response = httpx.get(url, headers={"User-Agent": USER_AGENT}, timeout=30)
+            response = httpx.get(url, headers=headers, timeout=30)
         except httpx.TransportError:
             if attempt == MAX_RETRIES:
                 raise

@@ -164,7 +164,7 @@ for target_, reference_ in versus_:
     reference_df = data[data["Medium"] == reference_].dropna(subset=["Date"]).sort_values('Date').copy()
     for delta_time in [10,30,60]:
         for direction, ax in zip(directions,[ax_back,ax_near]):
-            ax[0].cla() -
+            ax[0].cla() 
             ax[1].cla()
             df_compared = compare_medium(target_df, reference_df, '_'+target_, '_'+reference_, direction=direction, tolerance=delta_time)
             shuffled_mean_E_pallet = []

@@ -27,6 +27,7 @@ for arg in "$@"; do
             echo "  (default)      Create .venv if missing, install deps if needed, and run analysis on $PKL_PATH"
             echo "  --full, -f     Re-extract EXIF & dominant colours from raw images before running analysis"
             echo "  --install, -i  Force re-installation of packages from $REQ_FILE"
+            echo " --mock, -m      Uses Mock data to do full rebuild"
             exit 0
             ;;
         *)
@@ -102,9 +103,10 @@ fi
 
 echo "[2/2] Running statistical analysis, Monte Carlo simulations, and updating Markdown..."
 if [ "$MOCK_REBUILD" = true ]; then
+    echo "MOCK MODE DATA ANALYSIS"
     python ./Scripts/Processed_Data_Analysis_MOCK.py
 
-else:
+else
     python ./Scripts/Processed_Data_Analysis.py
 fi
 echo "=== Rebuild Complete! ==="

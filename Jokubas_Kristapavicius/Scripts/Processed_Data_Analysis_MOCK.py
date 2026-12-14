@@ -223,24 +223,3 @@ for target_, reference_ in versus_:
 
 update_readme(readme_file=read_me_path,results=     results_dic)
 update_readme(readme_file=presentation_path,results=results_dic)
-#UMAP PERSPECTIVE
-fig.clear()
-exif_data_frame = data.copy()
-LAB = np.array([np.array(x).flatten() for x in exif_data_frame["Dominant_Colour_CIELAB"]])
-LAB_scaled = MinMaxScaler().fit_transform(LAB)
-# pallete_variance_scalled = MinMaxScaler().fit_transform(exif_data_frame['Pallete_Spread'])
-tsne_model = TSNE(n_components=2, perplexity=10, verbose = 1, random_state=21)
-time_embedung = tsne_model.fit_transform(LAB_scaled)
-exif_data_frame["Code"], camera_names = pd.factorize(exif_data_frame["Medium"])
-
-scatter = plt.scatter(time_embedung[:,0],
-            time_embedung[:,1],
-            c = exif_data_frame["Code"]
-            )
-plt.legend(
-    handles = scatter.legend_elements()[0],
-    labels = list(camera_names),
-    title = "Medium"
-)
-plt.savefig(output_graph_dir / "UMAP_Perspective_MOCK.png", dpi = 300)
-plt.close()

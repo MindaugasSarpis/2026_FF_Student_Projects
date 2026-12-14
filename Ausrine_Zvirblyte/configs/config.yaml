@@ -13,8 +13,8 @@ global_resources:
 inputs: # at least one of the following must be set to true
   amino_acids: 
     enabled: true
-    separate: false #sequences are in separate files in data/aa_sep
-    together: true #sequences are in one file in data/aa_cat
+    separate: true #sequences are in separate files in data/aa_sep
+    together: false #sequences are in one file in data/aa_cat
   structures: true #structures -- coming soon (i hope)
 
 amino_acids:

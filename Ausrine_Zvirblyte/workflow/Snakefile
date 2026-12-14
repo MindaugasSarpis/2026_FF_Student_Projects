@@ -150,8 +150,15 @@ if need_aa_fasta:
                 aa_fasta
             log:
                 f"{OUTPUT_DIR}/logs/concatenate_amino_acids.log"
-            shell:
-                "cat {input:q} > {output:q} 2> {log:q}"
+            run:
+                with open(output[0], "w") as out, open(log[0], "w") as log_file:
+                    for path in input:
+                        with open(path) as handle:
+                            text = handle.read()
+                        if text and not text.endswith("\n"):
+                            text += "\n"
+                        out.write(text)
+                        log_file.write(f"{path}\n")
 
 if run_names:
     rule save_aa_names:

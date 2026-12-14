@@ -387,6 +387,15 @@ including commands, decisions, troubleshooting, code
 records and verification results, is preserved in
 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
+### Scientific Report
+
+The one-page scientific report summarises the research
+objective, data sources, statistical methodology,
+principal findings, limitations and reproducibility.
+
+- [Scientific report (PDF)](report.pdf)
+- [Editable report (Word)](report.docx)
+
 ## 9. Remaining Work
 
 The technical and scientific development of the project
@@ -400,7 +409,6 @@ been completed.
 
 Remaining submission activities:
 
-- One-page scientific report.
 - Presentation preparation.
 - Short project video.
 - Final pull request review and submission.

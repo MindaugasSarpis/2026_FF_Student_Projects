@@ -16846,3 +16846,143 @@ Final academic approval and merging remain under
 the lecturer's control.
 
 ---
+
+## Day 10 — Scientific Report Preparation
+
+### 10.1 Technical Development Completion
+
+Day 9 was successfully completed and committed.
+
+Final Day 9 commit:
+
+366480d
+
+Commit message:
+
+Day 9: Complete reproducibility, data quality and source attribution audit
+
+The commit was successfully pushed to origin/main.
+
+Final repository verification:
+
+- Local and remote divergence: 0 0.
+- Working tree: clean.
+- README: 463 lines.
+- Development log: 16848 lines.
+- Source integrity checks: 7/7 passed.
+- Original historical documentation preserved.
+- No Git whitespace warnings.
+
+### 10.2 Scientific Report Objectives
+
+The project now enters the scientific communication phase.
+
+The report will summarise:
+
+- Research background and objective.
+- Official epidemiological and economic data sources.
+- Analytical sample and statistical methodology.
+- Primary and secondary statistical results.
+- Supplementary year findings.
+- Scientific interpretation and limitations.
+- Reproducibility verification.
+- Source references.
+
+The proposed report format is a one-page A4 scientific
+summary in PDF format.
+
+The original analytical methodology and results will
+remain unchanged.
+
+The final figure selection and document formatting
+remain subject to inspection.
+
+### 10.3 Scientific Report Design
+
+The one-page report requirement was identified in the
+original course assignment instructions.
+
+The report was prepared in both PDF and editable
+Microsoft Word formats.
+
+Formatting decisions:
+
+- A4 paper size.
+- Single-page academic report.
+- Times New Roman specified in the Word document.
+- 17-point bold title.
+- 10-point body text.
+- Compact single-column layout.
+- Academic English.
+- Original scientific figure.
+- Source references and repository address.
+
+The PDF rendering environment substituted Liberation
+Serif for Times New Roman. The editable Word document
+retains the requested Times New Roman font setting.
+
+### 10.4 Figure Selection
+
+The following existing scientific figures were
+considered:
+
+- results/figures/06_primary_scatterplot.png
+- results/figures/08_correlation_forest_plot.png
+
+The correlation forest plot was selected because it
+summarises all six primary-year correlation estimates
+and their 95% bootstrap confidence intervals.
+
+The original figure and statistical estimates were
+not modified.
+
+### 10.5 Scientific Report Content
+
+The report includes:
+
+- Research background and objective.
+- Data sources and analytical methodology.
+- Primary and secondary correlation results.
+- Supplementary 2024 findings.
+- Scientific interpretation.
+- Methodological limitations.
+- Reproducibility verification.
+- Source attribution.
+
+The report distinguishes reported chlamydia
+notification rates from true infection incidence.
+
+Causal interpretations were avoided.
+
+### 10.6 Document Generation and Verification
+
+The documents were prepared with assistance from
+ChatGPT using python-docx and PDF conversion.
+
+The rendered PDF was verified to contain exactly
+one page.
+
+The document layout was visually inspected.
+
+Generated deliverables:
+
+- report.pdf
+- report.docx
+
+No analytical scripts, raw datasets, statistical
+results or original scientific figures were modified.
+
+The README was updated to link to the report.
+
+### 10.7 Day 10 Completion
+
+Scientific report preparation is complete, subject
+to final author inspection and repository submission.
+
+Remaining activities:
+
+- Day 11: Presentation preparation.
+- Day 12: Short demonstration video.
+- Day 13: Final submission.
+
+---

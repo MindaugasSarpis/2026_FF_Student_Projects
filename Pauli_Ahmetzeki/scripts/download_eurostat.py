@@ -14,6 +14,28 @@ RAW_DIR = ROOT / "data" / "raw"
 # Create the raw data directory if necessary
 RAW_DIR.mkdir(parents=True, exist_ok=True)
 
+# Protect the frozen source snapshots used in the analysis.
+SNAPSHOT_FILES = (
+    "eurostat_health_expenditure_pct_gdp.json",
+    "eurostat_health_expenditure_per_capita.json",
+    "eurostat_gdp_per_capita.json",
+)
+
+existing_snapshots = [
+    filename
+    for filename in SNAPSHOT_FILES
+    if (RAW_DIR / filename).exists()
+]
+
+if existing_snapshots:
+    raise SystemExit(
+        "Download refused: existing Eurostat snapshots are "
+        "protected.\n"
+        "Existing files: "
+        + ", ".join(existing_snapshots)
+        + "\nUse the committed snapshots to reproduce the analysis."
+        + "\nAcquire updated data in a separate research directory."
+    )
 
 def download_dataset(dataset, params, filename):
     """Download and save an original Eurostat API response."""
@@ -32,7 +54,8 @@ def download_dataset(dataset, params, filename):
         raise ValueError(f"No observations returned: {dataset}")
 
     output_path = RAW_DIR / filename
-    output_path.write_bytes(response.content)
+    with output_path.open("xb") as file:
+        file.write(response.content)
 
     print("Downloaded:", filename)
     print("Source URL:", response.url)

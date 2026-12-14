@@ -189,11 +189,13 @@ def main() -> None:
         (np.percentile(firm_means, 90), "p90"),
     ]:
         ax.axvline(value, color=DARK, linestyle="--", linewidth=1)
+        right = value > np.median(firm_means)
         ax.annotate(
             f"{label}: {value:.0f}",
             xy=(value, ax.get_ylim()[1] * 0.9),
-            xytext=(3, 0),
+            xytext=(-3 if right else 3, 0),
             textcoords="offset points",
+            ha="right" if right else "left",
             fontsize=8,
             color=DARK,
         )
@@ -224,11 +226,13 @@ def main() -> None:
         for i, value in enumerate(values):
             ax.annotate(
                 f"{value:.0f}",
-                xy=(value - 2, i),
-                ha="right",
+                xy=(value, i),
+                xytext=(3, 0),
+                textcoords="offset points",
+                ha="left",
                 va="center",
                 fontsize=8,
-                color="white",
+                color=DARK,
             )
         ax.set_title(title)
         ax.set_xlabel("Weighted mean paid hours")

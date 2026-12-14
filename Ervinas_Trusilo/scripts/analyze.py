@@ -57,6 +57,7 @@ plt.rcParams.update({
     "ytick.color": INK2, "axes.spines.top": False, "axes.spines.right": False,
     "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8, "axes.axisbelow": True,
     "svg.fonttype": "none", "figure.dpi": 150,
+    "svg.hashsalt": str(SEED),    # fixed ids inside the SVG, so every run writes identical files
 })
 
 
@@ -88,7 +89,7 @@ def compare(df):
 
 
 def save(fig, name):
-    fig.savefig(RES / f"{name}.svg", bbox_inches="tight")
+    fig.savefig(RES / f"{name}.svg", bbox_inches="tight", metadata={"Date": None})   # no timestamp
     fig.savefig(RES / f"{name}.png", bbox_inches="tight", dpi=200)
     plt.close(fig)
 
@@ -223,7 +224,8 @@ def main():
     fig_yogurts(df, ["fat_100g", "sugars_100g", "energy-kcal_100g"])
     thresholds = threshold_table(df)
     pd.set_option("display.width", 200)
-    print(summary.round(2).to_string(index=False))
+    short = summary[["category", "claim", "nutrient", "median_regular", "median_claim", "p_value"]]
+    print(short.round(3).to_string(index=False))          # all columns are in results/summary.csv
     print(thresholds.round(1).to_string(index=False))
 
 

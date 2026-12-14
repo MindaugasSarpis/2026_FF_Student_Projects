@@ -93,7 +93,7 @@ def main():
             result["downloaded_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
             info["queries"][query_name(q)] = result
             info_file.write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
-    print("Raw data ready in", RAW)
+    print("Raw data ready in", RAW.relative_to(ROOT).as_posix())
 
 
 if __name__ == "__main__":

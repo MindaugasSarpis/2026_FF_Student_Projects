@@ -16,14 +16,19 @@ I tested this in three parts, all in `notebooks/analysis.ipynb`:
 
 ## How to run
 
-You need Python 3.9 or newer (I used 3.12). Open a terminal in this project's folder (`Aneta_Soltanaite`) and run:
+You need Python 3.9 to 3.12 (I used 3.12). The movie data is not in this repository, because the TMDB terms do not allow republishing it. You download it yourself with a free TMDB account:
+
+1. Create a free account on themoviedb.org and copy your API Read Access Token (Settings, then API).
+2. Open a terminal in this project's folder (`Aneta_Soltanaite`) and run:
 
 ```
 pip install -r requirements.txt
+export TMDB_API_KEY=your_token_here
+python scripts/download_data.py
 python scripts/server.py
 ```
 
-Then open http://127.0.0.1:5000 in your browser. The commands use python and pip. If those are not found on your computer, use python3 and pip3 (macOS and Linux) or py (Windows).
+Then open http://127.0.0.1:5000 in your browser. The download takes a few minutes and creates `data/tmdb_top_movies.csv`. The commands use python and pip. If those are not found on your computer, use python3 and pip3 (macOS and Linux) or py (Windows). On Windows, use `set TMDB_API_KEY=your_token_here` in Command Prompt instead of `export`.
 
 If you see "Address already in use" on macOS, port 5000 is taken by AirPlay Receiver. Turn it off in System Settings, or change `port=5000` in the last line of `scripts/server.py` to `5001` and open http://127.0.0.1:5001.
 
@@ -35,7 +40,7 @@ The similarity of two movies is a weighted sum of seven signals: mood (from the 
 
 ## Data
 
-The movies come from TMDB (The Movie Database): every movie with at least 100 votes, sorted by rating, 9,997 rows and 15 columns in `data/tmdb_top_movies.csv`. The server keeps 9,990 of them, after dropping the ones with no name, genres or runtime. The map uses 8 of the 15 columns:
+The movies come from TMDB (The Movie Database): every movie with at least 100 votes, sorted by rating. I downloaded them on 6 December 2026, 9,997 rows and 15 columns. The file `data/tmdb_top_movies.csv` is not in this repository (see How to run). The list of movie ids is in `data/tmdb_ids.csv`, and `scripts/download_data.py` fetches the same movies from it. Vote counts and ratings change over time, so a fresh download can shift the numbers slightly. All results below come from my download on 6 December 2026. The server keeps 9,990 of the 9,997 movies, after dropping the ones with no name, genres or runtime. The map uses 8 of the 15 columns:
 
 | Column | Used for |
 |---|---|
@@ -88,10 +93,10 @@ The other 7 columns (`imdb_id`, `production_countries`, `country_codes`, `popula
 ## Project structure
 
 ```
-data/        movie data and the test pairs
+data/        movie ids (tmdb_ids.csv), the test pairs, and the downloaded movie data
 notebooks/   analysis.ipynb and similarity.py
 results/     charts made by the notebook
-scripts/     server.py, the Flask server
+scripts/     server.py, the Flask server, and download_data.py, the movie data download
 site/        the website (index.html, styles.css, app.js)
 ```
 

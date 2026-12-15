@@ -1,5 +1,6 @@
-flask
-pandas
-matplotlib
-notebook
-numpy
+flask==3.0.3
+pandas==2.2.2
+matplotlib==3.9.2
+notebook==7.2.2
+numpy==1.26.4
+requests==2.32.3

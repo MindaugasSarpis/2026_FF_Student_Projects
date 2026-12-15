@@ -3,3 +3,4 @@ data/watch_status.json
 .vscode/
 __pycache__/
 .ipynb_checkpoints/
+data/tmdb_top_movies.csv

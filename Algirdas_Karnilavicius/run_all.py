@@ -9,5 +9,6 @@ import clean_data    # one tidy table -> data/processed/crashes.csv
 import timing        # when crashes happen -> results/numbers.txt + figures
 import deadliness    # when crashes are deadly -> results/deadliness.txt + figures
 import trend         # crashes per year -> results/trend.txt + figures
+import report        # one-page report from the numbers -> results/report.pdf
 
 print("All done")

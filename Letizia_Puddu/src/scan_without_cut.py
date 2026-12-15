@@ -1,8 +1,9 @@
 #scan WITHOUT cut at nFTClusters<30000
 import ROOT
-import os 
+from pathlib import Path
 
-os.makedirs("results", exist_ok=True)
+OUTPUT_DIR = Path(__file__).resolve().parents[1] / "results" / Path(__file__).stem
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 mup_m_PIDMU = [0, 1, 2, 3, 4, 5]
 mup_m_PT = [700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500]
@@ -81,7 +82,7 @@ bkgs  = [bkg_PID_0, bkg_PID_1, bkg_PID_2, bkg_PID_3, bkg_PID_4, bkg_PID_5]
 
 
 # file.txt
-out = open("results/results_without_cut.txt", "w")
+out = open(OUTPUT_DIR / "results_without_cut.txt", "w")
 
 for pid in range(6):
     out.write(f"mup(m)_PIDMU > {pid}\n")
@@ -143,7 +144,7 @@ for pid in range(6):
     leg.AddEntry(g, f"mup(m)_PIDMU>{pid}", "")
     leg.Draw()
 
-    c.SaveAs(f"results/significance_PIDMU{pid}.pdf")
+    c.SaveAs(str(OUTPUT_DIR / f"significance_PIDMU{pid}.pdf"))
 
 # plots with fixed PT
 for i in range(len(mup_m_PT)):
@@ -185,4 +186,4 @@ for i in range(len(mup_m_PT)):
     leg.AddEntry(g, f"mup(m)_PT > {pt} [MeV]", "")
     leg.Draw()
 
-    c.SaveAs(f"results/significance_PT{pt}.pdf")
+    c.SaveAs(str(OUTPUT_DIR / f"significance_PT{pt}.pdf"))

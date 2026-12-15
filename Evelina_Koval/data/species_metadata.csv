@@ -1,0 +1,10 @@
+organism,        name,               accession, gene, length_bp, source,  date
+
+Pan paniscus,    pygmy chimpanzee,   NC_001644, COX1, 1542 bp,   GenBank, 03-APR-2023
+Pan troglodytes, chimpanzee,         NC_001643, COX1, 1542 bp,   GenBank, 03-APR-2023
+Gorilla gorilla, western gorilla,    NC_001645, COX1, 1551 bp,   GenBank, 03-APR-2023
+Papio hamadryas, hamadryas baboon,   NC_001992, COX1, 1542 bp,   GenBank, 03-APR-2023
+Homo sapiens,    human,              PZ630908,  COX1, 1542 bp,   GenBank, 28-JUL-2026
+Pongo abelii,    sumatran orangutan, NC_002083, COX1, 1551 bp,   GenBank, 08-OCT-2026
+Macaca mulatta,  rhesus monkey,      NC_005943, COX1, 1569 bp,   GenBank, 03-APR-2023
+Lemur catta,     ring-tailed lemur,  NC_059325, COX1, 1542 bp,   GenBank, 03-APR-2023

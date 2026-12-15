@@ -61,11 +61,10 @@ Important:
    ```
 
 ## Results:
-## Results
 
 Everything is written to `results/`. The report lists the most important files in its "Result files" section:
 
-| Result | File |
+| Main results | File |
 |---|---|
 | Report | `results/report.html`, `results/report.pdf` |
 | JSON files to upload to the AlphaFold Server | `results/af3/af3_w_msa_json` (`af3_json` without custom MSA) |
@@ -80,9 +79,29 @@ Everything is written to `results/`. The report lists the most important files i
 
 `<set>` is the name of a folder in `data/structures/`.
 
-### Example report
 
 
+## What you can expect to find in the report:
 
+Alignment statistics:
+![Report](examples/aln_stat.png)
+
+Amino acid tree:
+![Report](examples/aa_tree.png)
+
+Average pLDDT of the best structures:
+![Report](examples/folds_2026_12_04_11_10_plddt_histogram.png)
+
+3Di tree:
+![Report](examples/folds_2026_12_04_11_10_3di_tree.png)
+
+Amino acid and 3Di tanglegram:
+![Report](examples/folds_2026_12_04_11_10_tanglegram.png)
+
+Average pLDDT and 3Di entropy variance between the best structures:
+![Report](examples/folds_2026_12_04_11_10_plddt_entropy.png)
+
+Average pLDDT and 3Di character variance between the replicates of a single protein:
+![Report](examples/folds_2026_12_04_11_10_replicate_variance.png)
 
 Github repository was structured based on Miglės BacPhylo and <a href="https://slides.com/johanneskoester/snakemake-tutorial#/60" > Snakemakes provided slides </a>

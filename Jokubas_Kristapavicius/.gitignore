@@ -1,0 +1,16 @@
+.TMP
+venv
+test.py
+VIBE_*.py
+*.txt
+__pycache__
+/Data/Raw/Collage
+/Data/Raw/Film
+/Data/Raw/Digital
+*.jpg:Zone.Identifier
+# /Results/Showcase_Pairs/
+/Scripts/Example.py
+/tempor.py
+./Data/Processed/processed_image_data_EXAMPLE.pkl
+./Data/Processed/processed_image_data.pkl
+

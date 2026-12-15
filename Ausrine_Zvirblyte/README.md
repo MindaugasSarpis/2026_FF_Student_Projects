@@ -105,3 +105,5 @@ Average pLDDT and 3Di character variance between the replicates of a single prot
 ![Report](examples/folds_2026_12_04_11_10_replicate_variance.png)
 
 Github repository was structured based on Miglės BacPhylo and <a href="https://slides.com/johanneskoester/snakemake-tutorial#/60" > Snakemakes provided slides </a>
+
+Link to the 30s screen capture video: https://drive.google.com/file/d/1VdZQA4y5Nbqq9lOwZppOQEVFaBiw7Q00/view?usp=sharing

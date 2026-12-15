@@ -55,6 +55,13 @@ The analysis requires Python and the following libraries, listed in [requirement
 - IPython
 - JupyterLab
 
+## Installation
+
+Install the required Python packages by running the following command in the project directory:
+
+```bash
+pip install -r requirements.txt
+```
 ## 3. Run the Analysis
 Open [A321_Analysis.ipynb](Scripts/A321_Analysis.ipynb) in JupyterLab.
 

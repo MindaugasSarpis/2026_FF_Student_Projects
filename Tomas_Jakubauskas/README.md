@@ -38,7 +38,7 @@ The required datasets are downloaded automatically during execution and cached l
 ### Crater size distribution
 
 | Celestial body |Recorded craters|North/South hemisphere count| b (D_min = 2 km) | b (D_min = 40 km) |
-|---|---:|---:|---:|
+|---|---:|---:|---:|---:|
 | Mercury | 16862 | 7281/9581 | 0.380 | 2.009 |
 | Venus | 942 | 498/444 | 0.432 | 2.554 |
 | Earth | 189 | 144/45 | NA | NA |

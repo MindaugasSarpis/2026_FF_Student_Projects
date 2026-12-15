@@ -188,14 +188,17 @@ def main() -> None:
         (np.percentile(firm_means, 10), "p10"),
         (np.percentile(firm_means, 90), "p90"),
     ]:
-        ax.axvline(
-            value,
+        ax.axvline(value, color=DARK, linestyle="--", linewidth=1)
+        right = value > np.median(firm_means)
+        ax.annotate(
+            f"{label}: {value:.0f}",
+            xy=(value, ax.get_ylim()[1] * 0.9),
+            xytext=(-3 if right else 3, 0),
+            textcoords="offset points",
+            ha="right" if right else "left",
+            fontsize=8,
             color=DARK,
-            linestyle="--",
-            linewidth=1,
-            label=f"{label}: {value:.0f}",
         )
-    ax.legend(frameon=False, loc="upper left", fontsize=8)
     ax.set_xlabel("Mean paid hours in local unit, October")
     ax.set_ylabel("Local units")
     ax.set_title("Firm-level hours differ widely")
@@ -250,9 +253,9 @@ def main() -> None:
     ax.set_xlabel("Hourly wage decile")
     ax.set_ylabel("Weighted mean paid hours")
     ax.set_title("Hours barely move with wages")
-    ax.legend(frameon=False, loc="center left", bbox_to_anchor=(1.0, 0.5))
+    ax.legend(frameon=False, loc="lower right")
     fig.tight_layout()
-    fig.savefig(FIGURES / "hours_by_wage_decile.png", bbox_inches="tight")
+    fig.savefig(FIGURES / "hours_by_wage_decile.png")
     plt.close(fig)
 
     print(

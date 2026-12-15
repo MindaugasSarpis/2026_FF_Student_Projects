@@ -1,6 +1,6 @@
 """When do crashes happen? Hour, weekday and season patterns."""
 import pandas as pd
-from config import PROCESSED_DIR, RESULTS_DIR
+from config import PROCESSED_DIR, RESULTS_DIR, EXAMPLE_YEAR
 import numpy as np
 from plots import hour_profile, bars, day_by_day, season_plot, minute_plot
 from stats import chi2_vs_flat, gaussian, parabola, fit, yearly_cycle
@@ -89,9 +89,9 @@ for name, group in [("All days", normal_years), ("Tue-Thu in October", similar_d
                    f"(chance alone {np.sqrt(params[1]):.1f}), chi2/ndf = {chi2:.0f}/{ndf}")
 
 # one normal year day by day, to see the spread with your own eyes
-one_year = crashes[crashes["year"] == 2023]
+one_year = crashes[crashes["year"] == EXAMPLE_YEAR]       # pick the year in config.py
 day_by_day(one_year.groupby("date").size(), "crashes_per_day.png",
-           f"France 2023 only, {len(one_year):,} crashes, each day counted")
+           f"France {EXAMPLE_YEAR} only, {len(one_year):,} crashes, each day counted")
 
 # --- Season: crashes per day in each month, cosine fit (2020 left out) ---
 crashes_per_month = normal_years.groupby("month").size()
@@ -108,6 +108,7 @@ print(f"Season: {params[0]:.1f} ± {errors[0]:.1f} crashes/day, swing ± {params
       f"peak around {peak_date:%d %B} ± {errors[2] / 12 * 365.25:.0f} days, chi2/ndf = {chi2:.0f}/{ndf}")
 results.append(f"Season: {params[0]:.1f} ± {errors[0]:.1f} crashes/day, swing ± {params[1]:.1f} ± {errors[1]:.1f}, "
                f"chi2/ndf = {chi2:.0f}/{ndf}")
+results.append(f"Crashes per day Jan-Dec: {[round(float(v), 1) for v in per_day.values]}")
 # Fewer crashes in winter, but August breaks the simple cycle
 # each year on its own, to see if the pattern repeats every year
 single_years = {}

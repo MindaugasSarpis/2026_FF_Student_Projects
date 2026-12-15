@@ -7,6 +7,3 @@ __pycache__/
 # Local virtual environments
 .venv/
 venv/
-
-# Legacy
-words.csv

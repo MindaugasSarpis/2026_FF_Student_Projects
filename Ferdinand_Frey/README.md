@@ -10,6 +10,10 @@ Every day a set of Selenium scripts asks up to 16 sellers for the price of the s
 for travel dates 1, 7, 21 and 42 days ahead. The analysis matches identical trains across sellers and compares them.
 Results are published at [sametrain.eu](https://sametrain.eu).
 
+- Report: [REPORT.md](REPORT.md) (one page)
+- Video (30 s, the website): [youtu.be/c4XpN0QVDEY](https://youtu.be/c4XpN0QVDEY)
+- Rebuild all results: `python rebuild.py` (see "How to run")
+
 ## Data
 
 | File | Content |
@@ -91,21 +95,22 @@ cd 2026_FF_Student_Projects/Ferdinand_Frey
 python -m venv .venv
 .venv\Scripts\activate          # Windows; on Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-python skripte/auswertung.py
+python rebuild.py
 ```
 
-`auswertung.py` reads `daten/preise.csv` and rewrites `daten/vergleich.csv` and `daten/billigste_fahrt.csv`.
-On the committed data the output is identical to the committed files (`git status` shows no change).
-On Windows, if you redirect the output of these scripts to a file, set `PYTHONUTF8=1` first (station names contain
-Polish letters, and the figure scripts print arrows).
-
-The two figures are made from `daten/vergleich.csv` (needs `matplotlib`, included in `requirements.txt`),
-so run them after `auswertung.py`:
+`rebuild.py` runs the four analysis steps in order and stops at the first error:
 
 ```bash
-python skripte/grafik_reddit.py       # grafiken/gleicher_zug_anderer_preis.png
-python skripte/grafik_interrail.py    # grafiken/interrail_wo_buchen.png
+python skripte/auswertung.py          # daten/preise.csv -> daten/vergleich.csv, daten/billigste_fahrt.csv
+python skripte/kennzahlen.py          # -> grafiken/kennzahlen.md (all figures of REPORT.md and the talk)
+python skripte/grafik_reddit.py       # -> grafiken/gleicher_zug_anderer_preis.png
+python skripte/grafik_interrail.py    # -> grafiken/interrail_wo_buchen.png
 ```
+
+To check that the results are reproducible, delete `daten/vergleich.csv`, `daten/billigste_fahrt.csv` and
+`grafiken/`, run `python rebuild.py`, and look at `git status`: on the committed data nothing changes.
+If you run a single script on Windows and redirect its output to a file, set `PYTHONUTF8=1` first (station names
+contain Polish letters, and the figure scripts print arrows); `rebuild.py` does this itself.
 
 Collecting new prices (optional, not reproducible): `python taeglich.py` queries all routes for the travel dates
 1, 7, 21 and 42 days ahead. It needs Windows and Google Chrome, takes several hours, and gives different numbers on
@@ -114,41 +119,47 @@ every run because live prices change and websites change their layout. A single 
 
 ## Results (snapshot up to 1 November 2026)
 
-5,847 trains on 83 routes and 49 travel dates were offered by at least two sellers.
-For 5,207 of them (89 %) the sellers asked different prices; the median gap between the cheapest and the most
-expensive offer was 17 €, the largest 243 €.
+The one-page report is [REPORT.md](REPORT.md); every number in it and in the talk comes from
+[grafiken/kennzahlen.md](grafiken/kennzahlen.md), written by `skripte/kennzahlen.py`. LTG Link is left out of these
+figures, because the scraper recorded only its flexible fare and not the cheaper non-refundable one.
 
-| Seller | Compared trains | Cheapest (or tied) | Average surcharge over the cheapest |
+6,086 trains were offered by at least two websites. For 90 % of them the websites asked different prices; the
+median gap between the cheapest and the most expensive offer was €14.00, the largest €243.
+
+| Website | Compared trains | Cheapest (or tied) | Median markup over the cheapest |
 |---|---:|---:|---:|
-| bahn.de | 3,202 | 66 % | 23 % |
-| omio.com (reseller) | 2,630 | 4 % | 18 % |
-| oebb.at | 1,883 | 53 % | 40 % |
+| bahn.de | 3,196 | 66 % | 0 % |
+| omio.com (reseller) | 2,630 | 5 % | 13 % |
+| oebb.at | 1,883 | 53 % | 0 % |
 | eurostar.com | 1,219 | 100 % | 0 % |
-| cd.cz | 996 | 51 % | 33 % |
-| sbb.ch | 977 | 30 % | 14 % |
-| trenitalia.com | 786 | 58 % | 21 % |
-| b-europe.com | 664 | 91 % | 1 % |
-| mav.hu | 630 | 74 % | 4 % |
-| intercity.pl | 387 | 70 % | 9 % |
+| cd.cz | 996 | 52 % | 0 % |
+| sbb.ch | 977 | 30 % | 3 % |
+| trenitalia.com | 786 | 58 % | 0 % |
+| b-europe.com | 664 | 91 % | 0 % |
+| mav.hu | 630 | 77 % | 0 % |
+| intercity.pl | 230 | 61 % | 0 % |
 
-In short: no seller is always the cheapest. Railways of the start or destination country were the cheapest (or tied)
-for 67 % of their offers, other railways for about half, and the reseller Omio for 4 %.
+In short: no website is always the cheapest. Railways of the start or destination country were the cheapest (or tied)
+for 68 % of their offers, other railways for about half, and the reseller Omio for 5 %.
 Per-route results, including prices by booking lead time, are on [sametrain.eu](https://sametrain.eu).
 
-Figures: `grafiken/gleicher_zug_anderer_preis.png`, `grafiken/interrail_wo_buchen.png` (commands under "How to run").
+Figures: `grafiken/gleicher_zug_anderer_preis.png`, `grafiken/interrail_wo_buchen.png`. These two were made for a
+general audience and still include LTG Link.
 
 ## Folder structure
 
 ```
 Ferdinand_Frey/
 ├── README.md
+├── REPORT.md              one-page report
+├── rebuild.py             rebuilds every result from daten/preise.csv with one command
 ├── requirements.txt
 ├── taeglich.py            daily run: all routes, 4 travel dates, then the analysis
 ├── fortsetzen.py          continues an interrupted daily run
 ├── skripte/               one script per seller (db.py, oebb.py, ...), shared code, analysis, figures
 ├── listen/                route lists
 ├── daten/                 raw data and results
-└── grafiken/              figures
+└── grafiken/              figures and kennzahlen.md (the key figures)
 ```
 
 This folder only holds what is needed to collect the data and reproduce the results. The code that builds and

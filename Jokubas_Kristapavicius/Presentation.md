@@ -1,34 +1,86 @@
 ---
 marp: true
-title: Statistical Approach to Comparing Mediums
+title: Attempt to statistically compare mediums of visual art
 theme: default
 size: 16:9
 paginate: true
 math: mathjax
 style: |
+  section.title {
+    justify-content: center;
+    background: linear-gradient(135deg, #000000 0%, #4e014e 100%);
+    border-left: 14px solid #000000;
+  }
+  section.title h1 {
+    font-size: 2.1em;
+    margin-bottom: 0.2em;
+  }
+  section.title p.subtitle {
+    font-size: 1.15em;
+    color: #ffffff;
+    margin-bottom: 1.5em;
+  }
+  section.title p.meta {
+    font-size: 0.85em;
+    color: #391039;
+  }
   section {
     font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    font-size: 24px;
-    padding: 40px 55px;
+    font-size: 23px;
+    padding: 36px 50px;
     justify-content: flex-start;
   }
-  h1 { font-size: 1.65em; color: #1e293b; margin-bottom: 0.4em; }
-  h2 { font-size: 1.3em; color: #1e293b; margin-bottom: 0.35em; }
-  h3 { font-size: 1.05em; color: #475569; margin-bottom: 0.3em; }
-  table {
-    font-size: 0.62em;
-    width: 100%;
-    border-collapse: collapse;
-  }
-  th, td {
-    padding: 6px 10px;
-  }
-  img[alt~="center"] {
+  h1 { font-size: 1.6em; color: #ffffff; margin: 0 0 0.35em 0; }
+  h2 { font-size: 1.25em; color: #ffffff; margin: 0 0 0.3em 0; }
+  h3 { font-size: 0.95em; color: #ffffff; margin: 0.3em 0 0.2em 0; }
+  p, ul, ol { margin-top: 0.25em; margin-bottom: 0.4em; }
+
+  /* Constrain all standard images so high-DPI plots never overflow */
+  section img {
+    max-height: 510px;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
     display: block;
-    margin: 0 auto;
+    margin: 8px auto 0 auto;
   }
 
+  /* Side-by-side image container */
+  .two-imgs {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: center;
+    margin-top: 12px;
+  }
+  .two-imgs img {
+    max-width: 48%;
+    max-height: 500px;
+    margin: 0;
+  }
+
+  /* Compact table styling so both backward & nearest fit on one slide */
+  section.results-table table {
+    font-size: 0.50em;
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+  }
+  section.results-table th,
+  section.results-table td {
+    padding: 3px 8px;
+  }
 --- 
+<!-- _class: title -->
+<!-- _paginate: false -->
+
+# Statistical Approach to Comparing Mediums
+<p class="subtitle"> Attempt to statistically compare mediums of visual art</p>
+
+<p class="meta">Jacob &bull; 2026</p>
+
+---
 # About / Hypothesis
 This particular project attempts to quantify one medium's influence on the other.
 For example: Can digital photo one takes almost every day influence their paintings?
@@ -36,10 +88,11 @@ For example: Can digital photo one takes almost every day influence their painti
 - **Hypothesis**: The colours captured on photographic medium influences the colours of other medium.
 
 Investigated Categories:
----
+
 - Digital Photography (phone, DSLR, etc)
 - Film (analogue photography, SLR and so on)
 - Collage (analogue photoshop)
+
 ---
 ## Quantify Colour 
 Colour can be simply treated as a vector $\vec{r}_{RGB} = \left(R,G,B\right)$
@@ -51,28 +104,45 @@ Picture is essential composed of vectors $\vec{p} = \left[\vec{r}_{xy},\vec{r}_{
     1. Find dominant colours in the picture
     2. Compute the average $\mathrm{\Delta E}$ 
 ---
+
 ![**Left**](Results/Showcase_Pairs/Dominant_Colour_Example_2.png)
+
+---
+
+![](Results/Showcase_Pairs/Pallete_Variance_Example_2.png)
+
 ---
 ## Quantify Difference Between Pictures
-Distance between colours is essentially vectorial distance $\left| \vec{r}_{1,RGB} - \vec{r}_{2,RGB}\right| $
+Distance between colours is essentially vectorial distance $\left| \vec{r}_{1\space RGB} - \vec{r}_{2\space RGB}\right| $
 **Criteria**
 - Picture's internal palette spread --> Compare such internal spreads between the pictures
 - Matching and comparing closest (in terms of distance $\Delta E$) 3 dominant colours between the picture and then producing $\Delta \bar{E}$ between the pictures.
+ 
 ---
-![](Results/Showcase_Pairs/Pallete_Variance_Example_1.png)
-![](Results/Showcase_Pairs/Pallete_Variance_Example_0.png)
----
-![](Results/Showcase_Pairs/Delta_Colour_Example_1.png)
-![](Results/Showcase_Pairs/Delta_Colour_Example_2.png)
+
+<div class="two-imgs">
+  <img src="Results/Showcase_Pairs/Pallete_Variance_Example_1.png">
+  <img src="Results/Showcase_Pairs/Pallete_Variance_Example_0.png">
+</div>
 
 ---
+
+<div class="two-imgs">
+  <img src="Results/Showcase_Pairs/Delta_Colour_Example_1.png">
+  <img src="Results/Showcase_Pairs/Delta_Colour_Example_2.png">
+</div>
+
+---
+
 ## Method for Statistics
 Using pandas `pd.merge_asof(target, ref, direction, tolerance)` to compared mediums.
 - Dates do no coincide
 - direction: Backwards compares target data point with previous data point in reference
 - direction: Nearest compares target data point with nearest data point in reference
 - tolerance: largest time interval allowed to compare
+
 ---
+<!-- _class: results-table -->
 ## Results (Ugly Table)
 
 <!-- RESULTS_START -->
@@ -108,14 +178,20 @@ Using pandas `pd.merge_asof(target, ref, direction, tolerance)` to compared medi
 ## Results (Plot)
 `tolerance = 30` Collage vs Digital
 ![](./Results/Plots/Collage_vs_Digital_tolerance_30_days.png)
+
 ---
+
 `tolerance = 60` Collage vs Digital 
-![](./Results/Plots/Collage_vs_Digital_tolerance_30_days.png)
+![](./Results/Plots/Collage_vs_Digital_tolerance_60_days.png)
+
 ---
+
 `tolerance = 10` Film vs Digital
 ![](./Results/Plots/Film_vs_Digital_tolerance_10_days.png)
+
 ---
 ## Monte Carlo Approach
+
 Figure out whether the temporal relationship even exists
 1. Picture has 3 params: Data, dominant colours, palette spread
 2. Attach the pair of dominant colours and palette spread to another date (on large scale, randomly)
@@ -137,9 +213,19 @@ If original mean deviates significantly from the mean of means --> the original 
 ![](Results/Plots/Monte_Carlo_Film_vs_Digital_tolerance_10_days.png)
 
 ---
+
+![](Results/Plots/Monte_Carlo_Film_vs_Digital_tolerance_60_days.png)
+
+---
 # Conclusion
 - Inconclusive for `Collage vs _` due to the method
 - Film and Digital has temporal relationship but not necessarily for one "inspires" the other 
+
+| Comparison         |  Temporal relationship  $\Delta E$ | Temporal relationship  $\Delta \mathrm{Pallet \space Spread}$|
+|:-------------------|-------------------:|-------------------:|
+| Film vs Digital    |         YES         |     YES               |
+| Collage vs Digital |          NO        |     YES(?)           |
+| Collage vs Film |                NO    |    NO                |
 
 ---
 # Possible (if i would continue) methods

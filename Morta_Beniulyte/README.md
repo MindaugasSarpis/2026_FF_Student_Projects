@@ -65,5 +65,7 @@ If a dotplot is produced:
   * Saved in folder results/
   * Link [Experiment_log](results/Experiment1_log.csv)
 
+## Video link
 
+[Watch the video](https://youtu.be/iAHokxx-JnY)
 

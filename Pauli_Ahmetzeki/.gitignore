@@ -5,3 +5,6 @@ __pycache__/
 .ipynb_checkpoints/
 # Automated testing cache
 .pytest_cache/
+
+# Externally hosted project demonstration video
+/project_demo_final.mp4

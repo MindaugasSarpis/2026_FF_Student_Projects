@@ -18001,3 +18001,946 @@ These limitations were retained explicitly to avoid overstating the scope of the
 The scientific analysis and computational development have been completed.
 
 The final analytical pipeline
+
+---
+
+# Day 14 — Final Lecturer Feedback and External Demonstration Video Hosting
+
+## 14.1. Objectives
+
+The scientific analysis, computational workflow, reproducibility verification, documentation, report, presentation and demonstration video were completed during Days 1–13.
+
+Following the final submission, the lecturer performed another independent reproducibility assessment and confirmed that all five previously requested corrections had been successfully implemented.
+
+One additional repository-management requirement was identified: the demonstration video should be hosted externally rather than committed directly to the Git repository.
+
+The objectives of Day 14 were therefore:
+
+- Document the lecturer's independent verification.
+- Preserve the original demonstration video.
+- Upload the video to an external hosting service.
+- Remove the video from Git tracking.
+- Replace the local README video link with an external link.
+- Prevent accidental recommitting of the video.
+- Verify that the modifications do not affect computational reproducibility.
+- Preserve all previous scientific results and development history.
+- Prepare the existing pull request for final merging.
+
+No additional scientific analysis or methodological changes were planned.
+
+## 14.2. Lecturer's Independent Reproducibility Assessment
+
+The lecturer provided the following feedback on pull request #51:
+
+> Thanks, all five points are done, and the project works: on a fresh copy `pip install -r requirements.txt` and `bash rebuild.sh` finish in 37 s, all 7 checksums and all 71 tests pass, and the only output that changes is `results/permutation_results.csv`, in the last float digits of `null_mean`. The README now has "How to Run" and "Results" at the top, and `download_eurostat.py` refuses to overwrite the snapshots.
+>
+> I am not merging yet because of one new problem: the last commits added `project_demo_final.mp4` (22.5 MB). Videos should be linked, not committed.
+>
+> Before merging:
+>
+> 1. Delete `project_demo_final.mp4` from the PR, upload it to YouTube or Google Drive, and point the link in the "Project Demonstration Video" section there.
+>
+> That is all that is left; then I will merge.
+
+### 14.2.1. Independent verification results
+
+| Verification criterion | Lecturer's reported result |
+|---|---|
+| Fresh-copy dependency installation | Successful |
+| Automated rebuild | Successful |
+| Reported execution duration | 37 seconds |
+| Source and reference checksums | 7/7 passed |
+| Automated tests | 71/71 passed |
+| Previous requested corrections | 5/5 completed |
+| README structure | Accepted |
+| Raw snapshot overwrite protection | Accepted |
+| Remaining requirement | External video hosting |
+
+This independent assessment provides additional evidence that the project can be executed outside the original development environment.
+
+### 14.2.2. Minor floating-point differences
+
+The lecturer reported that the only regenerated output exhibiting differences was:
+
+`results/permutation_results.csv`
+
+The differences were restricted to the final floating-point digits of the `null_mean` field.
+
+Floating-point numbers represent real-valued quantities using finite binary precision. Differences in numerical environments, arithmetic implementation or operation ordering can produce minor differences in the least significant digits.
+
+The exact cause of the lecturer's observed difference was not independently investigated.
+
+The reported difference does not indicate a demonstrated change in the principal correlation coefficients, permutation p-values or scientific conclusions.
+
+The lecturer accepted the computational analysis.
+
+Consequently, no modifications were made to the permutation analysis, numerical precision, statistical methodology or committed analytical results.
+
+This observation also illustrates the distinction between scientific numerical reproducibility and exact byte-for-byte reproducibility across computational environments.
+
+## 14.3. Initial Repository Verification
+
+The existing Python virtual environment was activated:
+
+```bash
+source /Users/pauliahmetzeki/2026_FF_Student_Projects/Pauli_Ahmetzeki/.venv/bin/activate
+```
+
+The initial repository status was inspected:
+
+```bash
+pwd
+git status
+git log -1 --oneline
+ls -lh project_demo_final.mp4
+```
+
+The working directory was:
+
+```text
+/Users/pauliahmetzeki/2026_FF_Student_Projects/Pauli_Ahmetzeki
+```
+
+The active branch was `main`, synchronised with `origin/main`.
+
+The working tree was clean.
+
+The initial commit was:
+
+```text
+eae6663 Day 13: Complete final reproducibility audit and submission documentation
+```
+
+The demonstration video was present locally.
+
+Its displayed file size was approximately 21 MiB, corresponding to 22,459,133 bytes, or approximately 22.5 decimal MB.
+
+## 14.4. Preservation of the Original Demonstration Video
+
+Before removing the video from Git tracking, an independent local backup was created outside the repository.
+
+Commands:
+
+```bash
+mkdir -p ~/CERN_Project_Backup
+
+cp -p project_demo_final.mp4 ~/CERN_Project_Backup/
+
+ls -lh ~/CERN_Project_Backup/project_demo_final.mp4
+```
+
+The backup location was:
+
+```text
+~/CERN_Project_Backup/project_demo_final.mp4
+```
+
+The `mkdir -p` command creates the backup directory if necessary.
+
+The `cp -p` command copies the video while preserving relevant file metadata.
+
+The original and backup files were verified using SHA-256:
+
+```bash
+shasum -a 256 project_demo_final.mp4 ~/CERN_Project_Backup/project_demo_final.mp4
+```
+
+Both files returned the same checksum:
+
+```text
+3ea867150cfd9bc1d628c362a898e5d7980e01734cb703e607f7b1b0b5b4e680
+```
+
+This checksum also matched the value previously recorded during the demonstration video preparation and final verification.
+
+Result:
+
+- Original video preserved.
+- Separate local backup created.
+- Original and backup files verified as byte-identical by SHA-256.
+- No video editing or re-encoding performed locally.
+
+## 14.5. External Video Hosting
+
+Google Drive was selected as the external hosting platform.
+
+The selection was based on ease of uploading, preservation of the original uploaded file and browser-based accessibility.
+
+The video was uploaded using the Google Drive web interface.
+
+The sharing permissions were configured to allow anyone possessing the link to view the video.
+
+The sharing link was checked by the project author using an incognito browser window.
+
+External demonstration video:
+
+[Watch the project demonstration on Google Drive](https://drive.google.com/file/d/1VSJxjA7rxf8BlXzDdCxg9P-xzRCh4gFC/view?usp=drive_link)
+
+The video remains the demonstration material prepared during Day 12.
+
+Previously verified video duration:
+
+```text
+29.477 seconds
+```
+
+This satisfies the required demonstration duration of 10–30 seconds.
+
+External playback accessibility was checked manually by the project author. No automated external availability monitoring or independent checksum verification of a downloaded Google Drive copy was performed.
+
+## 14.6. Removal of the Demonstration Video from Git Tracking
+
+The video was removed from the Git index using:
+
+```bash
+git rm --cached -- project_demo_final.mp4
+```
+
+Observed output:
+
+```text
+rm 'Pauli_Ahmetzeki/project_demo_final.mp4'
+```
+
+The `--cached` option removes a file from Git tracking without deleting its working-directory copy.
+
+This was selected instead of ordinary `git rm` to preserve the original local video.
+
+The removal was verified using:
+
+```bash
+git status
+git diff --cached --stat
+git ls-files -- project_demo_final.mp4
+ls -lh project_demo_final.mp4
+ls -lh ~/CERN_Project_Backup/project_demo_final.mp4
+```
+
+The staged binary-file difference was:
+
+```text
+Pauli_Ahmetzeki/project_demo_final.mp4 | Bin 22459133 -> 0 bytes
+```
+
+The video initially appeared both as a staged deletion and as an untracked working-directory file.
+
+This was expected because Git tracking had been removed while the physical file remained present.
+
+The `git ls-files` command returned no video filename.
+
+Both local video copies remained present.
+
+### 14.6.1. Git history preservation
+
+A normal deletion commit was selected rather than rewriting the existing branch history.
+
+This approach removes the video from the final proposed repository contents and, following the commit and push, should remove it from the net pull request file changes.
+
+However, the binary remains present in earlier Git commits.
+
+No history rewriting, force-pushing or repository-wide object purging was performed.
+
+If complete removal from historical commits is required by the lecturer, that would constitute a separate repository-management operation.
+
+## 14.7. Inspection of Existing Video References
+
+Existing README references were inspected using:
+
+```bash
+grep -n -i -E 'project_demo_final|demonstration video|\.mp4' README.md
+```
+
+Observed output:
+
+```text
+410:### Project Demonstration Video
+416:[Watch the project demonstration](project_demo_final.mp4)
+```
+
+The existing ignore rules were inspected:
+
+```bash
+cat .gitignore
+```
+
+Tracked text files were searched:
+
+```bash
+git grep -n -I 'project_demo_final.mp4' -- . ':!DEVELOPMENT_LOG.md'
+```
+
+Observed result:
+
+```text
+README.md:416:[Watch the project demonstration](project_demo_final.mp4)
+```
+
+The historical development log was excluded from this search because its references document previous development activities and should remain unchanged.
+
+Only one active local demonstration video link required replacement.
+
+## 14.8. README External Link Modification
+
+The local demonstration video link was replaced with the Google Drive sharing link.
+
+The following Python code was executed:
+
+```bash
+python - <<'PY'
+from pathlib import Path
+
+path = Path("README.md")
+
+original = path.read_bytes()
+
+old = b"[Watch the project demonstration](project_demo_final.mp4)"
+
+new = b"[Watch the project demonstration on Google Drive](https://drive.google.com/file/d/1VSJxjA7rxf8BlXzDdCxg9P-xzRCh4gFC/view?usp=drive_link)"
+
+assert original.count(old) == 1, "Expected exactly one local video link."
+
+updated = original.replace(old, new, 1)
+
+path.write_bytes(updated)
+
+assert path.read_bytes() == updated
+assert old not in updated
+assert new in updated
+assert updated.replace(new, old, 1) == original
+
+print("PASS: Local video link replaced with Google Drive link.")
+print("PASS: All other README content preserved.")
+PY
+```
+
+Byte-level file operations were selected to preserve the existing encoding, line endings and unrelated documentation content.
+
+The assertions verified that:
+
+- Exactly one original link existed.
+- The replacement was written successfully.
+- The obsolete local link was removed.
+- The new external link was present.
+- Reversing the replacement reproduced the original README bytes.
+
+Observed output:
+
+```text
+PASS: Local video link replaced with Google Drive link.
+PASS: All other README content preserved.
+```
+
+The modification was inspected using:
+
+```bash
+sed -n '405,425p' README.md
+git diff -- README.md
+```
+
+The Git diff confirmed that only one README line was replaced.
+
+The Project Demonstration Video section now directs readers to Google Drive.
+
+## 14.9. Prevention of Accidental Video Recommitting
+
+Because the original video was intentionally retained locally, an exclusion rule was added to `.gitignore`.
+
+The following Python code was executed:
+
+```bash
+python - <<'PY'
+from pathlib import Path
+
+path = Path(".gitignore")
+original = path.read_bytes()
+
+rule = b"/project_demo_final.mp4"
+
+assert rule not in original.splitlines(), "Video ignore rule already exists."
+
+separator = b"\n" if original.endswith(b"\n") else b"\n\n"
+
+addition = (
+    separator
+    + b"# Externally hosted project demonstration video\n"
+    + rule
+    + b"\n"
+)
+
+updated = original + addition
+
+path.write_bytes(updated)
+
+assert path.read_bytes().startswith(original)
+assert rule in path.read_bytes().splitlines()
+
+print("PASS: Video ignore rule added.")
+print("PASS: All previous .gitignore content preserved.")
+PY
+```
+
+Observed output:
+
+```text
+PASS: Video ignore rule added.
+PASS: All previous .gitignore content preserved.
+```
+
+The updated `.gitignore` contains:
+
+```gitignore
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+.ipynb_checkpoints/
+# Automated testing cache
+.pytest_cache/
+
+# Externally hosted project demonstration video
+/project_demo_final.mp4
+```
+
+A filename-specific exclusion rule was selected rather than a general `*.mp4` rule.
+
+The leading slash anchors the exclusion to the directory containing this `.gitignore` file.
+
+The existing file did not previously contain a final newline. The modification added the required newline while preserving the previous content.
+
+The rule was verified using:
+
+```bash
+cat .gitignore
+git check-ignore -v project_demo_final.mp4
+git status
+git diff -- .gitignore
+```
+
+Observed ignore-rule verification:
+
+```text
+Pauli_Ahmetzeki/.gitignore:10:/project_demo_final.mp4   project_demo_final.mp4
+```
+
+The video no longer appeared as an untracked file in the ordinary Git status output.
+
+## 14.10. Initial Combined Modification Audit
+
+The following commands were executed:
+
+```bash
+git status --short
+
+git diff --check
+git diff --cached --check
+
+git diff --stat
+git diff --cached --stat
+
+git ls-files -- project_demo_final.mp4
+
+git grep -n -I 'project_demo_final.mp4' -- . ':!DEVELOPMENT_LOG.md'
+
+shasum -a 256 project_demo_final.mp4 ~/CERN_Project_Backup/project_demo_final.mp4
+```
+
+Observed Git status:
+
+```text
+ M .gitignore
+ M README.md
+D  project_demo_final.mp4
+```
+
+Observed unstaged difference summary:
+
+```text
+Pauli_Ahmetzeki/.gitignore | 5 ++++-
+Pauli_Ahmetzeki/README.md  | 2 +-
+2 files changed, 5 insertions(+), 2 deletions(-)
+```
+
+Observed staged difference summary:
+
+```text
+Pauli_Ahmetzeki/project_demo_final.mp4 | Bin 22459133 -> 0 bytes
+1 file changed, 0 insertions(+), 0 deletions(-)
+```
+
+Both whitespace checks produced no output.
+
+The only remaining active filename reference was:
+
+```text
+.gitignore:10:/project_demo_final.mp4
+```
+
+Both video copies retained their original SHA-256 checksum.
+
+## 14.11. Computational Dependency Audit
+
+The analytical scripts, tests and configuration files were searched for video dependencies:
+
+```bash
+git grep -n -I -i -E 'project_demo_final|\.mp4' -- scripts tests rebuild.sh config.json requirements.txt environment.yml
+```
+
+The command returned no matching lines.
+
+This confirms that no direct textual reference to the demonstration video was found in the inspected computational files.
+
+The video is a submission and communication material rather than an analytical input.
+
+## 14.12. Original Scientific Input Verification
+
+The source and reference checksum manifests were verified:
+
+```bash
+shasum -a 256 -c data/raw/SHA256SUMS.txt
+
+shasum -a 256 -c data/reference/SHA256SUMS.txt
+```
+
+Observed results:
+
+```text
+data/raw/ecdc_chlamydia_2024.pdf: OK
+data/raw/ecdc_chlamydia_table1.csv: OK
+data/raw/eurostat_gdp_per_capita.json: OK
+data/raw/eurostat_health_expenditure_pct_gdp.json: OK
+data/raw/eurostat_health_expenditure_per_capita.json: OK
+data/reference/eurostat_norway_investigation.json: OK
+data/reference/country_codes.csv: OK
+```
+
+All seven source and reference data files passed checksum verification.
+
+No original scientific inputs were modified.
+
+## 14.13. Final Computational Regression Verification
+
+Although no analytical scripts were modified, the complete rebuild was executed to verify that the repository-management corrections did not disrupt the computational workflow.
+
+Command:
+
+```bash
+time bash rebuild.sh
+```
+
+The rebuild completed all twelve stages:
+
+1. Python environment verification.
+2. Original data checksum verification.
+3. Data coverage assessment.
+4. ECDC source data validation.
+5. Data cleaning and merging.
+6. Descriptive statistical analysis.
+7. Descriptive visualisation generation.
+8. Correlation and sensitivity analyses.
+9. Statistical visualisation generation.
+10. Permutation-based statistical verification.
+11. Supplementary year analysis.
+12. Automated testing.
+
+### 14.13.1. Execution environment and timing
+
+Python version:
+
+```text
+Python 3.14.7
+```
+
+Dependency verification:
+
+```text
+No broken requirements found.
+```
+
+Automated testing result:
+
+```text
+71 passed in 15.60s
+```
+
+Final execution timing:
+
+```text
+bash rebuild.sh  19.89s user 5.70s system 92% cpu 27.764 total
+```
+
+The complete rebuild finished successfully in 27.764 seconds of elapsed time.
+
+The execution duration differs from the lecturer's reported 37 seconds. Execution time depends on the computational environment and is not required to be identical.
+
+### 14.13.2. Data coverage verification
+
+| Indicator | 2023 | 2024 |
+|---|---:|---:|
+| Total EU/EEA countries | 30 | 30 |
+| Available chlamydia notification rates | 24 | 24 |
+| Complete-case countries | 23 | 22 |
+| Excluded countries | 7 | 8 |
+| Complete-case coverage | 76.7% | 73.3% |
+| Total reported chlamydia cases in ECDC table | 230,788 | 213,443 |
+
+Both ECDC source validation procedures passed.
+
+The primary analysis year remains 2023.
+
+The supplementary analysis year remains 2024.
+
+### 14.13.3. Principal descriptive findings
+
+The 2023 complete-case dataset retained 23 countries.
+
+| Variable | Mean | Median |
+|---|---:|---:|
+| Chlamydia notification rate | 117.97 | 21.90 |
+| Healthcare expenditure (% GDP) | 7.95 | 7.77 |
+| Healthcare expenditure per capita (EUR) | 3,464.86 | 2,630.33 |
+| GDP per capita (EUR) | 45,842.61 | 30,240.00 |
+
+The previously identified potential outliers remained unchanged.
+
+No countries were removed from the primary complete-case analysis.
+
+### 14.13.4. Principal correlation results
+
+| Exposure | Method | n | Coefficient | p-value | 95% bootstrap CI |
+|---|---|---:|---:|---:|---|
+| Healthcare expenditure (% GDP) | Spearman | 23 | 0.2974 | 0.168107 | [-0.2032, 0.6614] |
+| Healthcare expenditure (% GDP) | Pearson | 23 | 0.3532 | 0.0982714 | [-0.1235, 0.6358] |
+| Healthcare expenditure per capita | Spearman | 23 | 0.8093 | 2.92328e-06 | [0.5578, 0.9275] |
+| Healthcare expenditure per capita | Pearson | 23 | 0.6535 | 0.00072063 | [0.4362, 0.9276] |
+| GDP per capita | Spearman | 23 | 0.8053 | 3.55886e-06 | [0.5524, 0.9270] |
+| GDP per capita | Pearson | 23 | 0.4305 | 0.0403006 | [0.2185, 0.9062] |
+
+All six principal correlations were reproduced.
+
+The primary Spearman association remains statistically non-significant at the predefined 0.05 threshold.
+
+Secondary associations remain exploratory.
+
+### 14.13.5. Sensitivity analysis verification
+
+The primary Spearman sensitivity results remained:
+
+| Scenario | n | Spearman coefficient |
+|---|---:|---:|
+| Complete-case primary analysis | 23 | 0.2974 |
+| Excluding outcome outliers | 21 | 0.1494 |
+| Excluding GDP outliers | 20 | 0.6150 |
+| Excluding all identified outliers | 18 | 0.5562 |
+
+The primary leave-one-out Spearman coefficient range remained:
+
+```text
+0.2095–0.3936
+```
+
+Luxembourg remained the country associated with the largest absolute change in the primary Spearman leave-one-out analysis.
+
+No sensitivity analysis replaced the primary analysis.
+
+### 14.13.6. Permutation analysis verification
+
+The permutation analysis retained:
+
+- 100,000 permutations per association.
+- Random seed 42.
+- Two-sided alternative hypothesis.
+- Plus-one p-value correction.
+
+| Exposure | Permutation p-value | Extreme permutations | Null distribution mean |
+|---|---:|---:|---:|
+| Healthcare expenditure (% GDP) | 0.16700833 | 16,700 | 0.000453 |
+| Healthcare expenditure per capita | 1.99998e-05 | 1 | -0.000221 |
+| GDP per capita | 1.99998e-05 | 1 | -0.000271 |
+
+The significance classifications agreed with the corresponding asymptotic Spearman tests.
+
+No tracked permutation output differences were detected during the local Day 14 rebuild.
+
+### 14.13.7. Supplementary year verification
+
+The supplementary analysis retained 22 complete-case countries in 2024 and 22 matched countries across both years.
+
+The primary 2024 Spearman result remained:
+
+```text
+n = 22
+rho = 0.4153
+p = 0.05462667
+95% bootstrap CI = [-0.0760, 0.7278]
+```
+
+The supplementary analysis reported:
+
+```text
+Original files verified: 39
+All original analytical outputs and configuration remain unchanged.
+```
+
+The original 2023 analytical outputs remained protected during supplementary analysis.
+
+### 14.13.8. Visualisation and testing verification
+
+All twelve figure designs were regenerated in PNG and PDF formats.
+
+All 71 automated tests passed.
+
+The final rebuild message was:
+
+```text
+REBUILD COMPLETED SUCCESSFULLY
+```
+
+No scientific changes were necessary.
+
+## 14.14. Post-Rebuild Git Difference Audit
+
+The following commands were executed after the rebuild:
+
+```bash
+git status --short
+
+git diff --stat
+
+git diff --cached --stat
+
+git diff --check
+
+git diff --cached --check
+
+git diff -- data/processed/ results/ scripts/ tests/ config.json rebuild.sh requirements.txt environment.yml
+```
+
+The Git status remained:
+
+```text
+ M .gitignore
+ M README.md
+D  project_demo_final.mp4
+```
+
+The analytical difference command returned no output.
+
+No changes to tracked processed datasets, analytical results, figures, scripts, tests, configuration or environment specifications were detected.
+
+Both whitespace checks passed.
+
+This demonstrates that the local Day 14 rebuild reproduced the existing tracked analytical outputs without introducing additional tracked modifications.
+
+## 14.15. Final Local Video Integrity Verification
+
+The video exclusion and local file integrity were verified again:
+
+```bash
+git check-ignore -v project_demo_final.mp4
+
+git ls-files -- project_demo_final.mp4
+
+shasum -a 256 project_demo_final.mp4 ~/CERN_Project_Backup/project_demo_final.mp4
+```
+
+The ignore rule remained active.
+
+The video was not listed among tracked files.
+
+Both local video copies retained the checksum:
+
+```text
+3ea867150cfd9bc1d628c362a898e5d7980e01734cb703e607f7b1b0b5b4e680
+```
+
+The computational rebuild did not modify either local video copy or restore its Git tracking.
+
+## 14.16. README Reference and Tracking Audit
+
+A final README reference audit was performed using Python.
+
+The audit extracted Markdown link destinations, separated local and external links, checked local path existence, verified that linked local files were tracked by Git and confirmed the correct Google Drive URL.
+
+The executed audit was:
+
+```bash
+python - <<'PY'
+from pathlib import Path
+from urllib.parse import unquote
+import re
+import subprocess
+
+readme = Path("README.md").read_text(encoding="utf-8")
+
+video_url = (
+    "https://drive.google.com/file/d/"
+    "1VSJxjA7rxf8BlXzDdCxg9P-xzRCh4gFC/"
+    "view?usp=drive_link"
+)
+
+links = re.findall(r"\[[^\]]*\]\(([^)]+)\)", readme)
+
+local_links = []
+external_links = []
+missing_links = []
+untracked_links = []
+
+for link in links:
+    if link.startswith(("https://", "http://", "mailto:")):
+        external_links.append(link)
+        continue
+
+    if link.startswith("#"):
+        continue
+
+    target = unquote(link.split("#", 1)[0])
+    path = Path(target)
+    local_links.append(target)
+
+    if not path.exists():
+        missing_links.append(target)
+        print(f"MISSING: {target}")
+        continue
+
+    if path.is_file():
+        check = subprocess.run(
+            ["git", "ls-files", "--error-unmatch", "--", target],
+            capture_output=True
+        )
+
+        if check.returncode != 0:
+            untracked_links.append(target)
+            print(f"UNTRACKED: {target}")
+            continue
+
+    print(f"OK: {target}")
+
+print("\nREADME LINK AUDIT")
+print(f"Local link occurrences: {len(local_links)}")
+print(f"External link occurrences: {len(external_links)}")
+print(f"Missing local links: {len(missing_links)}")
+print(f"Untracked local file links: {len(untracked_links)}")
+print(f"Google Drive video links: {external_links.count(video_url)}")
+
+assert not missing_links
+assert not untracked_links
+assert external_links.count(video_url) == 1
+assert "](project_demo_final.mp4)" not in readme
+
+print("\nPASS: All local README links resolve.")
+print("PASS: Local file links refer to tracked files.")
+print("PASS: Correct external demonstration video link.")
+print("PASS: No obsolete local video link.")
+PY
+```
+
+Observed output summary:
+
+```text
+README LINK AUDIT
+Local link occurrences: 35
+External link occurrences: 9
+Missing local links: 0
+Untracked local file links: 0
+Google Drive video links: 1
+
+PASS: All local README links resolve.
+PASS: Local file links refer to tracked files.
+PASS: Correct external demonstration video link.
+PASS: No obsolete local video link.
+```
+
+Comparison with the previous Day 13 audit:
+
+| Indicator | Day 13 | Day 14 |
+|---|---:|---:|
+| Local link occurrences | 36 | 35 |
+| External link occurrences | 8 | 9 |
+| Missing local links | 0 | 0 |
+| External demonstration video links | 0 | 1 |
+
+The link counts changed exactly as expected.
+
+The audit counts link occurrences rather than unique destinations.
+
+The automated audit verifies local path existence and tracking of linked local files. It does not verify external website availability, access permissions or playback.
+
+## 14.17. Comparison of Independent and Local Reproducibility Verification
+
+| Verification criterion | Lecturer | Local Day 14 rebuild |
+|---|---|---|
+| Environment | Independent fresh copy | Existing local virtual environment |
+| Reported execution time | 37 seconds | 27.764 seconds |
+| Source and reference checksums | 7/7 passed | 7/7 passed |
+| Automated tests | 71/71 passed | 71/71 passed |
+| Rebuild | Successful | Successful |
+| Analytical output differences | Final digits of permutation null_mean | None detected |
+| Scientific conclusions | Unchanged | Unchanged |
+
+The independent and local verification results support the reproducibility of the computational workflow.
+
+Exact byte-for-byte reproducibility across all possible computational environments is not claimed.
+
+The local Day 14 rebuild was performed in the existing development environment rather than a newly created clone.
+
+The earlier Day 13 fresh-clone verification and the lecturer's subsequent independent verification remain relevant supporting evidence.
+
+## 14.18. Decisions and Learning Outcomes
+
+The following decisions were made during Day 14:
+
+- Google Drive was selected for external demonstration video hosting.
+- The original video was preserved locally and backed up outside the repository.
+- Git tracking was removed using `git rm --cached`.
+- A filename-specific ignore rule was added.
+- The README link was replaced using byte-preserving Python operations.
+- Historical video references in the development log were retained.
+- Existing Git history was preserved rather than rewritten.
+- No numerical rounding or statistical modifications were introduced to address the lecturer's minor floating-point observation.
+- A complete computational regression verification was performed despite the absence of analytical code changes.
+
+These activities provided practical experience with:
+
+- Git index and working-directory distinctions.
+- Tracked, untracked and ignored files.
+- Staged and unstaged modifications.
+- Binary file management.
+- External hosting of submission materials.
+- SHA-256 integrity verification.
+- Python file handling and assertions.
+- Markdown link validation.
+- Regression verification.
+- Floating-point reproducibility limitations.
+- Preservation of scientific and development provenance.
+
+## 14.19. Day 14 Pre-Commit Completion Status
+
+The lecturer's final requested repository correction has been implemented locally.
+
+The external demonstration video link is present in the README.
+
+The original video is preserved locally but removed from Git tracking.
+
+The video is excluded from accidental recommitting.
+
+All 35 local README link occurrences resolve.
+
+All linked local files checked by the audit are tracked.
+
+All seven original data checksums pass.
+
+All twelve computational rebuild stages complete successfully.
+
+All 71 automated tests pass.
+
+No tracked scientific or analytical output modifications were detected.
+
+The original scientific conclusions remain unchanged.
+
+At the time of writing, the Day 14 modifications still require final documentation preservation verification, staging, committing, pushing and pull request verification.
+
+Final merging remains subject to lecturer approval.
+
+No additional computational or scientific development is currently planned.
+
+---

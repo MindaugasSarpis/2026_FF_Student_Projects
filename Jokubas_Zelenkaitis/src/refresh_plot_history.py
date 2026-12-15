@@ -67,7 +67,6 @@ def fetch_series(series_id: str, session=requests) -> pd.Series:
             FRED_CSV_URL,
             params={"id": series_id},
             timeout=30,
-            headers={"User-Agent": "economic-crisis-course-project/1.0"},
         )
         response.raise_for_status()
     except requests.RequestException as exc:

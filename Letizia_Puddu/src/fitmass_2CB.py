@@ -1,8 +1,3 @@
-# ============================================================
-# Fit of the mu+mu- invariant mass (Upsilon 1S, 2S, 3S)
-# Python (PyROOT) translation of the macro fitmass_upsgbg.C
-# ============================================================ 
-
 import ROOT
 from ROOT import RooFit
 import math
@@ -10,7 +5,7 @@ import os
 
 os.makedirs("results", exist_ok=True)
 
-f = ROOT.TFile.Open("data/PbPb2025_upsilon_all_small.root")  # ntuple path 
+f = ROOT.TFile.Open("data/PbPb2025_upsilon_all_small.root")  # ntuple path
 oldtree = f.Get("tree")
 ROOT.gROOT.cd()  # Keep the filtered tree in memory.
 tree = oldtree.CopyTree("mum_PIDMU>0 && mup_PIDMU>0 && mup_PROBNNMU>0.99 && mum_PROBNNMU>0.99 && mum_PT>1000 && mup_PT>1000 && Ups_PT>300 && nFTClusters<30000")
@@ -40,7 +35,6 @@ mu3 = ROOT.RooFormulaVar("mu3", "mu3", "mu1+d2", ROOT.RooArgList(mu1, d2))
 
 width1 = ROOT.RooRealVar("width1", "width1", 34., 30., 70.)
 width12 = ROOT.RooFormulaVar("width12", "width12", "width1*(2.)", ROOT.RooArgList(width1))
-#width12 = ROOT.RooRealVar("width12", "width12", 60., 30., 80.)
 
 width2 = ROOT.RooFormulaVar("width2", "width2", "width1*(10023./9460.)", ROOT.RooArgList(width1))
 width22 = ROOT.RooFormulaVar("width22", "width22", "width12*(10023./9460.)", ROOT.RooArgList(width12))
@@ -51,14 +45,14 @@ width32 = ROOT.RooFormulaVar("width32", "width32", "width12*(10355./9460.)", ROO
 a1 = ROOT.RooRealVar("a1", "", 2.)
 a2 = ROOT.RooRealVar("a2", "", 2.)
 a3 = ROOT.RooRealVar("a3", "", 2.)
-a1_2 = ROOT.RooRealVar("a1_2", "", 2.) # second CB 
+a1_2 = ROOT.RooRealVar("a1_2", "", 2.) # second CB
 a2_2 = ROOT.RooRealVar("a2_2", "", 2.)
 a3_2 = ROOT.RooRealVar("a3_2", "", 2.)
 
 n1 = ROOT.RooRealVar("n1", "", 1.)
 n2 = ROOT.RooRealVar("n2", "", 1.)
 n3 = ROOT.RooRealVar("n3", "", 1.)
-n1_2 = ROOT.RooRealVar("n1_2", "", 1.) # second CB 
+n1_2 = ROOT.RooRealVar("n1_2", "", 1.) # second CB
 n2_2= ROOT.RooRealVar("n2_2", "", 1.)
 n3_2 = ROOT.RooRealVar("n3_2", "", 1.)
 
@@ -97,9 +91,9 @@ model.fitTo(data, RooFit.Strategy(1), RooFit.NumCPU(os.cpu_count() or 1), RooFit
 can = ROOT.TCanvas("can", "", 1700, 1300)
 plot_frame = x.frame(RooFit.Bins(40))
 data.plotOn(plot_frame, RooFit.Name("data"), RooFit.MarkerSize(2))
-model.plotOn(plot_frame, RooFit.Name("sign1"), RooFit.Components("sign1"), RooFit.LineColor(ROOT.kRed), RooFit.LineStyle(ROOT.kDashed), RooFit.LineStyle(5))
-model.plotOn(plot_frame, RooFit.Name("sign2"), RooFit.Components("sign2"), RooFit.LineColor(ROOT.kGreen + 2), RooFit.LineStyle(ROOT.kDashed), RooFit.LineStyle(5))
-model.plotOn(plot_frame, RooFit.Name("sign3"), RooFit.Components("sign3"), RooFit.LineColor(ROOT.kOrange), RooFit.LineStyle(ROOT.kDashed), RooFit.LineStyle(5))
+model.plotOn(plot_frame, RooFit.Name("sign1"), RooFit.Components("sign1"), RooFit.LineColor(ROOT.kRed), RooFit.LineStyle(5))
+model.plotOn(plot_frame, RooFit.Name("sign2"), RooFit.Components("sign2"), RooFit.LineColor(ROOT.kGreen + 2), RooFit.LineStyle(5))
+model.plotOn(plot_frame, RooFit.Name("sign3"), RooFit.Components("sign3"), RooFit.LineColor(ROOT.kOrange), RooFit.LineStyle(5))
 model.plotOn(plot_frame, RooFit.Name("bkgn"), RooFit.Components("bkgn"), RooFit.LineColor(ROOT.kViolet), RooFit.LineStyle(7))
 model.plotOn(plot_frame, RooFit.Name("model"), RooFit.LineColor(ROOT.kBlue), RooFit.LineStyle(1))
 
@@ -137,7 +131,7 @@ ups1 = Nsignal1.getVal()
 ups2 = Nsignal2.getVal()
 ups3 = Nsignal3.getVal()
 
-nbkg_err = Nbkg.getError()  #added
+nbkg_err = Nbkg.getError()
 ups1_err = Nsignal1.getError()
 ups2_err = Nsignal2.getError()
 ups3_err = Nsignal3.getError()
@@ -149,7 +143,6 @@ m1_err = mu1.getError()
 w1_err = width1.getError()
 
 w12_err = (2.) * w1_err
-# w12_err = width12.getError()
 w12 = width12.getVal()
 
 # Note: SetOwnership(object, False) tells Python not to delete the object
@@ -333,7 +326,7 @@ dS_d_nbkg = -(0.5 * ups3) / ((ups3 + nbkg)**1.5)
 err_signif_3 = math.sqrt( (dS_d_ups3 * ups3_err)**2 + (dS_d_nbkg * nbkg_err)**2 )
 
 
-out = open("results/result.txt", "w") #write a txt with fit results
+out = open("results/result_2CB.txt", "w") # write a txt with fit results
 
 out.write("N(Ups_1S) = " +str(ups1)     + " +- " + str(ups1_err) + "\n")
 out.write("N(Ups_2S) = " +str(ups2)     + " +- " + str(ups2_err) + "\n")
@@ -348,5 +341,5 @@ out.write("background = "  + str(nbkg) + " +- " + str(nbkg_err) + "\n")
 
 out.close()
 
-can.SaveAs("results/fitmass.pdf") #save the plot as a pdf
+can.SaveAs("results/fitmass_2CB.pdf") #save the plot as a pdf
 can.Close()

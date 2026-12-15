@@ -1,8 +1,9 @@
 #scan WITH cut at nFTClusters<30000
 import ROOT
-import os
+from pathlib import Path
 
-os.makedirs("results", exist_ok=True)
+OUTPUT_DIR = Path(__file__).resolve().parents[1] / "results" / Path(__file__).stem
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 mup_m_PIDMU = [0, 1, 2, 3, 4, 5]
 mup_m_PT = [700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500]
@@ -332,7 +333,7 @@ err_bkgs = [err_bkg_PID_0, err_bkg_PID_1, err_bkg_PID_2, err_bkg_PID_3, err_bkg_
 
 
 # file.txt 
-out = open("results/results_with_cut.txt", "w")
+out = open(OUTPUT_DIR / "results_with_cut.txt", "w")
 
 for j in range(6):
     out.write(f"-> mup(m)_PIDMU > {j}\n" + "\n")
@@ -427,7 +428,7 @@ for j in range(6):
     leg.AddEntry(g, f"mup(m)_PIDMU>{j}", "")
     leg.Draw()
 
-    c.SaveAs(f"results/significance_PIDMU{j}.pdf")
+    c.SaveAs(str(OUTPUT_DIR / f"significance_PIDMU{j}.pdf"))
 
 # significance plots #Upsilon(1S) with fixed PT
 for i in range(len(mup_m_PT)):
@@ -469,11 +470,11 @@ for i in range(len(mup_m_PT)):
     leg.AddEntry(g, f"mup(m)_PT > {pt} [MeV]", "")
     leg.Draw()
 
-    c.SaveAs(f"results/significance_PT{pt}.pdf")
+    c.SaveAs(str(OUTPUT_DIR / f"significance_PT{pt}.pdf"))
 
 # N_signal(1S) plots at fixed PIDMU
 for j in range(6):
-    c = ROOT.TCanvas(f"c{j}", f"PIDMU>{j}", 800, 600)
+    c = ROOT.TCanvas(f"yield_PIDMU_{j}", f"PIDMU>{j}", 800, 600)
     
     g = ROOT.TGraphErrors()
     for i in range(len(mup_m_PT)):
@@ -504,13 +505,13 @@ for j in range(6):
     leg.AddEntry(g, f"mup(m)_PIDMU>{j}", "")
     leg.Draw()
 
-    c.SaveAs(f"results/N_signal1S_PIDMU{j}.pdf")
+    c.SaveAs(str(OUTPUT_DIR / f"N_signal1S_PIDMU{j}.pdf"))
 
 # N_signal(1S) plots at fixed PT
 for i in range(len(mup_m_PT)):
     pt = mup_m_PT[i]
     
-    c = ROOT.TCanvas(f"canvas_PT_{pt}", f"PT = {pt} MeV", 800, 600)
+    c = ROOT.TCanvas(f"yield_PT_{pt}", f"PT = {pt} MeV", 800, 600)
     
     g = ROOT.TGraphErrors()
     
@@ -546,4 +547,4 @@ for i in range(len(mup_m_PT)):
     leg.AddEntry(g, f"mup(m)_PT > {pt} [MeV]", "")
     leg.Draw()
 
-    c.SaveAs(f"results/N_signal1S_PT{pt}.pdf")
+    c.SaveAs(str(OUTPUT_DIR / f"N_signal1S_PT{pt}.pdf"))

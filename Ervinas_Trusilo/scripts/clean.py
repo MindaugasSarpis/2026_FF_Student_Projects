@@ -9,6 +9,7 @@ What it does, in order (every step is counted in data/processed/cleaning_log.jso
 5. drops products without a name or without the nutrition values we compare;
 6. drops impossible values (negative, more than 100 g per 100 g,
    more sugar than carbohydrates, more than 900 kcal per 100 g).
+Every removed row is listed, with its reason, in data/processed/removed_rows.csv.
 """
 import json
 import re
@@ -56,40 +57,72 @@ def label_claims(df):
     return df
 
 
+GRAMS = ["sugars_100g", "fat_100g", "proteins_100g", "carbohydrates_100g", "saturated-fat_100g", "salt_100g"]
+
+
+def impossible(df):
+    """Why each row's values cannot be true ("" if they can): one reason per row; if several apply,
+    the one later in the list below is kept."""
+    reason = pd.Series("", index=df.index)
+    checks = [
+        ("sugar more than carbohydrates", df["sugars_100g"] > df["carbohydrates_100g"].fillna(100) + 0.5),
+        ("more than 900 kcal per 100 g", df["energy-kcal_100g"] > 900),
+        ("more than 100 g per 100 g", (df[GRAMS] > 100).any(axis=1)),
+        ("negative value", (df[NUTRIENTS] < 0).any(axis=1)),
+    ]
+    for text, mask in checks:
+        reason[mask] = text
+    return reason
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    log = {}
+    log, removed = {}, []
+    keep_cols = ["code", "name", "category", "source_category"]
+
+    def drop(rows, why):
+        """Keep a record of every removed row and the reason."""
+        r = rows[keep_cols].copy()
+        r["reason"] = why if isinstance(why, str) else why[rows.index]
+        removed.append(r)
+
     df = load_raw()
     log["1_rows_downloaded"] = len(df)
 
     # a protein bar found in both bar categories is one product: keep the protein-bars row
     df = df.sort_values("source_category", ascending=False)
-    df = df.drop_duplicates(subset=["category", "code"]).copy()
+    dup = df.duplicated(subset=["category", "code"])
+    drop(df[dup], "duplicate barcode in the same category")
+    df = df[~dup].copy()
     log["2_after_removing_duplicates"] = len(df)
 
     df = label_claims(df)
 
     for col in NUTRIENTS + EXTRA:
         df[col] = pd.to_numeric(df[col], errors="coerce")
+    drop(df[df["name"] == ""], "no product name")
     df = df[df["name"] != ""]
     log["3_with_a_name"] = len(df)
-    df = df.dropna(subset=NUTRIENTS)
+    missing = df[NUTRIENTS].isna()
+    why = missing.apply(lambda r: "missing " + ", ".join(c.replace("_100g", "") for c in NUTRIENTS if r[c]), axis=1)
+    drop(df[missing.any(axis=1)], why)
+    df = df[~missing.any(axis=1)]
     log["4_with_kcal_sugar_fat_protein"] = len(df)
 
-    grams = ["sugars_100g", "fat_100g", "proteins_100g", "carbohydrates_100g", "saturated-fat_100g", "salt_100g"]
-    bad = (df[NUTRIENTS] < 0).any(axis=1) | (df[grams] > 100).any(axis=1) \
-        | (df["energy-kcal_100g"] > 900) \
-        | (df["sugars_100g"] > df["carbohydrates_100g"].fillna(100) + 0.5)
-    log["5_impossible_values_removed"] = int(bad.sum())
-    df = df[~bad]
+    reason = impossible(df)
+    drop(df[reason != ""], reason)
+    log["5_impossible_values_removed"] = int((reason != "").sum())
+    df = df[reason == ""]
     log["6_final_products"] = len(df)
     log["final_by_category_and_group"] = (
         df.groupby(["category", "group"]).size().unstack(fill_value=0).to_dict(orient="index"))
+    log["share_sold_in_france_percent"] = round(100 * df["countries"].str.contains("en:france").mean(), 1)
 
     cols = ["code", "name", "brands", "category", "group", "claim_zero", "claim_protein", "claim_light",
             *NUTRIENTS, *EXTRA, "nutriscore_grade", "nova_group", "additives", "countries",
             "source_category", "query_term"]
     df[cols].sort_values(["category", "group", "code"]).to_csv(OUT / "products.csv", index=False)
+    pd.concat(removed).sort_values(["reason", "category", "code"]).to_csv(OUT / "removed_rows.csv", index=False)
     (OUT / "cleaning_log.json").write_text(json.dumps(log, indent=2), encoding="utf-8")
     print(json.dumps(log, indent=2))
 

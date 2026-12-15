@@ -1,0 +1,4 @@
+what,n_products,n_with,percent,se_percent
+zero sodas with no additives listed (mostly a missing ingredient list),872,166,19.04,1.33
+listed zero sodas with at least one sweetener,706,656,92.92,0.97
+listed zero sodas with two or more sweeteners,706,572,81.02,1.48

@@ -2,7 +2,8 @@
 
 Input:  data/processed/products.csv   (written by clean.py)
 Output: results/summary.csv            one row per comparison and nutrient
-        results/sweeteners.csv         which sweeteners the sodas contain
+        results/sweeteners.csv         which sweeteners the sodas contain (share ± standard error)
+        results/zero_soda_ingredients.csv  zero sodas: ingredient list missing, one / two or more sweeteners
         results/claim_thresholds.csv   how many products meet the EU "sugar-free" / "fat-free" limit
         results/fig*.svg / fig*.png    the figures
 
@@ -57,7 +58,15 @@ plt.rcParams.update({
     "ytick.color": INK2, "axes.spines.top": False, "axes.spines.right": False,
     "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8, "axes.axisbelow": True,
     "svg.fonttype": "none", "figure.dpi": 150,
+    "svg.hashsalt": str(SEED),    # fixed ids inside the SVG, so every run writes identical files
 })
+
+
+def share(mask):
+    """Share of True in a column, in percent, with its standard error sqrt(p(1-p)/n) (binomial)."""
+    n, k = len(mask), int(mask.sum())
+    p = k / n
+    return {"n_products": n, "n_with": k, "percent": 100 * p, "se_percent": 100 * np.sqrt(p * (1 - p) / n)}
 
 
 def boot_median_diff(a, b, rng):
@@ -88,7 +97,7 @@ def compare(df):
 
 
 def save(fig, name):
-    fig.savefig(RES / f"{name}.svg", bbox_inches="tight")
+    fig.savefig(RES / f"{name}.svg", bbox_inches="tight", metadata={"Date": None})   # no timestamp
     fig.savefig(RES / f"{name}.png", bbox_inches="tight", dpi=200)
     plt.close(fig)
 
@@ -126,9 +135,21 @@ def sweetener_table(df):
         for grp in ["regular", "zero"]:
             g = s[s.group == grp]
             has = g["additives"].fillna("").apply(lambda t: any(x.startswith(code) for x in t.split(",")))
-            rows.append({"sweetener": name, "group": grp, "share_percent": 100 * has.mean(), "n_products": len(g)})
+            sh = share(has)
+            rows.append({"sweetener": name, "group": grp, "share_percent": sh["percent"],
+                         "se_percent": sh["se_percent"], "n_with": sh["n_with"], "n_products": sh["n_products"]})
     t = pd.DataFrame(rows)
-    t.to_csv(RES / "sweeteners.csv", index=False)
+    t.to_csv(RES / "sweeteners.csv", index=False, float_format="%.2f")
+
+    # zero sodas: how many list no ingredients at all, and how many of the others mix two or more sweeteners
+    z = s[s.group == "zero"]
+    listed = z["additives"].notna()
+    n_sweet = z.loc[listed, "additives"].apply(
+        lambda t: sum(any(x.startswith(code) for x in t.split(",")) for code in SWEETENERS))
+    rows = [{"what": "zero sodas with no additives listed (mostly a missing ingredient list)", **share(~listed)},
+            {"what": "listed zero sodas with at least one sweetener", **share(n_sweet >= 1)},
+            {"what": "listed zero sodas with two or more sweeteners", **share(n_sweet >= 2)}]
+    pd.DataFrame(rows).to_csv(RES / "zero_soda_ingredients.csv", index=False, float_format="%.2f")
     return t
 
 
@@ -154,9 +175,10 @@ def threshold_table(df):
     for cat, grp in [("sodas", "regular"), ("sodas", "zero"),
                      ("yogurts", "regular"), ("yogurts", "zero"), ("yogurts", "light")]:
         g = df[(df.category == cat) & (df.group == grp)]
+        sugar, fat = share(g["sugars_100g"] <= FREE_LIMIT), share(g["fat_100g"] <= FREE_LIMIT)
         rows.append({"category": cat, "group": grp, "n_products": len(g),
-                     "sugar_free_percent": 100 * (g["sugars_100g"] <= FREE_LIMIT).mean(),
-                     "fat_free_percent": 100 * (g["fat_100g"] <= FREE_LIMIT).mean()})
+                     "sugar_free_percent": sugar["percent"], "sugar_free_se": sugar["se_percent"],
+                     "fat_free_percent": fat["percent"], "fat_free_se": fat["se_percent"]})
     t = pd.DataFrame(rows)
     t.to_csv(RES / "claim_thresholds.csv", index=False, float_format="%.1f")
     return t
@@ -223,7 +245,8 @@ def main():
     fig_yogurts(df, ["fat_100g", "sugars_100g", "energy-kcal_100g"])
     thresholds = threshold_table(df)
     pd.set_option("display.width", 200)
-    print(summary.round(2).to_string(index=False))
+    short = summary[["category", "claim", "nutrient", "median_regular", "median_claim", "p_value"]]
+    print(short.round(3).to_string(index=False))          # all columns are in results/summary.csv
     print(thresholds.round(1).to_string(index=False))
 
 

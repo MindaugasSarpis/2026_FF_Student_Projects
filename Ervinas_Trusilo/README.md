@@ -2,6 +2,8 @@
 
 Semester project for *Best Research and Data Analysis Practices from CERN* (Vilnius University, autumn 2026), Ervinas Trusilo.
 
+▶ **[Project video (25 s)](video/project_video.mp4)** · 📄 **[One-page report](report.md)**
+
 ## Question
 
 Supermarket shelves are full of products whose name makes a promise: **"zero"** (no sugar), **"protein"** (more protein), **"light"** (less fat or fewer calories). Do these products really differ from ordinary products of the same kind, and what do they give up in return?
@@ -42,19 +44,42 @@ bash scripts/rebuild.sh                 # the one command
 | 2 | `scripts/clean.py` | `data/raw/` | `data/processed/products.csv`, `cleaning_log.json` |
 | 3 | `scripts/analyze.py` | `data/processed/products.csv` | `results/` (figures and tables) |
 
-**Reproducibility check:** delete `data/processed/` and `results/`, run `bash scripts/rebuild.sh`, and the same tables and figures come back. To refresh the raw snapshot itself, delete `data/raw/*.json` and run the same command (about an hour, because the server is slow).
+The command ends with the tests in `tests/` (`python -m pytest -q tests`): 16 checks of the claim rules (e.g. "Coca-Cola Zéro" is *zero*, "Zerozero lemonade" is not), of the impossible-value filter and of the statistics (the bootstrap interval finds a known shift of 5 and gives the same interval every run). A failed check stops the command with an error.
+
+**Reproducibility check:** delete `data/processed/` and `results/`, run `bash scripts/rebuild.sh`, and the same tables and figures come back, byte for byte. To refresh the raw snapshot itself, delete `data/raw/*.json` and run the same command (about an hour, because the server is slow).
 
 All parameters (categories, claim words, the rules that recognise a claim in a product name) are in `config.json`.
 
+### Columns of `data/processed/products.csv`
+
+One row per product. Nutrition values are per 100 g (per 100 ml for sodas), as printed on the package.
+
+| Column | Meaning | Unit |
+|---|---|---|
+| `code` | barcode (EAN) | – |
+| `name`, `brands` | product name and brand as entered in Open Food Facts | – |
+| `category` | sodas, yogurts, breakfast-cereals or bars (cereal bars + protein bars) | – |
+| `group` | regular, zero, protein or light, from the name (see Method) | – |
+| `claim_zero`, `claim_protein`, `claim_light` | does the name make this claim | True / False |
+| `energy-kcal_100g` | energy | kcal per 100 g |
+| `sugars_100g`, `fat_100g`, `proteins_100g`, `carbohydrates_100g`, `saturated-fat_100g`, `salt_100g` | nutrients | g per 100 g |
+| `nutriscore_grade`, `nova_group` | Nutri-Score (a–e) and NOVA processing group (1–4) | – |
+| `additives` | additive codes, e.g. `en:e951` (aspartame) | – |
+| `countries` | countries where the product is sold | – |
+| `source_category`, `query_term` | which download the row came from | – |
+
+Every row removed while cleaning is listed, with its reason, in `data/processed/removed_rows.csv` (barcode, name, category, reason).
+
 ## Method
 
-1. **Cleaning** (`clean.py`): remove duplicate products (same barcode), products without a name or without energy, sugar, fat and protein values, and impossible values (negative, more than 100 g per 100 g, more sugar than carbohydrates, more than 900 kcal per 100 g). Every step is counted in `data/processed/cleaning_log.json`.
+1. **Cleaning** (`clean.py`): remove duplicate products (same barcode), products without a name or without energy, sugar, fat and protein values, and impossible values (negative, more than 100 g per 100 g, more sugar than carbohydrates, more than 900 kcal per 100 g). Every step is counted in `data/processed/cleaning_log.json`, and every removed row is listed with its reason in `data/processed/removed_rows.csv`.
 2. **Claim from the name**: a product is *zero*, *protein* or *light* if its name says so, in English, French, German or Spanish (rules in `config.json`). A "light" soda (Coca-Cola light) counts as *zero*. Every product of the protein-bar category counts as *protein*.
 3. **Comparison** (`analyze.py`): for each category, claim and nutrient
    - the **median** of both groups (the middle product; unlike the mean it is not pulled by a few extreme products such as protein powders),
    - the difference of the medians with a **95 % bootstrap interval** (2000 resamples, fixed seed),
    - a **Mann-Whitney U test** (p-value: how likely a difference this large would be if the claim made no difference).
 4. **Legal limit**: the share of products with at most 0.5 g sugar (or fat) per 100 g, the EU limit for a "sugar-free" ("fat-free") claim.
+5. **Uncertainty of a share**: every percentage is given ± its standard error, √(p(1 − p)/n), with p the share and n the number of products.
 
 ## Results
 
@@ -67,18 +92,18 @@ All parameters (categories, claim words, the rules that recognise a claim in a p
 
 ![Sweeteners in sodas](results/fig2_sweeteners.png)
 
-- The sugar is replaced mostly by **acesulfame K (65 % of zero sodas)**, **aspartame (48 %)** and **sucralose (26 %)**. Of the zero sodas with an ingredient list, **81 % combine at least two sweeteners**.
-- **Regular sodas contain sweeteners too**: acesulfame K is listed in 22 % of them, sucralose in 17 %. Many "regular" sodas replace part of their sugar without saying "zero".
-- 19 % of zero sodas have no ingredient list in the database, so these shares are lower bounds.
+- The sugar is replaced mostly by **acesulfame K (65 ± 2 % of zero sodas)**, **aspartame (48 ± 2 %)** and **sucralose (26 ± 1 %)**. Of the zero sodas that list their additives, **81 ± 1 % combine at least two sweeteners** (`results/zero_soda_ingredients.csv`).
+- **Regular sodas contain sweeteners too**: acesulfame K is listed in 22 ± 2 % of them, sucralose in 17 ± 1 %. Many "regular" sodas replace part of their sugar without saying "zero".
+- 19 ± 1 % of zero sodas list no additives at all in the database (mostly a missing ingredient list), so these shares are lower bounds.
 
-- By the EU rule for a "sugar-free" claim (at most 0.5 g sugar per 100 ml, Regulation (EC) No 1924/2006), **95 % of zero sodas qualify**, against 13 % of regular sodas (`results/claim_thresholds.csv`).
+- By the EU rule for a "sugar-free" claim (at most 0.5 g sugar per 100 ml, Regulation (EC) No 1924/2006), **95 ± 1 % of zero sodas qualify** (827 of 872), against 13 ± 1 % of regular sodas (`results/claim_thresholds.csv`).
 
 ### Zero and light yogurts: "zero" does not mean zero sugar
 
 ![Light and zero yogurts against regular yogurts](results/fig4_light_zero_yogurts.png)
 
 - **Light yogurts** keep their promise on fat: median **0 g fat** against 2.5 g, and **53 kcal** against 80 kcal per 100 g. The fat is *not* replaced by sugar: the median sugar is the same (5.9 g against 5.8 g, difference +0.04 g, 95 % CI −1.1 to +0.7 g).
-- **"Zero" yogurts** are mostly *zero fat* (76 % have at most 0.5 g fat), but **only 10 % would qualify as sugar-free**. Their median is 4.7 g sugar per 100 g, about 1 g less than regular yogurt. The word "zero" on a yogurt usually means 0 % fat, "zero added sugar" or "zero lactose", while the milk sugar (lactose, about 4–5 g per 100 g) stays. A buyer who reads "zero" as on a soda is misled.
+- **"Zero" yogurts** are mostly *zero fat* (76 ± 3 % have at most 0.5 g fat), but **only 10 ± 2 % would qualify as sugar-free** (18 of 185). Their median is 4.7 g sugar per 100 g, about 1 g less than regular yogurt. The word "zero" on a yogurt usually means 0 % fat, "zero added sugar" or "zero lactose", while the milk sugar (lactose, about 4–5 g per 100 g) stays. A buyer who reads "zero" as on a soda is misled.
 
 ### Protein products
 
@@ -108,13 +133,15 @@ Ervinas_Trusilo/
 │   ├── raw/             downloads as received, never edited
 │   └── processed/       written by clean.py
 ├── scripts/             download.py, clean.py, analyze.py, rebuild.sh
+├── tests/               test_clean.py, test_analyze.py (run by rebuild.sh)
+├── video/               project_video.mp4 and make_video.py (needs ffmpeg; not part of the pipeline)
 └── results/             figures (SVG and PNG) and tables (CSV), written by analyze.py
                          summary.csv, sweeteners.csv, claim_thresholds.csv, fig1–fig4
 ```
 
 ## Limitations
 
-- Open Food Facts is filled in by volunteers: values can be wrong or missing, and the products are not a random sample of what is sold (the most scanned products come first, and a quarter of the products are sold in France).
+- Open Food Facts is filled in by volunteers: values can be wrong or missing, and the products are not a random sample of what is sold (the most scanned products come first, and 37 % of the products are sold in France, `cleaning_log.json`).
 - A claim is recognised from the product name; a claim printed only on the package front is missed, and a name can match by accident.
 - Ingredient lists are often missing, so sweetener shares are lower bounds.
 

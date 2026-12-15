@@ -9,4 +9,5 @@ cd "$(dirname "$0")/.."
 python scripts/download.py   # keeps the files already in data/raw/ (the fixed snapshot)
 python scripts/clean.py      # data/raw/ -> data/processed/products.csv
 python scripts/analyze.py    # data/processed/ -> results/
+python -m pytest -q tests    # checks of the claim rules, the cleaning and the statistics
 echo "Done: see results/"

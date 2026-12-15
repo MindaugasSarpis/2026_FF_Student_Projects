@@ -97,7 +97,7 @@ if [ "$FULL_REBUILD" = true ]; then
     rm -rf ./Data/Processed/*
     python ./Scripts/Raw_Image_Analysis.py
 elif [ "$MOCK_REBUILD" = true ]; then
-    echo "[1/2] Mock rebuild: NOT wiping data and extracting from MOCK raw images(NOTE:All data generated has enging {*MOCK*})..."
+    echo "[1/2] Mock rebuild: NOT wiping data and extracting from MOCK raw images(NOTE:All data generated has enging {*MOCK*})..."\n"no updates on REAME.md nor presentation.md"
     rm -rf ./Data/Processed/*MOCK.png
     python ./Scripts/Raw_Image_Analysis_MOCK.py
 else

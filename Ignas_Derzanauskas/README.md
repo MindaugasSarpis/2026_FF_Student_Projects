@@ -314,8 +314,4 @@ Agreement between the analytical solution and Brent's numerical solution verifie
 ### Unit Conversions
 
 - https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8
-
-
-### Unit Conversions
-
 - https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors

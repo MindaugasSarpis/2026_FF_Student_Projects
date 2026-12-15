@@ -14,6 +14,17 @@ The generated app needs no installation: open `results/index.html` in a browser.
 python -m pip install -r requirements.txt
 ```
 
+## Results
+
+| Strategy | Solve rate | Average guesses |
+|---|---:|---:|
+| OATER + letter frequency | 98.75% | 3.81 |
+| Candidate-only frequency (ALERT opener) | 99.05% | 3.67 |
+| CRANE + letter frequency | 99.22% | 3.71 |
+| OATER + expected remaining | 100.00% | 3.52 |
+
+OATER, ORATE, and ROATE are the best openers, tied at 1.7892 average distinct letters found per answer. See the [interactive results](results/index.html) or the [project report](results/project_report.md) for details.
+
 ## Regenerate
 
 To rebuild all data and generate the app from the project directory, run:

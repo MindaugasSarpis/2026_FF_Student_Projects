@@ -6,17 +6,17 @@ Olga Chernomor, Michael Woodhams, Diep Thi Hoang, Heiko Schmidt
 Host:    cytos (SSE4.2, 24 GB RAM)
 Command: iqtree3 -s results/structures/folds_2026_12_04_11_10/alignment/folds_2026_12_04_11_10_3di_alignment.fasta -st AA -m data/substitution_matrix/Q.3Di.AF+G4 -B 1000 -seed 1 -T 8 --prefix results/structures/folds_2026_12_04_11_10/tree/folds_2026_12_04_11_10_3di -redo
 Seed:    1 (Using SPRNG - Scalable Parallel Random Number Generator)
-Time:    Tue Dec 15 09:53:42 2026
+Time:    Tue Dec 15 13:49:24 2026
 Kernel:  SSE2 - 8 threads (10 CPU cores detected)
 
 Reading alignment file results/structures/folds_2026_12_04_11_10/alignment/folds_2026_12_04_11_10_3di_alignment.fasta ... Fasta format detected
-Reading fasta file: done in 0.000109911 secs using 80.97% CPU
+Reading fasta file: done in 0.000108004 secs using 83.33% CPU
 Alignment most likely contains protein sequences
-Constructing alignment: done in 0.00100684 secs using 502.6% CPU
+Constructing alignment: done in 0.0011301 secs using 470.8% CPU
 Alignment has 9 sequences with 715 columns, 581 distinct patterns
 372 parsimony-informative, 179 singleton sites, 164 constant sites
                                                 Gap/Ambiguity  Composition  p-value
-Analyzing sequences: done in 2.38419e-05 secs using 469.8% CPU
+Analyzing sequences: done in 1.90735e-05 secs using 424.7% CPU
    1  CAE48276.1|influenzaA|birds_mammals|H7N1         21.68%    passed     99.98%
    2  CAN89842.1|influenzaA|birds_mammals|H3N2         20.84%    passed     99.41%
    3  AAK71687.1|influenzaA|birds_mammals|H1N2         20.84%    passed     89.04%
@@ -27,9 +27,9 @@ Analyzing sequences: done in 2.38419e-05 secs using 469.8% CPU
    8  AAW73083.1|influenzaC|Homo_Sapiens|mammals|HEF    8.39%    passed     48.98%
    9  CEE50066.1|influenzaD|cattle|HEF                  7.13%    passed     37.06%
 ****  TOTAL                                            17.87%  0 sequences failed composition chi2 test (p-value<5%; df=19)
-Checking for duplicate sequences: done in 2.90871e-05 secs using 505.4% CPU
+Checking for duplicate sequences: done in 2.7895e-05 secs using 591.5% CPU
 
-Create initial parsimony tree by phylogenetic likelihood library (PLL)... 0.002 seconds
+Create initial parsimony tree by phylogenetic likelihood library (PLL)... 0.001 seconds
 Generating 1000 samples for ultrafast bootstrap (seed: 1)...
 Reading model parameters from file data/substitution_matrix/Q.3Di.AF
 
@@ -40,20 +40,20 @@ Estimate model parameters (epsilon = 0.100)
 3. Current log-likelihood: -8189.681
 Optimal log-likelihood: -8189.663
 Gamma shape alpha: 2.375
-Parameters optimization took 3 rounds (0.028 sec)
+Parameters optimization took 3 rounds (0.039 sec)
 Wrote distance file to... 
 Computing ML distances based on estimated model parameters...
-Calculating distance matrix: done in 0.001683 secs using 580.4% CPU
-Computing ML distances took 0.001860 sec (of wall-clock time) 0.010711 sec (of CPU time)
-Setting up auxiliary I and S matrices: done in 6.29425e-05 secs using 554.5% CPU
-Constructing RapidNJ tree: done in 0.000283957 secs using 685% CPU
-Computing RapidNJ tree took 0.000385 sec (of wall-clock time) 0.002500 sec (of CPU time)
+Calculating distance matrix: done in 0.001477 secs using 331.5% CPU
+Computing ML distances took 0.001739 sec (of wall-clock time) 0.005412 sec (of CPU time)
+Setting up auxiliary I and S matrices: done in 0.000101089 secs using 285.9% CPU
+Constructing RapidNJ tree: done in 0.00061202 secs using 388.7% CPU
+Computing RapidNJ tree took 0.000990 sec (of wall-clock time) 0.003489 sec (of CPU time)
 Log-likelihood of RapidNJ tree: -8211.459
 --------------------------------------------------------------------
 |             INITIALIZING CANDIDATE TREE SET                      |
 --------------------------------------------------------------------
-Generating 98 parsimony trees... 0.036 second
-Computing log-likelihood of 79 initial trees ... 0.204 seconds
+Generating 98 parsimony trees... 0.037 second
+Computing log-likelihood of 79 initial trees ... 0.254 seconds
 Current best score: -8189.663
 
 Do NNI search on 20 best initial trees
@@ -62,25 +62,27 @@ BETTER TREE FOUND at iteration 1: -8189.663
 Iteration 10 / LogL: -8189.751 / Time: 0h:0m:0s
 Iteration 20 / LogL: -8189.680 / Time: 0h:0m:0s
 Finish initializing candidate tree set (2)
-Current best tree score: -8189.663 / CPU time: 0.763
+Current best tree score: -8189.663 / CPU time: 0.907
 Number of iterations: 20
 --------------------------------------------------------------------
 |               OPTIMIZING CANDIDATE TREE SET                      |
 --------------------------------------------------------------------
-Iteration 30 / LogL: -8189.734 / Time: 0h:0m:1s (0h:0m:2s left)
+Iteration 30 / LogL: -8189.734 / Time: 0h:0m:1s (0h:0m:3s left)
 UPDATE BEST LOG-LIKELIHOOD: -8189.663
 UPDATE BEST LOG-LIKELIHOOD: -8189.663
 Iteration 40 / LogL: -8191.125 / Time: 0h:0m:1s (0h:0m:2s left)
-Iteration 50 / LogL: -8190.465 / Time: 0h:0m:1s (0h:0m:1s left)
+Iteration 50 / LogL: -8190.465 / Time: 0h:0m:2s (0h:0m:2s left)
 Log-likelihood cutoff on original alignment: -8238.660
-Iteration 60 / LogL: -8189.726 / Time: 0h:0m:1s (0h:0m:1s left)
+Iteration 60 / LogL: -8189.726 / Time: 0h:0m:2s (0h:0m:1s left)
 Iteration 70 / LogL: -8189.698 / Time: 0h:0m:2s (0h:0m:1s left)
-Iteration 80 / LogL: -8198.393 / Time: 0h:0m:2s (0h:0m:0s left)
-Iteration 90 / LogL: -8189.730 / Time: 0h:0m:2s (0h:0m:0s left)
+Iteration 80 / LogL: -8198.393 / Time: 0h:0m:3s (0h:0m:0s left)
+Iteration 90 / LogL: -8189.730 / Time: 0h:0m:3s (0h:0m:0s left)
+UPDATE BEST LOG-LIKELIHOOD: -8189.663
 UPDATE BEST LOG-LIKELIHOOD: -8189.663
 Iteration 100 / LogL: -8189.676 / Time: 0h:0m:3s (0h:0m:0s left)
 Log-likelihood cutoff on original alignment: -8238.660
 NOTE: Bootstrap correlation coefficient of split occurrence frequencies: 1.000
+UPDATE BEST LOG-LIKELIHOOD: -8189.663
 TREE SEARCH COMPLETED AFTER 102 ITERATIONS / Time: 0h:0m:3s
 
 --------------------------------------------------------------------
@@ -91,17 +93,17 @@ Estimate model parameters (epsilon = 0.010)
 1. Initial log-likelihood: -8189.663
 Optimal log-likelihood: -8189.663
 Gamma shape alpha: 2.377
-Parameters optimization took 1 rounds (0.008 sec)
+Parameters optimization took 1 rounds (0.007 sec)
 BEST SCORE FOUND : -8189.663
 Creating bootstrap support values...
 Split supports printed to NEXUS file results/structures/folds_2026_12_04_11_10/tree/folds_2026_12_04_11_10_3di.splits.nex
 Total tree length: 3.640
 
 Total number of iterations: 102
-CPU time used for tree search: 22.439 sec (0h:0m:22s)
-Wall-clock time used for tree search: 3.202 sec (0h:0m:3s)
-Total CPU time used: 23.043 sec (0h:0m:23s)
-Total wall-clock time used: 3.289 sec (0h:0m:3s)
+CPU time used for tree search: 24.396 sec (0h:0m:24s)
+Wall-clock time used for tree search: 3.849 sec (0h:0m:3s)
+Total CPU time used: 24.986 sec (0h:0m:24s)
+Total wall-clock time used: 3.951 sec (0h:0m:3s)
 
 Computing bootstrap consensus tree...
 Reading input file results/structures/folds_2026_12_04_11_10/tree/folds_2026_12_04_11_10_3di.splits.nex...
@@ -120,4 +122,4 @@ Ultrafast bootstrap approximation results written to:
   Consensus tree:                results/structures/folds_2026_12_04_11_10/tree/folds_2026_12_04_11_10_3di.contree
   Screen log file:               results/structures/folds_2026_12_04_11_10/tree/folds_2026_12_04_11_10_3di.log
 
-Date and Time: Tue Dec 15 09:53:45 2026
+Date and Time: Tue Dec 15 13:49:28 2026

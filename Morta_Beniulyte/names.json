@@ -1,0 +1,18 @@
+{
+    "Sample" : {
+        "Nirogacestatas" : ["Niro", "Nirogacestatas"],
+        "K" : ["K", "kntrl"]
+    },
+    "Genes" : [
+        "GDF15",
+        "HES1",
+        "CD82",
+        "NEDD4",
+        "GADD45A",
+        "NEURL1",
+        "P21",
+        "FM129A",
+        "WNT2B",
+        "TRB3"
+    ]
+}

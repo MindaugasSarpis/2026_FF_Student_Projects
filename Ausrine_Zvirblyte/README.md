@@ -82,7 +82,7 @@ Everything is written to `results/`. The report lists the most important files i
 
 ### Example report
 
-![Report](examples/report.png)
+
 
 
 Github repository was structured based on Miglės BacPhylo and <a href="https://slides.com/johanneskoester/snakemake-tutorial#/60" > Snakemakes provided slides </a>

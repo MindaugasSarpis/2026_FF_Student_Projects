@@ -1,7 +1,7 @@
 """Turn the raw snapshots in data/raw/gps/ into one clean table.
 
-Input:  data/raw/gps/**/gps_*.txt.gz   (never edited; the laptop's files and,
-        in data/raw/gps/cloud/, those collected by GitHub Actions)
+Input:  data/raw/published/gps/gps_*.txt.gz   (never edited; downloaded by
+        scripts/download_data.py from the data repository)
 Output: data/processed/positions.csv.gz
         results/data_quality.json   (how many rows each check removed)
 
@@ -21,7 +21,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from common import CONFIG, GPS_COLUMNS, PROCESSED, RAW_GPS, RESULTS, TIMEZONE, VEHICLE_TYPES
+from common import CONFIG, GPS_COLUMNS, MISSING_DATA, PROCESSED, RAW_GPS, RESULTS, TIMEZONE, VEHICLE_TYPES
 
 MARKER = "#FETCHED_AT_UTC="
 HEADER_START = "Transportas,"
@@ -116,16 +116,15 @@ QUALITY_CHECKS = {
 
 
 def main():
-    files = sorted(RAW_GPS.rglob("gps_*.txt.gz"))
+    files = sorted(RAW_GPS.glob("gps_*.txt.gz"))
     if not files:
-        raise SystemExit(f"No raw files in {RAW_GPS}. Run scripts/collect.py first.")
+        raise SystemExit(f"No raw files in {RAW_GPS}. {MISSING_DATA}")
 
     # Tidy each file on its own: numbers take far less memory than the raw text.
     df = pd.concat([tidy(read_raw_file(p)) for p in files], ignore_index=True)
     report = {"raw_files": len(files), "rows_in_snapshots": len(df)}
 
-    # 4. The same reading (same vehicle, same measurement time) in several snapshots,
-    #    or saved both by the laptop and by GitHub Actions.
+    # 4. The same reading (same vehicle, same measurement time) in several snapshots.
     df = df.sort_values("fetched_at").drop_duplicates(["vehicle_id", "measured_at"], keep="first")
     report["unique_readings"] = len(df)
 

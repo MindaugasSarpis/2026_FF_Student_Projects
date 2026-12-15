@@ -1,6 +1,6 @@
 """Extract what the analysis needs from the GTFS timetable.
 
-Input:  data/raw/gtfs/gtfs_*.zip (each day uses the version saved on or before it)
+Input:  data/raw/published/gtfs/gtfs_*.zip (each day uses the version saved on or before it)
 Output: data/processed/scheduled_trips.csv  one row per trip on each collected day:
             date, gtfs_trip_id, route, direction_id, start_s, scheduled_headway_s
         data/processed/shapes.csv           route lines, for drawing maps
@@ -16,7 +16,7 @@ import zipfile
 
 import pandas as pd
 
-from common import PROCESSED, RAW_GTFS, RESULTS
+from common import MISSING_DATA, PROCESSED, RAW_GTFS, RESULTS
 
 
 def read(zf, name, **kwargs):
@@ -72,7 +72,7 @@ def gtfs_for_date(files, date):
 def main():
     files = sorted(RAW_GTFS.glob("gtfs_*.zip"))
     if not files:
-        raise SystemExit(f"No GTFS file in {RAW_GTFS}. Run scripts/collect.py first.")
+        raise SystemExit(f"No GTFS file in {RAW_GTFS}. {MISSING_DATA}")
     quality = json.loads((RESULTS / "data_quality.json").read_text(encoding="utf-8"))
     first = pd.Timestamp(quality["first_reading"]).date()
     last = pd.Timestamp(quality["last_reading"]).date()

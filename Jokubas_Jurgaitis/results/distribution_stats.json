@@ -1,27 +1,27 @@
 {
   "delay_s": {
-    "n": 3033668,
-    "mean": 136.8,
-    "sd": 271.006,
-    "median": 53.0,
-    "p12_5": -41.0,
-    "p87_5": 341.0,
-    "mid75_mean": 150.0,
-    "mid75_sd": 166.044,
-    "skewness": 2.87,
-    "excess_kurtosis": 10.05
+    "n": 3097350,
+    "mean": 135.194,
+    "sd": 270.1,
+    "median": 52.0,
+    "p12_5": -42.0,
+    "p87_5": 337.0,
+    "mid75_mean": 147.5,
+    "mid75_sd": 164.74,
+    "skewness": 2.88,
+    "excess_kurtosis": 10.18
   },
   "gap_ratio": {
-    "n": 2549831,
-    "mean": 0.987,
+    "n": 2613224,
+    "mean": 0.988,
     "sd": 0.38,
     "median": 0.984,
-    "p12_5": 0.66,
+    "p12_5": 0.662,
     "p87_5": 1.26,
-    "mid75_mean": 0.96,
-    "mid75_sd": 0.261,
-    "skewness": 1.13,
+    "mid75_mean": 0.961,
+    "mid75_sd": 0.26,
+    "skewness": 1.14,
     "excess_kurtosis": 4.92
   },
-  "gap_ratio_readings_removed_above_max": 46784
+  "gap_ratio_readings_removed_above_max": 47784
 }

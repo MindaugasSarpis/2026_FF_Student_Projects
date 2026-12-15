@@ -7,8 +7,13 @@ from pathlib import Path
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 CONFIG = json.loads((PROJECT_DIR / "config.json").read_text(encoding="utf-8"))
 
-RAW_GPS = PROJECT_DIR / "data" / "raw" / "gps"
-RAW_GTFS = PROJECT_DIR / "data" / "raw" / "gtfs"
+# The analysis reads only the published data, downloaded by scripts/download_data.py
+# from the data repository (pinned to one commit in config.json), so anyone gets the
+# same input. scripts/collect.py, run on a laptop, saves to data/raw/gps/ and
+# data/raw/gtfs/ instead: a local backup that the analysis does not read.
+RAW_GPS = PROJECT_DIR / "data" / "raw" / "published" / "gps"
+RAW_GTFS = PROJECT_DIR / "data" / "raw" / "published" / "gtfs"
+MISSING_DATA = "Run `python scripts/download_data.py` first to download the raw data."
 PROCESSED = PROJECT_DIR / "data" / "processed"
 RESULTS = PROJECT_DIR / "results"
 
@@ -70,5 +75,5 @@ def latest_gtfs():
     """Path of the newest saved GTFS timetable."""
     files = sorted(RAW_GTFS.glob("gtfs_*.zip"))
     if not files:
-        raise FileNotFoundError(f"No GTFS file in {RAW_GTFS}. Run scripts/collect.py first.")
+        raise FileNotFoundError(f"No GTFS file in {RAW_GTFS}. {MISSING_DATA}")
     return files[-1]

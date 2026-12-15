@@ -133,7 +133,8 @@ def live_tab():
         fig.update_yaxes(autorange="reversed")
         st.plotly_chart(style(fig, 230), use_container_width=True)
     st.caption(f"Updated {df['fetched_at'].max():%H:%M:%S} · refreshes every 30 s · "
-               f"on time = {LO // 60:+d} to {HI // 60:+d} min · source: stops.lt")
+               f"on time = {LO // 60:+d} to {HI // 60:+d} min · "
+               "data source: JUDU (SĮ „Susisiekimo paslaugos“), judu.lt, via stops.lt")
 
 
 # --------------------------------------------------------------- analysis
@@ -256,8 +257,11 @@ def about_tab():
 **Data collected:** {q['first_reading'][:16]} to {q['last_reading'][:16]},
 {q['clean_readings']:,} clean GPS readings of {q['vehicles']} vehicles.
 
-**Sources:** live vehicle positions (`gps_full.txt`) and the GTFS timetable from
-[stops.lt](https://www.stops.lt/vilnius/), saved every minute by `scripts/collect.py`.
+**Data source:** JUDU (SĮ „Susisiekimo paslaugos“), [judu.lt](https://judu.lt/): live vehicle
+positions (`gps_full.txt`) and the GTFS timetable from [stops.lt](https://www.stops.lt/vilnius/),
+saved every minute by `scripts/collect.py`. Used under the publisher's
+[terms of use](https://judu.lt/wp-content/uploads/2022/03/Duomenu-naudojimo-salygos-lt.pdf);
+this dashboard is not endorsed by the publisher.
 
 **Data quality:** rows removed by each check in `scripts/clean.py`:""")
     st.json(q["removed"])
@@ -269,6 +273,8 @@ timetabled gap were left out of the bunching analysis.""")
 
 
 st.title("🚌 Vilnius public transport")
+st.caption("Data source: [JUDU](https://judu.lt/) (SĮ „Susisiekimo paslaugos“), via "
+           "[stops.lt](https://www.stops.lt/vilnius/). Student project, not endorsed by the publisher.")
 # The tabs only need the small tables in results/, so the dashboard also runs online
 # (Streamlit Community Cloud) without the raw or processed data.
 if not (RESULTS / "punctuality_overall.csv").exists():

@@ -1,11 +1,12 @@
-"""Download the raw data collected by GitHub Actions.
+"""Download the raw data, collected by GitHub Actions, from the data repository.
 
-The live feed was saved around the clock by a scheduled workflow in a separate
-repository (see config.json, "data_repo_zip"). This script downloads that
-repository as a zip and copies its raw files into this project:
+The live feed was saved around the clock by a workflow in a separate repository,
+https://github.com/qathh/vilnius-transport-data (6-15 December 2026). This
+script downloads that repository as a zip, at the commit fixed in config.json
+("data_repo_zip"), so everyone gets exactly the same files, and copies them to:
 
-    data/raw/gps/cloud/gps_YYYY-MM-DD_HHMM.txt.gz
-    data/raw/gtfs/gtfs_YYYY-MM-DD.zip
+    data/raw/published/gps/gps_YYYY-MM-DD_HHMM.txt.gz   (201 files)
+    data/raw/published/gtfs/gtfs_YYYY-MM-DD.zip
 
 Files that are already here are not downloaded again. Run:
     python scripts/download_data.py
@@ -25,7 +26,7 @@ def main():
     with urllib.request.urlopen(request, timeout=300) as response:
         archive = zipfile.ZipFile(io.BytesIO(response.read()))
 
-    targets = {"data/raw/gps/": RAW_GPS / "cloud", "data/raw/gtfs/": RAW_GTFS}
+    targets = {"data/raw/gps/": RAW_GPS, "data/raw/gtfs/": RAW_GTFS}
     new = 0
     for member in archive.namelist():
         # names look like "vilnius-transport-data-main/data/raw/gps/gps_....txt.gz"

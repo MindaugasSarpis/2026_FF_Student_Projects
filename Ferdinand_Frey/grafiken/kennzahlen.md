@@ -75,3 +75,14 @@ Left out: ltglink.lt (the scraper recorded only LTG Link's flexible fare, not it
 | 1 week | 5,059 | €13.81 | 93% |
 | 3 weeks | 6,393 | €9.81 | 94% |
 | 6 weeks | 6,209 | €7.01 | 94% |
+
+## Foreign railways and price by lead time
+
+Trains offered by a railway of the start or destination country and by another railway: 3,992; the other railway was cheaper for 1,296 (32%).
+
+| Booked ahead | Trains | Median cheapest price | Both kinds of railway | Other railway cheaper |
+|---|---:|---:|---:|---:|
+| 1 day | 8,338 | €80.00 | 1,408 | 23% |
+| 1 week | 5,059 | €69.99 | 772 | 41% |
+| 3 weeks | 6,393 | €58.75 | 935 | 36% |
+| 6 weeks | 6,209 | €45.00 | 806 | 36% |

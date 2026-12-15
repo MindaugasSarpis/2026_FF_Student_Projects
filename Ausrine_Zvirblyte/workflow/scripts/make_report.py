@@ -183,6 +183,14 @@ def body_html(title, content, variance, replicates, links):
             table_html(headers, rows),
             f'<p class="caption">Source: {link(source, source_link, links)}</p>',
         ]
+        if content["aa_tree"]:
+            parts += [
+                "<h3>Amino acid tree</h3>",
+                image_html(content["aa_tree"]["png"], "amino acid tree"),
+                '<p class="caption">Maximum-likelihood tree of the amino acid alignment, midpoint rooted. '
+                "Colours are only for orientation. "
+                f"{link('Figure as PDF', content['aa_tree']['pdf_link'], links)}.</p>",
+            ]
 
     if content["sets"]:
         parts.append("<h2>Structures</h2>")
@@ -193,6 +201,12 @@ def body_html(title, content, variance, replicates, links):
             '<p class="caption">The best structure of each protein is the AlphaFold 3 replicate '
             "with the highest mean pLDDT of the C-alpha atoms.</p>",
         ]
+
+        if item["trees"]:
+            tree = item["trees"]
+            parts += [f"<h4>{esc(tree['heading'])}</h4>", image_html(tree["png"], tree["heading"]),
+                      f'<p class="caption">{esc(tree["caption"])} '
+                      f"{link('Figure as PDF', tree['pdf_link'], links)}.</p>"]
 
         if item["variance"]:
             norm = ("H / log2(20)" if variance["entropy_norm"] == "alphabet"
@@ -229,19 +243,34 @@ def document_html(title, body):
             f"<title>{esc(title)}</title><style>{CSS}</style></head><body>\n{body}\n</body></html>\n")
 
 
-def main(title, dpi, html_path, pdf_path, aln_stats, sets, set_dirs, plddt_files,
-         best_dirs, variance_pdfs, replicate_pdfs, replicate_csvs, variance, replicates):
+def main(title, dpi, html_path, pdf_path, aln_stats, aa_tree_pdfs, tree_3di_pdfs, tanglegram_pdfs,
+         sets, set_dirs, plddt_files, best_dirs, variance_pdfs, replicate_pdfs, replicate_csvs,
+         variance, replicates):
     html_path = Path(html_path)
     report_dir = html_path.parent
 
-    content = {"stats": None, "sets": []}
+    content = {"stats": None, "aa_tree": None, "sets": []}
     if aln_stats:
         headers, rows = stats_rows(aln_stats[0])
         content["stats"] = (headers, rows, Path(aln_stats[0]).name, relative(aln_stats[0], report_dir))
 
+    if aa_tree_pdfs:  # only the amino acid tree was made
+        content["aa_tree"] = {"png": render(aa_tree_pdfs[0], dpi),
+                              "pdf_link": relative(aa_tree_pdfs[0], report_dir)}
+
     for i, name in enumerate(sets):
-        item = {"name": name, "variance": None, "replicates": None,
+        item = {"name": name, "variance": None, "replicates": None, "trees": None,
                 "best": best_structure_rows(plddt_files[i], set_dirs[i], best_dirs[i])}
+        for pdfs, heading, caption in (
+            (tree_3di_pdfs, "3Di tree",
+             "Maximum-likelihood tree of the 3Di alignment, midpoint rooted. Colours are only for orientation."),
+            (tanglegram_pdfs, "Amino acid and 3Di trees",
+             "Amino acid tree (left) and 3Di tree (right), both midpoint rooted. Tips with the same "
+             "accession are joined by a line. Colours are only for orientation."),
+        ):
+            if pdfs:
+                item["trees"] = {"heading": heading, "caption": caption, "png": render(pdfs[i], dpi),
+                                 "pdf_link": relative(pdfs[i], report_dir)}
         if variance_pdfs:
             item["variance"] = {"png": render(variance_pdfs[i], dpi),
                                 "pdf_link": relative(variance_pdfs[i], report_dir)}
@@ -276,6 +305,9 @@ if __name__ == "__main__":
                 snakemake.output.html,
                 snakemake.output.pdf,
                 list(snakemake.input.aln_stats),
+                list(snakemake.input.aa_tree_pdfs),
+                list(snakemake.input.tree_3di_pdfs),
+                list(snakemake.input.tanglegram_pdfs),
                 list(snakemake.params.sets),
                 list(snakemake.params.set_dirs),
                 list(snakemake.input.plddt),

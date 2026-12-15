@@ -41,7 +41,7 @@ amino_acids:
       threads: null            #null = use global_resources.default_threads
   
     tree:
-      enabled: false
+      enabled: true
       iqtree:
         model: "MFP"              #MFP- ModelFinder Plus; can be fixed model e.g. LG+G4
         bootstrap: 1000           #ultrafast bootstrap replicates (-B); 0 = disabled
@@ -58,7 +58,7 @@ structures:
     threads: null               # null = use global_resources.default_threads
   
   tree_3di:
-    enabled: false
+    enabled: true
     iqtree:
       matrix_file: "Q.3Di.AF"   # or null, if it is the only file in data/substitution_matrix
       bootstrap: 1000

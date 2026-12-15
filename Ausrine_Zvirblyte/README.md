@@ -4,21 +4,21 @@ A Snakemake pipeline for primary quality contol and phylogenetic analysis of pro
 
 ## What the current version of pipline does:
 **Amino acid sequences:**
-- combines the *.fasta sequences into one file (if they were given as separate files)
-- multiple sequence alignment (MAFFT)
-- alignment statistics (length, number of sequences, pairwise identity, identical sites, min/max sequence length), calculated with Biopython in the same way as in Geneious Prime
-- phylogenetic tree from the produced alignment (IQ-TREE2)
-- extracts full sequence names to `aa_full_names.txt`
+- Combines the *.fasta sequences into one file (if they were given as separate files)
+- Multiple sequence alignment (MAFFT)
+- Alignment statistics (length, number of sequences, pairwise identity, identical sites, min/max sequence length), calculated with Biopython in the same way as in Geneious Prime
+- Pphylogenetic tree from the produced alignment (IQ-TREE2)
+- Extracts full sequence names to `aa_full_names.txt`
 - JSON files for AlphaFold3 server, with or without custom MSA
 	- sequences to be used as custom MSA should be placed in one *.fasta file in `data/af3_msa`
 	- if `data/af3_msa` has no FASTA file, the MSA is made from the input amino acid sequences
 
 **Structures:**
-- picks the best AlphaFold3 replicate of each protein based on highest mean pLDDT of the Cα atoms
-- extracts chainA of each best structure
-- structural alignment of the chainA structures using the 3Di alphabet (FoldMason)
+- Picks the best AlphaFold3 replicate of each protein based on highest mean pLDDT of the Cα atoms
+- Extracts chainA of each best structure
+- Etructural alignment of the chainA structures using the 3Di alphabet (FoldMason)
 	- if amino acid input is enabled, sequence names in the alignment are replaced with the full names from `aa_full_names.txt`
-- phylogenetic tree of the 3Di alignment (IQ-TREE 3) with the Q.3Di.AF substitution matrix (+G4)
+- Phylogenetic tree of the 3Di alignment (IQ-TREE 3) with the Q.3Di.AF substitution matrix (+G4)
 - pLDDT variance between different proteins is calculated
 - pLDDT variance between the replicates of single protein is calculated
 
@@ -62,7 +62,7 @@ Important:
 
 ## Results:
 
-Everything is written to `results/`. The report lists the most important files in its "Result files" section:
+Everything is written to `results/`. The report lists the most important files in its "Result files" section.
 
 | Main results | File |
 |---|---|

@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Editors and OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Raw data: published in https://github.com/qathh/vilnius-transport-data,
+# downloaded by scripts/download_data.py (and local backups from collect.py)
+data/raw/
+
+# Outputs that the scripts rebuild
+data/processed/

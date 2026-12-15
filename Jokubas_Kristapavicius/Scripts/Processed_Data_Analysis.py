@@ -29,7 +29,7 @@ def update_readme(readme_file: Path, results: dict[str,list[dict]]):
         df = pd.DataFrame(rows)
         sections.append(f"### Method: `{direction}`\n\n{df.to_markdown(index=False)}")
     markdown_content = "\n\n".join(sections)
-    block = f"\n{start_marker}\n{markdown_content}\n{end_marker}"
+    block = f"{start_marker}\n{markdown_content}\n{end_marker}"
 
 
     text = readme_file.read_text(encoding="utf-8")

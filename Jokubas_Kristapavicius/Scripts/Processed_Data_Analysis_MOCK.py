@@ -221,5 +221,3 @@ for target_, reference_ in versus_:
         fig.suptitle(f'{target_} vs {reference_}\ntolerance: {delta_time} days')
         fig.savefig(output_graph_dir / f"Monte_Carlo_{target_}_vs_{reference_}_tolerance_{delta_time}_days_MOCK.png")
 
-update_readme(readme_file=read_me_path,results=     results_dic)
-update_readme(readme_file=presentation_path,results=results_dic)

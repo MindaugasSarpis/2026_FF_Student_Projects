@@ -98,6 +98,7 @@ if [ "$FULL_REBUILD" = true ]; then
     python ./Scripts/Raw_Image_Analysis.py
 elif [ "$MOCK_REBUILD" = true ]; then
     echo "[1/2] Mock rebuild: NOT wiping data and extracting from MOCK raw images(NOTE:All data generated has enging {*MOCK*})..."
+    rm -rf ./Data/Processed/*MOCK.png
     python ./Scripts/Raw_Image_Analysis_MOCK.py
 else
     echo "[1/2] Fast rebuild: skipping raw image extraction (using cached .pkl)..."

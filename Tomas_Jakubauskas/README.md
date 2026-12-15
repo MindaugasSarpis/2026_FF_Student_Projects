@@ -51,6 +51,13 @@ The required datasets are downloaded automatically during execution and cached l
 - **Size distributions and completeness roll-off:** Truncated Pareto power-law fits and Kolmogorov–Smirnov (KS) goodness-of-fit distances across varying minimum diameter cutoffs ($D_{\min}$) expose detection roll-off at smaller diameters: fitted slopes flatten artificially below a survey's completeness threshold and stabilize better at larger diameters ($D \ge 10\text{–}20\text{ km}$).
 - **Atmospheric shielding and planetary physics:** Dense atmospheres (such as Venus and Earth) filter out smaller projectiles through atmospheric breakup and ablation, shifting observed crater sizes toward larger diameters compared with airless bodies. Cross-body correlations with gravity and pressure remain exploratory because surface age and resolution also vary independently.
 
+[Power law slopes](results/power_law_slope_stability_for_all_planets.png)
+[Earth data](results/Earth_crater_heatmap_and_hemisphere_count.png)
+[Moon data](results/Moon_crater_heatmap_and_hemisphere_count.png)
+[Mars data](results/Mars_crater_heatmap_and_hemisphere_count.png)
+[Mercury data](results/Mercury_crater_heatmap_and_hemisphere_count.png)
+[Venus data](results/Venus_crater_heatmap_and_hemisphere_count.png)
+[Ceres data](results/Ceres_crater_heatmap_and_hemisphere_count.png)
 
 ### Project demonstration
 

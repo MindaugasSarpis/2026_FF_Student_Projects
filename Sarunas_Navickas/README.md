@@ -46,6 +46,8 @@ pip install -r requirements.txt
 python src/data_download_script.py      # 1. download the data into data (folder)
 python src/make_map.py           # 2. interactive map  -> results/delay_map.html
 python src/make_plots.py         # 3. figures          -> results/figures/
+
+python src/make_plots.py --highlight "SWE"    # To create exact figures seen in Results part of this README.
 ```
 
 Open `results/delay_map.html` in a browser. The scripts can be re-run at any time; the download
@@ -53,7 +55,7 @@ script skips files that already exist (except the current year, which is refresh
 
 ### Choosing figures and periods (`make_plots.py`)
 
-By default it builds figures 1, 3 and 4, with figure 3 for the last complete year (2025).
+By default it builds figures 1, 3 and 4, with figure 3 being for 2016 - 2025 with no highlighted country.
 
 | Option | Meaning | Example |
 |---|---|---|
@@ -61,7 +63,7 @@ By default it builds figures 1, 3 and 4, with figure 3 for the last complete yea
 | `--years` | periods for figure 3; one image per entry; may be repeated | `--years 2024`, `--years 2022-2024`, `--years 2020,2021,2022`, `--years each`|
 | `--months` | restrict figures 3 and 4 to some months | `--months 6-9` (summer) |
 | `--top` | countries shown in figure 3 | `--top 10` |
-| `--highlight` | country always shown (red) in figure 3; `""` for none | `--highlight LTU` (default) |
+| `--highlight` | country always shown (red) in figure 3; `""` for none | `--highlight ""` (default) |
 | `--min-flights` | minimum flights for a country to be ranked in figure 3 | `--min-flights 50000` |
 | `--free-scale` | give each image of figure 3 its own x-axis | |
 | `--rolling` | figure 1: add a dashed 12-month average | |

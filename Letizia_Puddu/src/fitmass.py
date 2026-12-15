@@ -1,7 +1,7 @@
 # ============================================================
 # Fit of the mu+mu- invariant mass (Upsilon 1S, 2S, 3S)
 # Python (PyROOT) translation of the macro fitmass_upsgbg.C
-# ============================================================ 
+# ============================================================
 
 import ROOT
 from ROOT import RooFit
@@ -10,7 +10,7 @@ import os
 
 os.makedirs("results", exist_ok=True)
 
-f = ROOT.TFile.Open("data/PbPb2025_upsilon_all_small.root")  # ntuple path 
+f = ROOT.TFile.Open("data/PbPb2025_upsilon_all_small.root")  # ntuple path
 oldtree = f.Get("tree")
 ROOT.gROOT.cd()  # Keep the filtered tree in memory.
 tree = oldtree.CopyTree("mum_PIDMU>0 && mup_PIDMU>0 && mup_PROBNNMU>0.99 && mum_PROBNNMU>0.99 && mum_PT>1000 && mup_PT>1000 && Ups_PT>300 && nFTClusters<30000")
@@ -68,7 +68,7 @@ sig_conv1 = ROOT.RooAddPdf("sig_conv1", "sig_conv1", ROOT.RooArgList(myCB1, myga
 sig_conv2 = ROOT.RooAddPdf("sig_conv2", "sig_conv2", ROOT.RooArgList(myCB2, mygaus2), ROOT.RooArgList(fCBU))
 sig_conv3 = ROOT.RooAddPdf("sig_conv3", "sig_conv3", ROOT.RooArgList(myCB3, mygaus3), ROOT.RooArgList(fCBU))
 
-# olny one CB
+# only one CB
 # sig_conv1 = myCB1
 # sig_conv2 = myCB2
 # sig_conv3 = myCB3
@@ -81,19 +81,8 @@ sign1 = ROOT.RooExtendPdf("sign1", "sign1", sig_conv1, Nsignal1)
 sign2 = ROOT.RooExtendPdf("sign2", "sign2", sig_conv2, Nsignal2)
 sign3 = ROOT.RooExtendPdf("sign3", "sign3", sig_conv3, Nsignal3)
 
-#p = ROOT.RooRealVar("p", "p", -0.001, -0.01, 0.)
-#bkg = ROOT.RooExponential("bkg", "bkg", x, p)
-
-# Chebychev
-p0 = ROOT.RooRealVar("p0", "p0", 0., -2., 2.)
-p1 = ROOT.RooRealVar("p1", "p1", 0., -1., 1.)
-bkg = ROOT.RooChebychev("bkg", "bkg", x, ROOT.RooArgList(p0, p1))
-
-# Bernstein
-#p0 = ROOT.RooRealVar("p0", "p0", 0., -10., 10.)
-#p1 = ROOT.RooRealVar("p1", "p1", 0., -10., 10.)
-#p2 = ROOT.RooRealVar("p2", "p2", 0., -10., 10.)
-#bkg = ROOT.RooBernstein("bkg", "bkg", x, ROOT.RooArgList(p0, p1, p2))
+p = ROOT.RooRealVar("p", "p", -0.001, -0.01, 0.)
+bkg = ROOT.RooExponential("bkg", "bkg", x, p)
 
 Nbkg = ROOT.RooRealVar("Nbkg", "yield of background", N * 0.5, 0., N)
 bkgn = ROOT.RooExtendPdf("bkgn", "bkgn", bkg, Nbkg)
@@ -106,9 +95,9 @@ model.fitTo(data, RooFit.Strategy(1), RooFit.NumCPU(os.cpu_count() or 1), RooFit
 can = ROOT.TCanvas("can", "", 1700, 1300)
 plot_frame = x.frame(RooFit.Bins(40))
 data.plotOn(plot_frame, RooFit.Name("data"), RooFit.MarkerSize(2))
-model.plotOn(plot_frame, RooFit.Name("sign1"), RooFit.Components("sign1"), RooFit.LineColor(ROOT.kRed), RooFit.LineStyle(ROOT.kDashed), RooFit.LineStyle(5))
-model.plotOn(plot_frame, RooFit.Name("sign2"), RooFit.Components("sign2"), RooFit.LineColor(ROOT.kGreen + 2), RooFit.LineStyle(ROOT.kDashed), RooFit.LineStyle(5))
-model.plotOn(plot_frame, RooFit.Name("sign3"), RooFit.Components("sign3"), RooFit.LineColor(ROOT.kOrange), RooFit.LineStyle(ROOT.kDashed), RooFit.LineStyle(5))
+model.plotOn(plot_frame, RooFit.Name("sign1"), RooFit.Components("sign1"), RooFit.LineColor(ROOT.kRed), RooFit.LineStyle(5))
+model.plotOn(plot_frame, RooFit.Name("sign2"), RooFit.Components("sign2"), RooFit.LineColor(ROOT.kGreen + 2), RooFit.LineStyle(5))
+model.plotOn(plot_frame, RooFit.Name("sign3"), RooFit.Components("sign3"), RooFit.LineColor(ROOT.kOrange), RooFit.LineStyle(5))
 model.plotOn(plot_frame, RooFit.Name("bkgn"), RooFit.Components("bkgn"), RooFit.LineColor(ROOT.kViolet), RooFit.LineStyle(7))
 model.plotOn(plot_frame, RooFit.Name("model"), RooFit.LineColor(ROOT.kBlue), RooFit.LineStyle(1))
 
@@ -140,7 +129,7 @@ ups1 = Nsignal1.getVal()
 ups2 = Nsignal2.getVal()
 ups3 = Nsignal3.getVal()
 
-nbkg_err = Nbkg.getError()  #added
+nbkg_err = Nbkg.getError()
 ups1_err = Nsignal1.getError()
 ups2_err = Nsignal2.getError()
 ups3_err = Nsignal3.getError()
@@ -335,7 +324,7 @@ dS_d_nbkg = -(0.5 * ups3) / ((ups3 + nbkg)**1.5)
 err_signif_3 = math.sqrt( (dS_d_ups3 * ups3_err)**2 + (dS_d_nbkg * nbkg_err)**2 )
 
 
-out = open("results/result.txt", "w") #write a txt with fit results
+out = open("results/result.txt", "w") # write a txt with fit results
 
 out.write("N(Ups_1S) = " +str(ups1)     + " +- " + str(ups1_err) + "\n")
 out.write("N(Ups_2S) = " +str(ups2)     + " +- " + str(ups2_err) + "\n")

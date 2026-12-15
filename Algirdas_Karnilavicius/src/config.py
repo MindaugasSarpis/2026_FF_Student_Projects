@@ -14,6 +14,7 @@ PROCESSED_DIR = PROJECT_DIR / "data" / "processed" # path to save clean data
 
 # --- Choose what you want -------------------------------------------------
 YEARS = [2019, 2020, 2021, 2022, 2023, 2024, 2025]
+EXAMPLE_YEAR = 2023      # the one year shown day by day in crashes_per_day.png (any year in YEARS)
 TABLES = ["characteristics", "places", "road_users"]
 
 # --- Where each file is (download links) ---------------------------------

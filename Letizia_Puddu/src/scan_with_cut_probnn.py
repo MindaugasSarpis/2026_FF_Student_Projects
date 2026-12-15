@@ -1,7 +1,8 @@
 #scan WITH cut at nFTClusters<30000 + probnnmu
 import ROOT
-import os
-os.makedirs("results", exist_ok=True)
+from pathlib import Path
+OUTPUT_DIR = Path(__file__).resolve().parents[1] / "results" / Path(__file__).stem
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 mup_m_PIDMU = [0, 1, 2, 3]
 mup_m_PT = [800, 900, 1000]
@@ -532,7 +533,7 @@ for j in range(4):
         leg_sig.AddEntry(g3s, "Significance 3S", "PL")
         leg_sig.Draw()
 
-        c_sig.SaveAs(f"results/significance_lin_PIDMU{j}_PT{pt}.pdf")
+        c_sig.SaveAs(str(OUTPUT_DIR / f"significance_lin_PIDMU{j}_PT{pt}.pdf"))
 
         # N_signal -> linear scale
         c_n = ROOT.TCanvas(f"c_n_{j}_{i}",
@@ -593,4 +594,4 @@ for j in range(4):
         leg_n.AddEntry(n3s, "N Signal 3S", "PL")
         leg_n.Draw()
 
-        c_n.SaveAs(f"results/nsignal_lin_PIDMU{j}_PT{pt}.pdf")
+        c_n.SaveAs(str(OUTPUT_DIR / f"nsignal_lin_PIDMU{j}_PT{pt}.pdf"))

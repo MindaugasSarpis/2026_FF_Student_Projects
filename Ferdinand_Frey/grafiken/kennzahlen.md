@@ -6,65 +6,72 @@ Left out: ltglink.lt (the scraper recorded only LTG Link's flexible fare, not it
 
 ## Data
 
-- Searches: 10,737
-- Prices saved: 42,463
-- Websites: 17
-- Routes: 99
-- Search days: 2026-10-13 to 2026-11-01
+- Searches: 36,365
+- Prices saved: 181,030
+- Websites (without the ones left out): 23
+- Routes: 304
+- Search days: 2026-10-13 to 2026-12-06
 
 ## Matching
 
-- Same departure and arrival time: 5,657
-- Shared train number: 429
-- Trains with prices from at least two websites: 6,086
+- Same departure and arrival time: 23,500
+- Shared train number: 2,702
+- Trains with prices from at least two websites: 26,202
 
 ## Price gap per train (most expensive minus cheapest website)
 
-- Trains with different prices: 5,505 (90%)
-- Median gap: €14.00
-- Largest gap: €243.00
-- One website more than twice as expensive as another: 673 (11%)
+- Trains with different prices: 24,504 (94%)
+- Median gap: €10.98
+- Largest gap: €289.11
+- One website more than twice as expensive as another: 2,001 (8%)
 
 | Gap | Trains |
 |---|---:|
-| same price everywhere | 581 |
-| less than €5 | 1,119 |
-| €5 to €10 | 793 |
-| €10 to €20 | 1,149 |
-| €20 to €40 | 1,531 |
-| €40 to €80 | 503 |
-| more than €80 | 410 |
+| same price everywhere | 1,698 |
+| less than €5 | 5,826 |
+| €5 to €10 | 4,768 |
+| €10 to €20 | 5,202 |
+| €20 to €40 | 4,963 |
+| €40 to €80 | 2,523 |
+| more than €80 | 1,222 |
 
 ## How often each website was cheapest (ties included)
 
 | Website | Comparisons | Cheapest | Median markup |
 |---|---:|---:|---:|
-| eurostar.com | 1,219 | 100% | 0 % |
-| b-europe.com | 664 | 91% | 0 % |
-| nsinternational.com | 192 | 88% | 0 % |
-| mav.hu | 630 | 77% | 0 % |
-| bahn.de | 3,196 | 66% | 0 % |
-| intercity.pl | 230 | 61% | 0 % |
-| trenitalia.com | 786 | 58% | 0 % |
-| oebb.at | 1,883 | 53% | 0 % |
-| cd.cz | 996 | 52% | 0 % |
-| sbb.ch | 977 | 30% | 3 % |
-| omio.com | 2,630 | 5% | 13 % |
+| cfl.lu | 715 | 100% | 0 % |
+| eurostar.com | 4,074 | 100% | 0 % |
+| vr.fi | 1,251 | 99% | 0 % |
+| regiojet.com | 265 | 99% | 0 % |
+| cp.pt | 1,223 | 98% | 0 % |
+| renfe.com | 1,442 | 98% | 0 % |
+| nsinternational.com | 945 | 93% | 0 % |
+| mav.hu | 1,868 | 77% | 0 % |
+| b-europe.com | 2,797 | 76% | 0 % |
+| bahn.de | 13,314 | 73% | 0 % |
+| sj.se | 981 | 70% | 0 % |
+| trenitalia.com | 1,560 | 67% | 0 % |
+| intercity.pl | 540 | 55% | 0 % |
+| cd.cz | 3,768 | 55% | 0 % |
+| oebb.at | 4,449 | 49% | 3 % |
+| sbb.ch | 1,759 | 27% | 4 % |
+| dsb.dk | 306 | 16% | 2 % |
+| omio.com | 16,293 | 3% | 16 % |
 
 ## By role of the seller
 
 | Role | Prices | Cheapest |
 |---|---:|---:|
-| Start/Ziel | 9,056 | 68% |
-| Durchgang | 562 | 49% |
-| kein Bezug | 1,212 | 53% |
-| Vermittler | 2,630 | 5% |
+| Start/Ziel | 36,235 | 74% |
+| Durchgang | 2,602 | 56% |
+| kein Bezug | 2,522 | 61% |
+| Vermittler | 16,293 | 3% |
 
 ## Booking ahead (search within two days of each lead time)
 
 | Booked ahead | Trains | Median gap | Different prices |
 |---|---:|---:|---:|
-| 1 day | 1,537 | €20.30 | 91% |
-| 1 week | 1,312 | €21.01 | 92% |
-| 3 weeks | 1,708 | €11.01 | 90% |
-| 6 weeks | 1,458 | €8.39 | 89% |
+| 1 day | 8,338 | €16.27 | 93% |
+| 1 week | 5,059 | €13.81 | 93% |
+| 3 weeks | 6,393 | €9.81 | 94% |
+| 6 weeks | 6,209 | €7.01 | 94% |

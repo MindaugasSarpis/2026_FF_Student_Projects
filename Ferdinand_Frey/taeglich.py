@@ -7,11 +7,11 @@ jeder Lauf ein neuer Reisetag (keine Wiederholungen), und es gibt Vergleiche fü
     python taeglich.py mav 25    nur bestimmte Seiten oder Streckennummern (wie bei skripte/alle_strecken.py)
 
 Die Ausgabe jedes Reisetags steht wie bei alle_strecken.py in logs/<heute>_reise-<Reisetag>/konsole.txt.
-Am Ende laufen skripte/auswertung.py und skripte/unbeteiligte_streichen.py (Streichungen in logs/gestrichen.csv)
+Danach fragt skripte/oebb_von_hand.py ÖBB im sichtbaren Chrome ab (Protokoll in logs/<heute>_oebb_von_hand.txt).
+Erst dann laufen skripte/auswertung.py und skripte/unbeteiligte_streichen.py (Streichungen in logs/gestrichen.csv)
 sowie skripte/temp_aufraeumen.py (löscht übrig gebliebene Chrome-Profile aus %TEMP%).
 Im eigenen Projekt werden danach noch die Website sametrain.eu erzeugt und hochgeladen und der Takt der Strecken
 (listen/takt.csv) nach den Seitenaufrufen angepasst; diese Teile gehören nicht zur Analyse und fehlen in diesem Ordner.
-Zuletzt fragt skripte/oebb_von_hand.py ÖBB im sichtbaren Chrome ab (Protokoll in logs/<heute>_oebb_von_hand.txt).
 """
 import ctypes
 import msvcrt
@@ -52,10 +52,33 @@ for days in VORLAUF_TAGE:
     subprocess.run([sys.executable, os.path.join("skripte", "alle_strecken.py"), reisetag, UHRZEIT, "nachholen",
                     *sys.argv[1:]])
 
-# Danach vergleich.csv neu schreiben (Ausgabe in logs/<heute>_auswertung.txt) und unbeteiligte Verkäufer,
+# Danach ÖBB im normalen Chrome (skripte/oebb_von_hand.py, laut Nutzer von ÖBB erlaubt): öffnet sichtbar Seiten
+# und drückt Strg+A/C/W, bis zu einige Stunden lang. Seit 10.11.2026 VOR der Auswertung, damit die ÖBB-Preise
+# noch am selben Tag mitgezählt werden. Vorher die Sperre freigeben, sonst verweigert das Skript den Start
+# („Der tägliche Lauf läuft noch“); danach wieder sperren.
+OEBB_AM_ENDE = True
+OEBB_HOECHSTENS = 10 * 3600  # Sekunden; hängt der ÖBB-Lauf, wird er danach beendet und trotzdem ausgewertet
+if OEBB_AM_ENDE:
+    _sperre.seek(0)
+    msvcrt.locking(_sperre.fileno(), msvcrt.LK_UNLCK, 1)
+    print("=== ÖBB im normalen Chrome ===", flush=True)
+    with open(os.path.join("logs", f"{START.isoformat()}_oebb_von_hand.txt"), "a", encoding="utf-8") as f:
+        try:
+            subprocess.run([sys.executable, os.path.join("skripte", "oebb_von_hand.py")], stdout=f,
+                           stderr=subprocess.STDOUT, env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+                           timeout=OEBB_HOECHSTENS)
+        except subprocess.TimeoutExpired:
+            print(f"Nach {OEBB_HOECHSTENS // 3600} h abgebrochen, weiter mit der Auswertung.", file=f, flush=True)
+    try:
+        _sperre.seek(0)
+        msvcrt.locking(_sperre.fileno(), msvcrt.LK_NBLCK, 1)
+    except OSError:
+        pass  # z. B. ÖBB-Lauf von Hand parallel gestartet; der Rest läuft trotzdem
+
+# Dann vergleich.csv neu schreiben (Ausgabe in logs/<heute>_auswertung.txt) und unbeteiligte Verkäufer,
 # die bei mindestens 6 Abfragen immer teurer waren, aus listen/strecken.csv streichen (6er-Regel)
 print("=== Auswertung und 6er-Regel ===", flush=True)
-with open(os.path.join("logs", f"{date.today().isoformat()}_auswertung.txt"), "w", encoding="utf-8") as f:
+with open(os.path.join("logs", f"{START.isoformat()}_auswertung.txt"), "w", encoding="utf-8") as f:
     subprocess.run([sys.executable, os.path.join("skripte", "auswertung.py")], stdout=f, stderr=subprocess.STDOUT,
                    env={**os.environ, "PYTHONIOENCODING": "utf-8"})
 subprocess.run([sys.executable, os.path.join("skripte", "unbeteiligte_streichen.py")])
@@ -63,15 +86,3 @@ subprocess.run([sys.executable, os.path.join("skripte", "unbeteiligte_streichen.
 subprocess.run([sys.executable, os.path.join("skripte", "gleichpreis_pruefen.py")])
 # Übrig gebliebene Chrome-Profile aus %TEMP% löschen (bis 26.10. ~47 GB; Protokoll in logs/temp_aufraeumen.csv)
 subprocess.run([sys.executable, os.path.join("skripte", "temp_aufraeumen.py")])
-
-# Zum Schluss ÖBB im normalen Chrome (skripte/oebb_von_hand.py, laut Nutzer von ÖBB erlaubt): öffnet sichtbar Seiten
-# und drückt Strg+A/C/W, bis zu einige Stunden lang. Die Preise kommen mit dem nächsten Lauf in Auswertung und Website.
-# Vorher die Sperre freigeben, sonst verweigert das Skript den Start („Der tägliche Lauf läuft noch“).
-OEBB_AM_ENDE = True
-if OEBB_AM_ENDE:
-    _sperre.seek(0)
-    msvcrt.locking(_sperre.fileno(), msvcrt.LK_UNLCK, 1)
-    print("=== ÖBB im normalen Chrome ===", flush=True)
-    with open(os.path.join("logs", f"{date.today().isoformat()}_oebb_von_hand.txt"), "a", encoding="utf-8") as f:
-        subprocess.run([sys.executable, os.path.join("skripte", "oebb_von_hand.py")], stdout=f,
-                       stderr=subprocess.STDOUT, env={**os.environ, "PYTHONIOENCODING": "utf-8"})

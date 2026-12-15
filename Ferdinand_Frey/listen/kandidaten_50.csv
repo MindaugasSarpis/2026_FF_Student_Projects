@@ -1,0 +1,138 @@
+nr;strecke;seite;start;ziel
+202;Berlin - Kopenhagen;db;Berlin Hbf;Kopenhagen Hbf
+202;Berlin - Kopenhagen;omio;Berlin;Copenhagen
+203;Kopenhagen - Berlin;db;Kopenhagen Hbf;Berlin Hbf
+203;Kopenhagen - Berlin;omio;Copenhagen;Berlin
+204;Hamburg - Amsterdam;db;Hamburg Hbf;Amsterdam Centraal
+204;Hamburg - Amsterdam;ns;Hamburg Hbf;Amsterdam Central
+204;Hamburg - Amsterdam;omio;Hamburg;Amsterdam
+205;Amsterdam - Hamburg;db;Amsterdam Centraal;Hamburg Hbf
+205;Amsterdam - Hamburg;ns;Amsterdam Central;Hamburg Hbf
+205;Amsterdam - Hamburg;omio;Amsterdam;Hamburg
+206;Frankfurt - London;db;Frankfurt(Main)Hbf;London St Pancras International
+206;Frankfurt - London;sncb;Frankfurt (Main) Hbf (De);London St Pancras (Gb)
+206;Frankfurt - London;omio;Frankfurt;London
+207;London - Frankfurt;db;London St Pancras International;Frankfurt(Main)Hbf
+207;London - Frankfurt;sncb;London St Pancras (Gb);Frankfurt (Main) Hbf (De)
+207;London - Frankfurt;omio;London;Frankfurt
+208;Berlin - Paris;db;Berlin Hbf;Paris Est
+208;Berlin - Paris;sncb;Berlin Hbf (De);Paris Nord (Fr)
+208;Berlin - Paris;omio;Berlin;Paris
+209;Paris - Berlin;db;Paris Est;Berlin Hbf
+209;Paris - Berlin;sncb;Paris Nord (Fr);Berlin Hbf (De)
+209;Paris - Berlin;omio;Paris;Berlin
+210;Berlin - Brüssel;db;Berlin Hbf;Bruxelles Midi
+210;Berlin - Brüssel;sncb;Berlin Hbf (De);Bruxelles-Midi (Be)
+210;Berlin - Brüssel;omio;Berlin;Brussels
+211;Brüssel - Berlin;db;Bruxelles Midi;Berlin Hbf
+211;Brüssel - Berlin;sncb;Bruxelles-Midi (Be);Berlin Hbf (De)
+211;Brüssel - Berlin;omio;Brussels;Berlin
+212;München - Mailand;db;München Hbf;Milano Centrale
+212;München - Mailand;sbb;München Hbf;Milano Centrale
+212;München - Mailand;trenitalia;Monaco Hbf;Milano Centrale
+212;München - Mailand;omio;Munich;Milan
+213;Mailand - München;db;Milano Centrale;München Hbf
+213;Mailand - München;sbb;Milano Centrale;München Hbf
+213;Mailand - München;trenitalia;Milano Centrale;Monaco Hbf
+213;Mailand - München;omio;Milan;Munich
+214;Warschau - Budapest;pkp;Warszawa Centralna;Budapest-Keleti
+214;Warschau - Budapest;mav;Warszawa Centralna;Budapest-Keleti
+215;Frankfurt - Brüssel;db;Frankfurt(Main)Hbf;Bruxelles Midi
+215;Frankfurt - Brüssel;sncb;Frankfurt (Main) Hbf (De);Bruxelles-Midi (Be)
+215;Frankfurt - Brüssel;omio;Frankfurt;Brussels
+216;Zürich - Brüssel;db;Zürich HB;Bruxelles Midi
+216;Zürich - Brüssel;sbb;Zürich HB;Bruxelles-Midi
+216;Zürich - Brüssel;sncb;Zürich Hb (Ch);Bruxelles-Midi (Be)
+217;Brüssel - Zürich;db;Bruxelles Midi;Zürich HB
+217;Brüssel - Zürich;sbb;Bruxelles-Midi;Zürich HB
+217;Brüssel - Zürich;sncb;Bruxelles-Midi (Be);Zürich Hb (Ch)
+218;Berlin - Breslau;db;Berlin Hbf;Wroclaw Glowny
+218;Berlin - Breslau;pkp;Berlin Hbf;Wrocław Główny
+219;Breslau - Berlin;db;Wroclaw Glowny;Berlin Hbf
+219;Breslau - Berlin;pkp;Wrocław Główny;Berlin Hbf
+220;Leipzig - Prag;db;Leipzig Hbf;Praha hl.n.
+220;Leipzig - Prag;cd;Leipzig Hbf;Praha hl.n.
+221;Prag - Leipzig;db;Praha hl.n.;Leipzig Hbf
+221;Prag - Leipzig;cd;Praha hl.n.;Leipzig Hbf
+222;Berlin - Basel;db;Berlin Hbf;Basel SBB
+222;Berlin - Basel;sbb;Berlin Hbf;Basel SBB
+223;Basel - Berlin;db;Basel SBB;Berlin Hbf
+223;Basel - Berlin;sbb;Basel SBB;Berlin Hbf
+224;München - Rom;db;München Hbf;Roma Termini
+224;München - Rom;trenitalia;Monaco Hbf;Roma Termini
+224;München - Rom;omio;Munich;Rome
+225;Rom - München;db;Roma Termini;München Hbf
+225;Rom - München;trenitalia;Roma Termini;Monaco Hbf
+225;Rom - München;omio;Rome;Munich
+226;Genf - Mailand;sbb;Genève;Milano Centrale
+226;Genf - Mailand;trenitalia;Ginevra;Milano Centrale
+226;Genf - Mailand;omio;Geneva;Milan
+227;Mailand - Genf;sbb;Milano Centrale;Genève
+227;Mailand - Genf;trenitalia;Milano Centrale;Ginevra
+227;Mailand - Genf;omio;Milan;Geneva
+228;Hamburg - Brüssel;db;Hamburg Hbf;Bruxelles Midi
+228;Hamburg - Brüssel;sncb;Hamburg Hbf (De);Bruxelles-Midi (Be)
+228;Hamburg - Brüssel;omio;Hamburg;Brussels
+229;Brüssel - Hamburg;db;Bruxelles Midi;Hamburg Hbf
+229;Brüssel - Hamburg;sncb;Bruxelles-Midi (Be);Hamburg Hbf (De)
+229;Brüssel - Hamburg;omio;Brussels;Hamburg
+230;Köln - Zürich;db;Köln Hbf;Zürich HB
+230;Köln - Zürich;sbb;Köln Hbf;Zürich HB
+230;Köln - Zürich;omio;Cologne;Zurich
+231;Zürich - Köln;db;Zürich HB;Köln Hbf
+231;Zürich - Köln;sbb;Zürich HB;Köln Hbf
+231;Zürich - Köln;omio;Zurich;Cologne
+232;Stuttgart - Mailand;db;Stuttgart Hbf;Milano Centrale
+232;Stuttgart - Mailand;sbb;Stuttgart Hbf;Milano Centrale
+232;Stuttgart - Mailand;omio;Stuttgart;Milan
+233;Mailand - Stuttgart;db;Milano Centrale;Stuttgart Hbf
+233;Mailand - Stuttgart;sbb;Milano Centrale;Stuttgart Hbf
+233;Mailand - Stuttgart;omio;Milan;Stuttgart
+234;Mailand - Venedig;trenitalia;Milano Centrale;Venezia S. Lucia
+234;Mailand - Venedig;db;Milano Centrale;Venezia Santa Lucia
+234;Mailand - Venedig;omio;Milan;Venice
+235;Venedig - Mailand;trenitalia;Venezia S. Lucia;Milano Centrale
+235;Venedig - Mailand;db;Venezia Santa Lucia;Milano Centrale
+235;Venedig - Mailand;omio;Venice;Milan
+236;Frankfurt - Kopenhagen;db;Frankfurt(Main)Hbf;Kopenhagen Hbf
+236;Frankfurt - Kopenhagen;omio;Frankfurt;Copenhagen
+237;Kopenhagen - Frankfurt;db;Kopenhagen Hbf;Frankfurt(Main)Hbf
+237;Kopenhagen - Frankfurt;omio;Copenhagen;Frankfurt
+238;Amsterdam - Zürich;db;Amsterdam Centraal;Zürich HB
+238;Amsterdam - Zürich;sbb;Amsterdam Centraal;Zürich HB
+238;Amsterdam - Zürich;ns;Amsterdam Central;Zürich Hb
+239;Zürich - Amsterdam;db;Zürich HB;Amsterdam Centraal
+239;Zürich - Amsterdam;sbb;Zürich HB;Amsterdam Centraal
+239;Zürich - Amsterdam;ns;Zürich Hb;Amsterdam Central
+240;Paris - Genf;sbb;Paris Gare de Lyon;Genève
+240;Paris - Genf;omio;Paris;Geneva
+241;Genf - Paris;sbb;Genève;Paris Gare de Lyon
+241;Genf - Paris;omio;Geneva;Paris
+242;Berlin - Bratislava;db;Berlin Hbf;Bratislava hl.st.
+242;Berlin - Bratislava;cd;Berlin Hbf;Bratislava hl.st.
+242;Berlin - Bratislava;mav;Berlin Hbf;Bratislava hl.st.
+243;Bratislava - Berlin;db;Bratislava hl.st.;Berlin Hbf
+243;Bratislava - Berlin;cd;Bratislava hl.st.;Berlin Hbf
+243;Bratislava - Berlin;mav;Bratislava hl.st.;Berlin Hbf
+244;Wien - Rom;trenitalia;Wien Hauptbahnhof;Roma Termini
+244;Wien - Rom;omio;Vienna;Rome
+245;Rom - Wien;trenitalia;Roma Termini;Wien Hauptbahnhof
+245;Rom - Wien;omio;Rome;Vienna
+246;Frankfurt - Basel;db;Frankfurt(Main)Hbf;Basel SBB
+246;Frankfurt - Basel;sbb;Frankfurt (Main) Hbf;Basel SBB
+246;Frankfurt - Basel;omio;Frankfurt;Basel
+247;Basel - Frankfurt;db;Basel SBB;Frankfurt(Main)Hbf
+247;Basel - Frankfurt;sbb;Basel SBB;Frankfurt (Main) Hbf
+247;Basel - Frankfurt;omio;Basel;Frankfurt
+248;Hamburg - Paris;db;Hamburg Hbf;Paris Nord
+248;Hamburg - Paris;sncb;Hamburg Hbf (De);Paris Nord (Fr)
+248;Hamburg - Paris;omio;Hamburg;Paris
+249;Paris - Hamburg;db;Paris Nord;Hamburg Hbf
+249;Paris - Hamburg;sncb;Paris Nord (Fr);Hamburg Hbf (De)
+249;Paris - Hamburg;omio;Paris;Hamburg
+250;München - Brüssel;db;München Hbf;Bruxelles Midi
+250;München - Brüssel;sncb;München Hbf (De);Bruxelles-Midi (Be)
+250;München - Brüssel;omio;Munich;Brussels
+251;Brüssel - München;db;Bruxelles Midi;München Hbf
+251;Brüssel - München;sncb;Bruxelles-Midi (Be);München Hbf (De)
+251;Brüssel - München;omio;Brussels;Munich

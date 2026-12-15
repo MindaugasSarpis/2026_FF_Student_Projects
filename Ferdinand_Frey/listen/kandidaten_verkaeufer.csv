@@ -1,0 +1,58 @@
+nr;strecke;seite;start;ziel
+47;Paris - Brüssel;ouigo;Paris Gare du Nord;Bruxelles-Midi
+47;Paris - Brüssel;eurostar;Paris Nord;Bruxelles-Midi
+47;Paris - Brüssel;sncb;Paris Nord (Fr);Bruxelles-Midi (Be)
+148;Brüssel - Paris;ouigo;Bruxelles-Midi;Paris Gare du Nord
+148;Brüssel - Paris;eurostar;Bruxelles-Midi;Paris Nord
+148;Brüssel - Paris;sncb;Bruxelles-Midi (Be);Paris Nord (Fr)
+39;Wien - München;omio;Vienna;Munich
+39;Wien - München;db;Wien Hbf;München Hbf
+39;Wien - München;sbb;Wien Hbf;München Hbf
+30;Prag - Berlin;omio;Prague;Berlin
+30;Prag - Berlin;cd;Praha hl.n.;Berlin Hbf
+30;Prag - Berlin;db;Praha hl.n.;Berlin Hbf
+50;Brüssel - Frankfurt;omio;Brussels;Frankfurt
+50;Brüssel - Frankfurt;db;Bruxelles Midi;Frankfurt(Main)Hbf
+50;Brüssel - Frankfurt;sncb;Bruxelles-Midi (Be);Frankfurt (Main) Hbf (De)
+93;Berlin - Amsterdam;ns;Berlin Hbf;Amsterdam Central
+93;Berlin - Amsterdam;db;Berlin Hbf;Amsterdam Centraal
+93;Berlin - Amsterdam;omio;Berlin;Amsterdam
+94;Frankfurt - Amsterdam;ns;Frankfurt (Main) Hbf;Amsterdam Central
+94;Frankfurt - Amsterdam;db;Frankfurt(Main)Hbf;Amsterdam Centraal
+94;Frankfurt - Amsterdam;omio;Frankfurt;Amsterdam
+128;Amsterdam - Paris;ns;Amsterdam Central;Paris Nord
+128;Amsterdam - Paris;eurostar;Amsterdam Centraal;Paris Nord
+128;Amsterdam - Paris;sncb;Amsterdam CS (Nl);Paris Nord (Fr)
+128;Amsterdam - Paris;omio;Amsterdam;Paris
+127;Paris - Amsterdam;ns;Paris Nord;Amsterdam Central
+127;Paris - Amsterdam;eurostar;Paris Nord;Amsterdam Centraal
+127;Paris - Amsterdam;sncb;Paris Nord (Fr);Amsterdam CS (Nl)
+127;Paris - Amsterdam;omio;Paris;Amsterdam
+130;Amsterdam - London;ns;Amsterdam Central;London St. Pancras Int.
+130;Amsterdam - London;eurostar;Amsterdam Centraal;London St Pancras
+130;Amsterdam - London;sncb;Amsterdam CS (Nl);London St Pancras (Gb)
+130;Amsterdam - London;omio;Amsterdam;London
+129;London - Amsterdam;ns;London St. Pancras Int.;Amsterdam Central
+129;London - Amsterdam;eurostar;London St Pancras;Amsterdam Centraal
+129;London - Amsterdam;sncb;London St Pancras (Gb);Amsterdam CS (Nl)
+129;London - Amsterdam;omio;London;Amsterdam
+147;Amsterdam - Brüssel;ns;Amsterdam Central;Brussel-Zuid
+147;Amsterdam - Brüssel;eurostar;Amsterdam Centraal;Bruxelles-Midi
+147;Amsterdam - Brüssel;sncb;Amsterdam CS (Nl);Bruxelles-Midi (Be)
+46;Brüssel - Amsterdam;ns;Brussel-Zuid;Amsterdam Central
+46;Brüssel - Amsterdam;eurostar;Bruxelles-Midi;Amsterdam Centraal
+46;Brüssel - Amsterdam;sncb;Bruxelles-Midi (Be);Amsterdam CS (Nl)
+21;Frankfurt - Mailand;trenitalia;Frankfurt (main) Hbf;Milano Centrale
+21;Frankfurt - Mailand;db;Frankfurt(Main)Hbf;Milano Centrale
+21;Frankfurt - Mailand;sbb;Frankfurt (Main) Hbf;Milano Centrale
+63;Mailand - Frankfurt;trenitalia;Milano Centrale;Frankfurt (main) Hbf
+63;Mailand - Frankfurt;db;Milano Centrale;Frankfurt(Main)Hbf
+63;Mailand - Frankfurt;sbb;Milano Centrale;Frankfurt (Main) Hbf
+14;Warschau - Prag;regiojet;Warsaw, Poland;Prague, Czech Republic
+14;Warschau - Prag;cd;Warszawa Centralna;Praha hl.n.
+14;Warschau - Prag;pkp;Warszawa Centralna;Praha hl.n.
+14;Warschau - Prag;omio;Warsaw;Prague
+75;Prag - Warschau;regiojet;Prague, Czech Republic;Warsaw, Poland
+75;Prag - Warschau;cd;Praha hl.n.;Warszawa Centralna
+75;Prag - Warschau;pkp;Praha hl.n.;Warszawa Centralna
+75;Prag - Warschau;omio;Prague;Warsaw

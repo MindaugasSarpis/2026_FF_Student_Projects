@@ -22,11 +22,35 @@ from ctypes import wintypes
 from datetime import date, datetime, timedelta
 from urllib.parse import quote
 
+from alarm import alarm
 from pfade import ABFRAGEN_LOG, LISTEN, LOGS, STRECKEN
 from takt import faellig, takt_lesen
 from preise_csv import CSV_PATH, TARIF, append_rows, guess_date, trains_from_details
 
 VORLAUF_TAGE = [1, 7, 21, 42]  # wie in taeglich.py
+
+
+def lauftag():
+    """Starttag des Tageslaufs (BAHN_LAUFTAG aus taeglich.py), sonst heute. Läuft der Tageslauf über Mitternacht
+    (am 13./14.11.2026 wegen Standby), gelten Reisetage und „heutige“ Preise weiter ab dem Starttag (seit 15.11.2026)."""
+    try:
+        return date.fromisoformat(os.environ["BAHN_LAUFTAG"])
+    except (KeyError, ValueError):
+        return date.today()
+
+
+def relativer_tag(zeile, genau=False):
+    """„Heute“/„Morgen“ auf der ÖBB-Seite als Datum (Kalendertag jetzt, nicht Lauftag); sonst ""."""
+    for wort, plus in (("Heute", 0), ("Morgen", 1)):
+        if (zeile.strip() == wort) if genau else (wort in zeile):
+            return (date.today() + timedelta(days=plus)).isoformat()
+    return ""
+
+
+def lauf_tage():
+    """Abfragetage des laufenden Tageslaufs: vom Starttag bis heute (meist nur ein Tag)."""
+    start = lauftag()
+    return {(start + timedelta(days=d)).isoformat() for d in range(max(0, (date.today() - start).days) + 1)}
 BAHNHOEFE = LISTEN / "oebb_bahnhoefe.csv"  # Name in strecken.csv -> Bahnhofsnummer für den Link
 BEMERKUNG = "von Hand"
 QUELLE = "oebb.at"
@@ -40,11 +64,17 @@ HINTEN_MAX = 40      # so viele Kopierrunden darf Chrome hinten bleiben (mit WAR
 WARTEN = 3           # Sekunden zwischen zwei Kopierversuchen
 TAB_SCHLIESSEN = True  # nach jeder Seite Strg+W, damit sich keine Tabs stapeln
 NICHT_AM_ENDE = {"2026-11-02"}  # an diesen Lauftagen nicht automatisch am Ende von taeglich.py (Wunsch des Nutzers)
+# Aus taeglich.py gestartet: ab dieser Uhrzeit am Tag nach dem Lauftag keine neuen Seiten mehr, damit Auswertung und
+# Hochladen (bis 2 h Wiederholungen) noch vor dem 24-h-Limit der Windows-Aufgabe (Start 08:00) fertig werden
+SPAETESTENS = "05:00"
 VORTAG_MAX = 9      # vortag: so weit zurück nach dem letzten Lauf einer Strecke suchen (längster Takt: 8 Tage)
 # Aussortieren (seit 08.11.2026), weil ÖBB diese Züge nicht anbietet und jede Seite gut eine Minute kostet:
 NICHT_OEBB = re.compile(r"\bWB\b|WESTbahn|RegioJet", re.I)  # Züge, die ÖBB nicht verkauft
 FEHL_TAGE = 2        # so oft an verschiedenen Tagen „kein Angebot“ bzw. nur die Verbindungsliste: Zug auslassen
 FEHL_ZURUECK = 14    # nur die kein_angebot-Logs der letzten so vielen Tage zählen (Fahrpläne ändern sich)
+# Alarm (seit 10.11.2026; am 8./9.11. lief der Lauf zweimal ~8 h und las wegen neuer Seite 0 Preise):
+UNLESBAR_ALARM = 5   # so viele Seiten nacheinander mit Angebot („für 2. Klasse“), aber nicht lesbar: Alarm und Stopp
+LEER_ALARM = 40      # so viele Seiten ohne einen einzigen gespeicherten Preis: Alarm (Lauf geht weiter)
 
 VERBINDUNG = re.compile(r"Verbindung Abfahrt (\d{2}:\d{2}) , Ankunft (\d{2}:\d{2}) (Verbindungsdetails .*)")
 ANGEBOT = re.compile(r"^Angebot \d+ von \d+$")
@@ -135,7 +165,7 @@ def angebot_lesen(text):
         return None
     nr, treffer = next(((i, m) for i, m in enumerate(map(VERBINDUNG.search, zeilen)) if m), (0, None))
     if not treffer:
-        return None
+        return angebot_lesen_neu(zeilen)
     angebote, preis = [], None
     for z in zeilen:
         if ANGEBOT.match(z):
@@ -154,15 +184,73 @@ def angebot_lesen(text):
     a, b = datetime.strptime(abfahrt, "%H:%M"), datetime.strptime(ankunft, "%H:%M")
     zuege = trains_from_details(treffer.group(3))
     # Der Reisetag steht direkt über der Verbindung; weiter oben stehen andere Daten („Stornierbar bis Mo, 24. Mai 2027“).
-    # Bei morgen steht dort „Morgen“ statt des Datums
+    # Bei morgen steht dort „Morgen“ statt des Datums, bei heute „Heute“ (Lauf über Mitternacht, 18.11.2026)
     tageszeile = zeilen[nr - 1] if nr else ""
-    datum = guess_date(tageszeile) or ((date.today() + timedelta(days=1)).isoformat() if "Morgen" in tageszeile else "")
+    datum = guess_date(tageszeile) or relativer_tag(tageszeile)
     row = {
         "datum": datum, "abfahrt": abfahrt, "ankunft": ankunft,
         "dauer_min": ((b - a).seconds // 60), "umstiege": len(zuege) - 1 if zuege else "",
         "zuege": " + ".join(zuege), "tarif": billigst["tarif"], "preis": billigst["preis"], "bemerkung": BEMERKUNG,
     }
     if any("Teilstrecke" in z for z in zeilen):  # Teilpreise zählen als kein Preis
+        row.update(tarif="", preis="", bemerkung=f"nur Teilpreis ({billigst['preis']}); {BEMERKUNG}")
+    return row
+
+
+def angebote_lesen(zeilen):
+    """[(preis, tarif)] je „Angebot n von m“: erster Preis danach, Tarif = erste Zeile, die ein bekannter Tarif ist."""
+    angebote, preis = [], None
+    for z in zeilen:
+        if ANGEBOT.match(z):
+            preis = None
+        elif (m := PREIS.match(z)) and preis is None:
+            preis = m.group(1)
+            angebote.append({"preis": preis, "tarif": ""})
+        elif angebote and not angebote[-1]["tarif"]:
+            name = TARIF_REST.sub("", z).strip()
+            if TARIF.match(name) and "Angebot" not in name:
+                angebote[-1]["tarif"] = name
+    return angebote
+
+
+def angebot_lesen_neu(zeilen):
+    """Ticketseite seit 08.11.2026: Die Zeile „Verbindung Abfahrt …“ fehlt. Reisetag und Abfahrt stehen unter
+    „Meine Auswahl“ („So, 20. Dez 2026“, dann „, 08:16“), Ankunft bei „Gültig So, 20. Dez. 8:16 - 12:32.“,
+    die Züge bei „Verkehrsmittel sind fix: RJ 113, RJX 765“."""
+    auswahl = next((i for i, z in enumerate(zeilen) if z.startswith("Meine Auswahl")), None)
+    if auswahl is None:
+        return None
+    datum = abfahrt = ""
+    for i in range(auswahl, min(auswahl + 8, len(zeilen) - 1)):
+        d = guess_date(zeilen[i]) or relativer_tag(zeilen[i], genau=True)
+        if d and (m := re.fullmatch(r",\s*(\d{1,2}):(\d{2})", zeilen[i + 1])):
+            datum, abfahrt = d, f"{int(m.group(1)):02d}:{m.group(2)}"
+            break
+    angebote = angebote_lesen(zeilen[:auswahl])
+    if not datum or not angebote:
+        return None
+    ankunft = ""
+    for z in zeilen[:auswahl]:
+        if (m := re.match(r"Gültig \w+, .*? (\d{1,2}):(\d{2}) - (\d{1,2}):(\d{2})\.?$", z)) and \
+                f"{int(m.group(1)):02d}:{m.group(2)}" == abfahrt:
+            ankunft = f"{int(m.group(3)):02d}:{m.group(4)}"
+            break
+    fix = next((z.split(":", 1)[1] for z in zeilen[:auswahl] if z.startswith("Verkehrsmittel sind fix:")), "")
+    zuege = [t.strip() for t in fix.split(",") if t.strip()]
+    billigst = min(angebote, key=lambda a: float(a["preis"].replace(",", ".")))
+    dauer = ""
+    if ankunft:
+        a, b = datetime.strptime(abfahrt, "%H:%M"), datetime.strptime(ankunft, "%H:%M")
+        dauer = (b - a).seconds // 60
+    teil = any("Teilstrecke" in z or z.startswith("Angebot gilt nur für folgende Strecke") for z in zeilen)
+    if teil:
+        ankunft, dauer = "", ""  # „Gültig …“ nennt dann nur die Ankunft der Teilstrecke; main() nimmt die gesuchte
+    row = {
+        "datum": datum, "abfahrt": abfahrt, "ankunft": ankunft,  # ankunft leer: main() nimmt die gesuchte
+        "dauer_min": dauer, "umstiege": len(zuege) - 1 if zuege else "",
+        "zuege": " + ".join(zuege), "tarif": billigst["tarif"], "preis": billigst["preis"], "bemerkung": BEMERKUNG,
+    }
+    if teil:  # Teilpreise zählen als kein Preis
         row.update(tarif="", preis="", bemerkung=f"nur Teilpreis ({billigst['preis']}); {BEMERKUNG}")
     return row
 
@@ -221,20 +309,20 @@ def strecken_lesen(nummern):
         with open(LISTEN / "nur_woechentlich.csv", encoding="utf-8-sig", newline="") as f:
             woechentlich = {r["nr"] for r in csv.DictReader(f, delimiter=";")}
     takt = takt_lesen()
-    return [r for r in strecken if r["nr"] in nummern or (date.today().weekday() == 0 if r["nr"] in woechentlich
+    return [r for r in strecken if r["nr"] in nummern or (lauftag().weekday() == 0 if r["nr"] in woechentlich
                                                           else faellig(r["nr"], takt))]
 
 
 def heutige_preise():
     """(nr, Reisedatum) -> Züge anderer Verkäufer von heute; außerdem die heute schon von Hand gespeicherten Züge,
     die Zugnamen der anderen Verkäufer je Zug und welche Züge (nr, Abfahrt, Ankunft) ÖBB je mit Preis hatte."""
-    heute = date.today().isoformat()
+    heute = lauf_tage()
     fremd, erledigt, namen, oebb_je = {}, set(), {}, set()
     with open(CSV_PATH, encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f, delimiter=";"):
             if r["quelle"] == QUELLE and r["preis"]:
                 oebb_je.add((r["strecke_nr"], r["abfahrt"], r["ankunft"]))
-            if r["abfrage_datum"] != heute:
+            if r["abfrage_datum"] not in heute:
                 continue
             if r["quelle"] != QUELLE:
                 if r["preis"] and r["abfahrt"] >= UHRZEIT:
@@ -266,7 +354,7 @@ def vortags_zuege():
     """(nr, Reisedatum) -> Züge anderer Verkäufer vom letzten früheren Lauf dieser Strecke (höchstens VORTAG_MAX Tage
     zurück), Reisedatum um den Abstand verschoben (gleicher Vorlauf). Wegen des Takts (listen/takt.csv) lief eine
     Strecke, die heute dran ist, meist nicht gestern, sondern vor 2, 4 oder 8 Tagen."""
-    heute = date.today()
+    heute = lauftag()
     letzter = {}  # (nr, vorlauf) -> (Abfragetag, Züge)
     with open(CSV_PATH, encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f, delimiter=";"):
@@ -285,13 +373,19 @@ def vortags_zuege():
 
 
 def heutiges_log():
-    """Stand von heute in abfragen_log.csv: von oebb.py erledigte und schon von Hand eingetragene Abfragen."""
-    heute = date.today().isoformat()
+    """Stand von heute in abfragen_log.csv: von oebb.py gespeicherte und schon von Hand eingetragene Abfragen.
+    „keine Verbindungen“ von oebb.py zählt seit 07.12.2026 nicht als erledigt: Seit 17.11. meldete oebb.py das fast
+    überall, obwohl die Züge fuhren (z. B. Wien – Budapest bei jeder Abfrage), und der Lauf von Hand ließ diese
+    Reisetage deshalb aus. Zeigt kein anderer Verkäufer Züge, fällt der Reisetag ohnehin unter „ohne Vergleich“."""
+    heute = lauf_tage()
     oebb_py, von_hand = set(), set()
     with open(ABFRAGEN_LOG, encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f, delimiter=";"):
-            if r["abfrage_datum"] == heute and r["seite"] == "oebb" and r["status"] in ERLEDIGT:
-                (von_hand if r["hinweis"] == BEMERKUNG else oebb_py).add((r["nr"], r["reise_datum"]))
+            if r["abfrage_datum"] in heute and r["seite"] == "oebb" and r["status"] in ERLEDIGT:
+                if r["hinweis"] == BEMERKUNG:
+                    von_hand.add((r["nr"], r["reise_datum"]))
+                elif r["status"] == "gespeichert":
+                    oebb_py.add((r["nr"], r["reise_datum"]))
     return oebb_py, von_hand
 
 
@@ -315,7 +409,7 @@ def aufgaben_bauen(nummern, vortag=False):
     weg = {"WESTbahn/RegioJet": 0, f"bei ÖBB an {FEHL_TAGE}+ Tagen ohne Angebot": 0, "Abfahrt heute schon gespeichert": 0}
     erledigt_ab = {(nr, d, ab) for nr, d, ab, _ in erledigt}
     for t in VORLAUF_TAGE:
-        datum = (date.today() + timedelta(days=t)).isoformat()
+        datum = (lauftag() + timedelta(days=t)).isoformat()
         for r in strecken_lesen(nummern):
             if (r["nr"], datum) in oebb_py:
                 continue
@@ -345,6 +439,13 @@ def aufgaben_bauen(nummern, vortag=False):
     for grund, n in weg.items():
         if n:
             print(f"{n} Züge ausgelassen: {grund}.")
+    # Erst der 1. Zug jeder Strecke und jedes Reisetags, dann der 2. usw.: endet der Lauf bei SPAETESTENS, fehlen
+    # nicht ganze Reisetage, sondern nur die hinteren Züge
+    rang, zaehler = [], {}
+    for zug, datum in aufgaben:
+        zaehler[(zug["nr"], datum)] = zaehler.get((zug["nr"], datum), 0) + 1
+        rang.append(zaehler[(zug["nr"], datum)])
+    aufgaben = [a for _, a in sorted(zip(rang, aufgaben), key=lambda x: x[0])]
     return aufgaben, ohne_vergleich
 
 
@@ -372,8 +473,16 @@ def main():
 
     _, eingetragen = heutiges_log()
     gespeichert, zuletzt = 0, 0
+    unlesbar, geoeffnet, leer_gemeldet = 0, 0, False
     abfahrt_fertig = set()  # (nr, Reisetag, Abfahrt) mit gespeichertem Preis: weitere Varianten derselben Abfahrt auslassen
+    schluss = None
+    if os.environ.get("BAHN_LAUFTAG") and not probe:
+        schluss = datetime.combine(lauftag() + timedelta(days=1), datetime.strptime(SPAETESTENS, "%H:%M").time())
     for i, (zug, datum) in enumerate(aufgaben, 1):
+        if schluss and datetime.now() >= schluss:
+            print(f"Es ist {SPAETESTENS} nach dem Lauftag: {len(aufgaben) - i + 1} Seiten bleiben offen, "
+                  "damit Auswertung und Hochladen noch vor dem Limit der Aufgabe laufen.", flush=True)
+            break
         if (zug["nr"], datum, zug["abfahrt"]) in abfahrt_fertig:
             print(f"[{i}/{len(aufgaben)}] {datum} {zug['start']} -> {zug['ziel']} {zug['abfahrt']}: "
                   "Abfahrt schon gespeichert, ausgelassen.", flush=True)
@@ -413,13 +522,34 @@ def main():
             time.sleep(WARTEN)
         if TAB_SCHLIESSEN and chrome_vorne():
             strg("w")
+        geoeffnet += 1
+        if not row and text and "für 2. Klasse" in text:
+            unlesbar += 1  # Angebot steht da, wird aber nicht gelesen: Seite wohl umgebaut
+        elif row:
+            unlesbar = 0
+        if unlesbar >= UNLESBAR_ALARM:
+            alarm("ÖBB von Hand", f"{unlesbar} Ticketseiten nacheinander mit Angebot, aber nicht lesbar (Seite umgebaut?). "
+                  f"Lauf gestoppt. Kopierte Seiten in logs/{date.today().isoformat()}_oebb_kein_angebot.txt, "
+                  "anzupassen in angebot_lesen() / angebot_lesen_neu() in skripte/oebb_von_hand.py.")
+        if not leer_gemeldet and geoeffnet >= LEER_ALARM and gespeichert == 0 and not row:
+            leer_gemeldet = True
+            alarm("ÖBB von Hand", f"{geoeffnet} Seiten geöffnet und kein einziger Preis gespeichert. "
+                  f"Kopierte Seiten in logs/{date.today().isoformat()}_oebb_kein_angebot.txt.")
         if not row:
             print("   Kein Ticketangebot gefunden, übersprungen.", flush=True)
             # Zuletzt kopierten Text aufheben, um später zu sehen, was die Seite gezeigt hat
             with open(LOGS / f"{date.today().isoformat()}_oebb_kein_angebot.txt", "a", encoding="utf-8") as f:
                 f.write(f"=== {datetime.now():%H:%M} {datum} {zug['nr']} {zug['abfahrt']}-{zug['ankunft']} ===\n{text or ''}\n\n")
+            if unlesbar >= UNLESBAR_ALARM:
+                print("Stopp: Angebote nicht mehr lesbar (Alarm in logs/ALARM.txt).")
+                print(f"Heute von Hand gespeichert: {gespeichert}")
+                return
             continue
 
+        if not row["ankunft"] and (row["datum"], row["abfahrt"]) == (datum, zug["abfahrt"]):
+            # Neue Ticketseite ohne Ankunft (nur flexible Tickets): Ankunft und Dauer vom gesuchten Zug
+            a, b = datetime.strptime(zug["abfahrt"], "%H:%M"), datetime.strptime(zug["ankunft"], "%H:%M")
+            row.update(ankunft=zug["ankunft"], dauer_min=(b - a).seconds // 60)
         if (row["datum"], row["abfahrt"], row["ankunft"]) != (datum, zug["abfahrt"], zug["ankunft"]):
             print(f"   NICHT GESPEICHERT: Seite zeigt {row['datum']} {row['abfahrt']}-{row['ankunft']}.", flush=True)
             continue

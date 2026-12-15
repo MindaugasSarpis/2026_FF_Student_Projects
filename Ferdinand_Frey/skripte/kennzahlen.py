@@ -72,7 +72,7 @@ def main():
         "",
         f"- Searches: {len(log):,}",
         f"- Prices saved: {len(roh):,}",
-        f"- Websites: {len({z['quelle'] for z in roh})}",
+        f"- Websites (without the ones left out): {len({z['quelle'] for z in roh})}",
         f"- Routes: {len({z['strecke_nr'] for z in roh})}",
         f"- Search days: {min(z['abfrage_datum'] for z in roh)} to {max(z['abfrage_datum'] for z in roh)}",
         "",

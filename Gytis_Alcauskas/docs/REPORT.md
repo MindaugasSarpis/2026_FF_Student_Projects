@@ -1,7 +1,5 @@
 # How accurately can a simple gravity simulation reproduce the Solar System?
 
-**Name:** ______ · **Website:** ______ · **Video:** ______ · **Code:** this repository
-
 **Question and answer.** I simulated the Sun and eight planets with Newton's law of gravity alone, to test how well that matches reality and which numerical method to trust. With a fourth-order symplectic integrator and half-day steps, the periods of Mercury to Mars match NASA's within 0.003 %, and Kepler's third law emerges with an exponent of 1.4992 (expected 1.5).
 
 **Data.** Starting positions are JPL's published orbital elements (Standish, valid 1800–2050), with JPL's DE405 masses and NASA fact-sheet periods, kept unchanged in `data/reference/`; step 1 writes tidy tables to `data/processed/`. NASA Horizons downloads stay as received in `data/raw/`.

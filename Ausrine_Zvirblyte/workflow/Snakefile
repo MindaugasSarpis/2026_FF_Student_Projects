@@ -2,6 +2,8 @@ import os
 import re
 import glob
 import shlex
+import subprocess
+import sys
 from snakemake.exceptions import WorkflowError
 from snakemake.logging import logger
 
@@ -45,6 +47,11 @@ run_tree_3di = run_struct and tree3di_config.get("enabled", False)
 plot_aa_tree = run_tree and not run_tree_3di
 plot_3di_tree = run_tree_3di and not run_tree
 plot_tanglegram = run_tree and run_tree_3di
+
+#plddt histogram
+hist_config = config["structures"].get("plddt_histogram", {}) if run_struct else {}
+hist_threshold = hist_config.get("threshold", 70)
+hist_bin_width = hist_config.get("bin_width", 5)
 
 #average pLDDT and 3di entropy per position of the 3di alignment
 variance_config = config["structures"].get("all_vs_all_variance", {}) if run_struct else {}
@@ -309,6 +316,12 @@ if run_3di and a3di_config["tool"] != "foldmason":
         f"structures.alignment_3di.tool '{a3di_config['tool']}' is not supported, use 'foldmason'"
     )
 
+if run_struct:
+    if not isinstance(hist_threshold, (int, float)) or not 0 <= hist_threshold <= 100:
+        raise WorkflowError("structures.plddt_histogram.threshold must be a number between 0 and 100")
+    if not isinstance(hist_bin_width, (int, float)) or not 0 < hist_bin_width <= 100:
+        raise WorkflowError("structures.plddt_histogram.bin_width must be a number above 0 and at most 100")
+
 if run_variance:
     if not run_3di:
         raise WorkflowError("structures.all_vs_all_variance requires structures.alignment_3di to be enabled")
@@ -349,6 +362,27 @@ if run_report:
     if not isinstance(report_dpi, int) or report_dpi < 50:
         raise WorkflowError("report.figure_dpi must be a whole number of at least 50")
     report_sets = struct_sets if run_struct else []
+    report_results = []
+    if run_af3:
+        report_results.append(("JSON files to upload to AlphaFold 3", af3_dir))
+    if run_aln:
+        report_results += [
+            ("Amino acid alignment", f"{OUTPUT_DIR}/amino_acids/aligned.fasta"),
+            ("Amino acid alignment statistics", f"{OUTPUT_DIR}/amino_acids/aln_stats.csv"),
+        ]
+    if run_tree:
+        report_results.append(("Amino acid tree", f"{OUTPUT_DIR}/amino_acids/tree/aa_tree.treefile"))
+    for s in report_sets:
+        report_results += [
+            (f"Best structures ({s})", f"{OUTPUT_DIR}/structures/{s}/best_structures"),
+            (f"Best structures average pLDDT ({s})", f"{OUTPUT_DIR}/structures/{s}/best_struct_avg_plddt.txt"),
+        ]
+        if run_3di:
+            report_results.append((f"Best structures alignment ({s})",
+                                   f"{OUTPUT_DIR}/structures/{s}/alignment/{s}_3di_alignment.fasta"))
+        if run_tree_3di:
+            report_results.append((f"Best structures tree ({s})",
+                                   f"{OUTPUT_DIR}/structures/{s}/tree/{s}_3di.treefile"))
 
 if run_tree_3di:
     if not run_3di:
@@ -395,6 +429,8 @@ if run_struct:
         all_t += [
             f"{OUTPUT_DIR}/structures/{s}/best_structures",
             f"{OUTPUT_DIR}/structures/{s}/best_struct_avg_plddt.txt",
+            f"{OUTPUT_DIR}/structures/{s}/plddt_histogram/{s}_plddt_histogram.pdf",
+            f"{OUTPUT_DIR}/structures/{s}/plddt_histogram/{s}_best_structures.csv",
         ]
         if run_3di:
             all_t += [
@@ -449,6 +485,26 @@ if run_struct:
             "envs/python.yaml"
         script:
             "scripts/select_best_structures.py"
+    
+    rule plddt_histogram:
+        wildcard_constraints:
+            struct_set="[^/]+"
+        input:
+            plddt=f"{OUTPUT_DIR}/structures/{{struct_set}}/best_struct_avg_plddt.txt",
+            best_dir=f"{OUTPUT_DIR}/structures/{{struct_set}}/best_structures"
+        output:
+            pdf=f"{OUTPUT_DIR}/structures/{{struct_set}}/plddt_histogram/{{struct_set}}_plddt_histogram.pdf",
+            csv=f"{OUTPUT_DIR}/structures/{{struct_set}}/plddt_histogram/{{struct_set}}_best_structures.csv"
+        log:
+            f"{OUTPUT_DIR}/logs/plddt_histogram_{{struct_set}}.log"
+        params:
+            set_dir=lambda wildcards: f"{INPUT_DIR}/structures/{wildcards.struct_set}",
+            threshold=hist_threshold,
+            bin_width=hist_bin_width
+        conda:
+            "envs/plot.yaml"
+        script:
+            "scripts/plddt_histogram.py"
 
 if run_3di:
     rule extract_chain_a:
@@ -698,8 +754,60 @@ if run_replicates:
             "scripts/replicate_variance.py"
 
 if run_report:
+    rule rulegraph_dot:
+        input:
+            [workflow.snakefile, *workflow.configfiles]  # the graph is made again when they change
+        output:
+            f"{OUTPUT_DIR}/workflow/rulegraph.dot"
+        log:
+            f"{OUTPUT_DIR}/logs/rulegraph_dot.log"
+        params:
+            snakefile=workflow.snakefile,
+            workdir=workflow.workdir_init,
+            configfiles=list(workflow.overwrite_configfiles),
+            hidden=["all", "rulegraph_dot", "rulegraph_pdf"]  # left out of the figure
+        run:
+            command = [sys.executable, "-m", "snakemake", "--rulegraph", "--nolock",
+                       "--snakefile", params.snakefile, "--directory", params.workdir]
+            for configfile in params.configfiles:
+                command += ["--configfile", str(configfile)]
+            result = subprocess.run(command, capture_output=True, text=True)
+            with open(log[0], "w") as log_file:
+                log_file.write(result.stderr)
+            if result.returncode != 0:
+                raise WorkflowError("snakemake --rulegraph failed, see " + log[0])
+            hidden = set()
+            for line in result.stdout.splitlines():
+                match = re.match(r'\s*(\d+)\[label = "([^"]+)"', line)
+                if match and match.group(2) in params.hidden:
+                    hidden.add(match.group(1))
+            kept = []
+            for line in result.stdout.splitlines():
+                match = re.match(r'\s*(\d+)\[', line)
+                edge = re.match(r'\s*(\d+) -> (\d+)', line)
+                if (match and match.group(1) in hidden) or (edge and (edge.group(1) in hidden or edge.group(2) in hidden)):
+                    continue
+                kept.append(line)
+            text = "\n".join(kept) + "\n"
+            text = text.replace("margin=0]", "margin=0, ranksep=0.7, nodesep=0.5]", 1)
+            with open(output[0], "w") as handle:
+                handle.write(text)
+
+    rule rulegraph_pdf:
+        input:
+            f"{OUTPUT_DIR}/workflow/rulegraph.dot"
+        output:
+            f"{OUTPUT_DIR}/workflow/rulegraph.pdf"
+        log:
+            f"{OUTPUT_DIR}/logs/rulegraph_pdf.log"
+        conda:
+            "envs/graphviz.yaml"
+        shell:
+            "dot -Tpdf {input:q} -o {output:q} 2> {log:q}"
     rule make_report:
         input:
+            rulegraph_pdf=[f"{OUTPUT_DIR}/workflow/rulegraph.pdf"],
+            result_files=[path for _, path in report_results],
             aln_stats=[f"{OUTPUT_DIR}/amino_acids/aln_stats.csv"] if run_aln else [],
             aa_tree_pdfs=[f"{OUTPUT_DIR}/amino_acids/tree/aa_tree.pdf"] if plot_aa_tree else [],
             tree_3di_pdfs=(
@@ -710,8 +818,8 @@ if run_report:
                 [f"{OUTPUT_DIR}/structures/{s}/tree/{s}_tanglegram.pdf" for s in report_sets]
                 if plot_tanglegram else []
             ),
-            plddt=[f"{OUTPUT_DIR}/structures/{s}/best_struct_avg_plddt.txt" for s in report_sets],
-            best_dirs=[f"{OUTPUT_DIR}/structures/{s}/best_structures" for s in report_sets],
+            histogram_pdfs=[f"{OUTPUT_DIR}/structures/{s}/plddt_histogram/{s}_plddt_histogram.pdf" for s in report_sets],
+            histogram_csvs=[f"{OUTPUT_DIR}/structures/{s}/plddt_histogram/{s}_best_structures.csv" for s in report_sets],
             variance_pdfs=(
                 [f"{OUTPUT_DIR}/structures/{s}/all_vs_all_variance/{s}_plddt_entropy.pdf" for s in report_sets]
                 if run_variance else []
@@ -733,7 +841,8 @@ if run_report:
             title=report_title,
             dpi=report_dpi,
             sets=report_sets,
-            set_dirs=[f"{INPUT_DIR}/structures/{s}" for s in report_sets],
+            plddt_threshold=hist_threshold,
+            result_labels=[label for label, _ in report_results],
             variance=(
                 {"min_occupancy": variance_min_occupancy, "smooth_window": variance_window,
                  "entropy_norm": variance_norm}

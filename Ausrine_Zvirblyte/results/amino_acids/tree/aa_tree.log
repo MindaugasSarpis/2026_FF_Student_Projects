@@ -1,0 +1,351 @@
+IQ-TREE multicore version 2.4.0 for MacOS Intel 64-bit built Feb 12 2025
+Developed by Bui Quang Minh, Nguyen Lam Tung, Olga Chernomor, Heiko Schmidt,
+Dominik Schrempf, Michael Woodhams, Ly Trong Nhan, Thomas Wong
+
+Host:    cytos (SSE4.2, 24 GB RAM)
+Command: iqtree -s results/amino_acids/aligned.fasta --prefix results/amino_acids/tree/aa_tree -m MFP -B 1000 -seed 1 -T 8 -redo
+Seed:    1 (Using SPRNG - Scalable Parallel Random Number Generator)
+Time:    Tue Dec 15 09:53:23 2026
+Kernel:  SSE2 - 8 threads (10 CPU cores detected)
+
+Reading alignment file results/amino_acids/aligned.fasta ... Fasta format detected
+Reading fasta file: done in 0.00103402 secs using 9.091% CPU
+Alignment most likely contains protein sequences
+Alignment has 9 sequences with 726 columns, 644 distinct patterns
+374 parsimony-informative, 216 singleton sites, 136 constant sites
+                                                Gap/Ambiguity  Composition  p-value
+Analyzing sequences: done in 2.90871e-05 secs using 512.3% CPU
+   1  AAF69255.1|influenzaA|birds_mammals|H9N2         22.87%    passed     99.76%
+   2  AAK71687.1|influenzaA|birds_mammals|H1N2         22.04%    passed     94.12%
+   3  AAW73083.1|influenzaC|Homo_Sapiens|mammals|HEF    9.78%    passed     70.61%
+   4  AFC35428.1|influenzaA|birds_mammals|H17N10       22.31%    passed     26.96%
+   5  CAE48276.1|influenzaA|birds_mammals|H7N1         22.87%    passed     86.84%
+   6  CAN89842.1|influenzaA|birds_mammals|H3N2         22.04%    passed     86.74%
+   7  CEE50066.1|influenzaD|cattle|HEF                  8.54%    passed      8.63%
+   8  WAQ14085.1|influenzaB|hummans|HA                 19.56%    passed     48.21%
+   9  WVI04627.1|influenzaA|birds_mammals|H13          22.04%    passed     87.72%
+****  TOTAL                                            19.12%  0 sequences failed composition chi2 test (p-value<5%; df=19)
+
+
+Create initial parsimony tree by phylogenetic likelihood library (PLL)... 0.002 seconds
+Perform fast likelihood tree search using LG+I+G model...
+Estimate model parameters (epsilon = 5.000)
+Perform nearest neighbor interchange...
+Estimate model parameters (epsilon = 1.000)
+1. Initial log-likelihood: -11145.121
+Optimal log-likelihood: -11144.270
+Proportion of invariable sites: 0.034
+Gamma shape alpha: 2.442
+Parameters optimization took 1 rounds (0.008 sec)
+Time for fast ML tree search: 0.061 seconds
+
+NOTE: ModelFinder requires 11 MB RAM!
+ModelFinder will test up to 1232 protein models (sample size: 726 epsilon: 0.100) ...
+ No. Model         -LnL         df  AIC          AICc         BIC
+  1  LG            11255.207    15  22540.415    22541.091    22609.228
+  2  LG+I          11215.287    16  22462.574    22463.342    22535.975
+  3  LG+G4         11145.803    16  22323.607    22324.374    22397.008
+  4  LG+I+G4       11143.683    17  22321.365    22322.230    22399.354
+  5  LG+R2         11148.214    17  22330.428    22331.293    22408.417
+  6  LG+R3         11139.854    19  22317.707    22318.784    22404.871
+  7  LG+R4         11139.224    21  22320.447    22321.760    22416.786
+ 14  LG+I+R2       11146.925    18  22329.851    22330.818    22412.427
+ 15  LG+I+R3       11139.640    20  22319.279    22320.471    22411.030
+ 16  LG+I+R4       11139.133    22  22322.265    22323.705    22423.191
+ 25  LG+F+G4       11114.721    35  22299.442    22303.095    22460.007
+ 26  LG+F+I+G4     11113.072    36  22298.144    22302.010    22463.296
+ 28  LG+F+R3       11108.836    38  22293.673    22297.987    22468.000
+ 47  WAG+G4        11131.030    16  22294.059    22294.826    22367.460
+ 48  WAG+I+G4      11130.805    17  22295.611    22296.475    22373.599
+ 50  WAG+R3        11127.450    19  22292.900    22293.977    22380.064
+ 69  WAG+F+G4      11081.282    35  22232.565    22236.217    22393.129
+ 70  WAG+F+I+G4    11081.127    36  22234.254    22238.120    22399.405
+ 72  WAG+F+R3      11077.875    38  22231.750    22236.064    22406.077
+ 91  JTT+G4        11223.319    16  22478.639    22479.406    22552.040
+ 92  JTT+I+G4      11222.182    17  22478.364    22479.229    22556.353
+ 94  JTT+R3        11217.641    19  22473.282    22474.359    22560.446
+113  JTT+F+G4      11187.132    35  22444.264    22447.916    22604.829
+114  JTT+F+I+G4    11186.209    36  22444.417    22448.284    22609.569
+116  JTT+F+R3      11181.589    38  22439.178    22443.493    22613.505
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+135  Q.pfam+G4     11152.478    16  22336.957    22337.724    22410.358
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+136  Q.pfam+I+G4   11147.449    17  22328.898    22329.762    22406.886
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+138  Q.pfam+R3     11143.274    19  22324.548    22325.625    22411.712
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+157  Q.pfam+F+G4   11122.706    35  22315.413    22319.065    22475.977
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+158  Q.pfam+F+I+G4 11118.822    36  22309.644    22313.511    22474.796
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+160  Q.pfam+F+R3   11114.256    38  22304.511    22308.825    22478.838
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+179  Q.bird+G4     11450.880    16  22933.761    22934.528    23007.161
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+180  Q.bird+I+G4   11445.984    17  22925.967    22926.832    23003.956
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+182  Q.bird+R3     11442.338    19  22922.675    22923.752    23009.839
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+201  Q.bird+F+G4   11377.352    35  22824.704    22828.357    22985.269
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+202  Q.bird+F+I+G4 11373.572    36  22819.144    22823.011    22984.296
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+204  Q.bird+F+R3   11369.712    38  22815.425    22819.739    22989.752
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+223  Q.mammal+G4   11407.788    16  22847.577    22848.344    22920.978
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+224  Q.mammal+I+G4 11402.916    17  22839.832    22840.696    22917.820
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+226  Q.mammal+R3   11399.313    19  22836.626    22837.703    22923.790
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+245  Q.mammal+F+G4 11321.806    35  22713.612    22717.265    22874.177
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+246  Q.mammal+F+I+G4 11318.089    36  22708.179    22712.045    22873.331
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+248  Q.mammal+F+R3 11313.747    38  22703.493    22707.808    22877.820
+267  Q.insect+G4   11216.032    16  22464.063    22464.830    22537.464
+268  Q.insect+I+G4 11212.082    17  22458.163    22459.028    22536.152
+270  Q.insect+R3   11206.993    19  22451.986    22453.062    22539.149
+289  Q.insect+F+G4 11203.661    35  22477.321    22480.973    22637.885
+290  Q.insect+F+I+G4 11200.308    36  22472.615    22476.482    22637.767
+292  Q.insect+F+R3 11194.539    38  22465.079    22469.393    22639.405
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+311  Q.plant+G4    11292.425    16  22616.851    22617.618    22690.252
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+312  Q.plant+I+G4  11286.978    17  22607.955    22608.819    22685.943
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+314  Q.plant+R3    11283.398    19  22604.796    22605.872    22691.959
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+333  Q.plant+F+G4  11254.810    35  22579.620    22583.273    22740.185
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+334  Q.plant+F+I+G4 11250.327    36  22572.655    22576.521    22737.806
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+336  Q.plant+F+R3  11245.886    38  22567.773    22572.087    22742.100
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+355  Q.yeast+G4    11182.630    16  22397.260    22398.027    22470.661
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+356  Q.yeast+I+G4  11175.438    17  22384.877    22385.741    22462.865
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+358  Q.yeast+R3    11171.233    19  22380.467    22381.543    22467.630
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+377  Q.yeast+F+G4  11177.421    35  22424.842    22428.494    22585.406
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+378  Q.yeast+F+I+G4 11171.214    36  22414.427    22418.294    22579.579
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+380  Q.yeast+F+R3  11165.852    38  22407.705    22412.019    22582.032
+399  JTTDCMut+G4   11223.256    16  22478.512    22479.279    22551.913
+400  JTTDCMut+I+G4 11222.408    17  22478.816    22479.680    22556.804
+402  JTTDCMut+R3   11217.661    19  22473.321    22474.398    22560.485
+421  JTTDCMut+F+G4 11186.485    35  22442.970    22446.622    22603.534
+422  JTTDCMut+F+I+G4 11185.833    36  22443.665    22447.532    22608.817
+424  JTTDCMut+F+R3 11181.173    38  22438.347    22442.661    22612.673
+443  DCMut+G4      11258.553    16  22549.106    22549.874    22622.507
+444  DCMut+I+G4    11258.591    17  22551.183    22552.047    22629.171
+446  DCMut+R3      11256.223    19  22550.447    22551.523    22637.610
+465  DCMut+F+G4    11158.911    35  22387.821    22391.473    22548.385
+466  DCMut+F+I+G4  11159.049    36  22390.097    22393.964    22555.249
+468  DCMut+F+R3    11156.201    38  22388.402    22392.717    22562.729
+487  VT+G4         11132.305    16  22296.611    22297.378    22370.012
+488  VT+I+G4       11130.612    17  22295.223    22296.088    22373.212
+490  VT+R3         11124.673    19  22287.346    22288.422    22374.509
+509  VT+F+G4       11109.957    35  22289.913    22293.565    22450.477
+510  VT+F+I+G4     11108.457    36  22288.913    22292.780    22454.065
+512  VT+F+R3       11102.338    38  22280.677    22284.991    22455.004
+531  PMB+G4        11167.912    16  22367.824    22368.592    22441.225
+532  PMB+I+G4      11166.673    17  22367.346    22368.211    22445.335
+534  PMB+R3        11161.010    19  22360.020    22361.096    22447.183
+553  PMB+F+G4      11108.708    35  22287.417    22291.069    22447.981
+554  PMB+F+I+G4    11107.800    36  22287.600    22291.466    22452.751
+556  PMB+F+R3      11102.079    38  22280.158    22284.473    22454.485
+575  Blosum62+G4   11150.655    16  22333.309    22334.076    22406.710
+576  Blosum62+I+G4 11149.009    17  22332.017    22332.882    22410.005
+578  Blosum62+R3   11143.585    19  22325.170    22326.246    22412.333
+597  Blosum62+F+G4 11102.299    35  22274.598    22278.250    22435.162
+598  Blosum62+F+I+G4 11100.942    36  22273.884    22277.751    22439.036
+600  Blosum62+F+R3 11095.335    38  22266.670    22270.985    22440.997
+619  Dayhoff+G4    11258.892    16  22549.783    22550.551    22623.184
+620  Dayhoff+I+G4  11258.873    17  22551.746    22552.610    22629.734
+622  Dayhoff+R3    11256.516    19  22551.031    22552.108    22638.195
+641  Dayhoff+F+G4  11159.158    35  22388.317    22391.969    22548.881
+642  Dayhoff+F+I+G4 11159.296    36  22390.592    22394.459    22555.744
+644  Dayhoff+F+R3  11156.269    38  22388.539    22392.853    22562.866
+663  mtREV+G4      11718.967    16  23469.935    23470.702    23543.336
+664  mtREV+I+G4    11717.204    17  23468.408    23469.272    23546.396
+666  mtREV+R3      11715.718    19  23469.437    23470.513    23556.600
+685  mtREV+F+G4    11293.610    35  22657.221    22660.873    22817.785
+686  mtREV+F+I+G4  11292.882    36  22657.764    22661.631    22822.916
+688  mtREV+F+R3    11291.673    38  22659.347    22663.661    22833.673
+707  mtART+G4      11848.399    16  23728.798    23729.565    23802.199
+708  mtART+I+G4    11842.112    17  23718.223    23719.088    23796.212
+710  mtART+R3      11844.870    19  23727.739    23728.816    23814.903
+729  mtART+F+G4    11390.611    35  22851.222    22854.874    23011.787
+730  mtART+F+I+G4  11386.757    36  22845.514    22849.380    23010.665
+732  mtART+F+R3    11388.684    38  22853.369    22857.683    23027.695
+751  mtZOA+G4      11672.509    16  23377.019    23377.786    23450.420
+752  mtZOA+I+G4    11666.220    17  23366.440    23367.305    23444.429
+754  mtZOA+R3      11665.142    19  23368.284    23369.361    23455.448
+773  mtZOA+F+G4    11289.028    35  22648.056    22651.708    22808.620
+774  mtZOA+F+I+G4  11285.138    36  22642.277    22646.143    22807.428
+776  mtZOA+F+R3    11285.152    38  22646.303    22650.617    22820.630
+795  mtMet+G4      11711.091    16  23454.182    23454.949    23527.583
+796  mtMet+I+G4    11707.816    17  23449.633    23450.497    23527.621
+798  mtMet+R3      11703.867    19  23445.734    23446.811    23532.898
+817  mtMet+F+G4    11321.129    35  22712.259    22715.911    22872.823
+818  mtMet+F+I+G4  11318.878    36  22709.756    22713.623    22874.908
+820  mtMet+F+R3    11317.041    38  22710.081    22714.396    22884.408
+839  mtVer+G4      11821.200    16  23674.401    23675.168    23747.802
+840  mtVer+I+G4    11819.866    17  23673.731    23674.595    23751.719
+842  mtVer+R3      11818.465    19  23674.930    23676.006    23762.093
+861  mtVer+F+G4    11445.500    35  22960.999    22964.652    23121.564
+862  mtVer+F+I+G4  11444.262    36  22960.523    22964.390    23125.675
+864  mtVer+F+R3    11440.768    38  22957.536    22961.851    23131.863
+883  mtInv+G4      11771.744    16  23575.488    23576.255    23648.889
+884  mtInv+I+G4    11767.443    17  23568.885    23569.750    23646.874
+886  mtInv+R3      11763.801    19  23565.603    23566.679    23652.766
+905  mtInv+F+G4    11247.178    35  22564.355    22568.008    22724.920
+906  mtInv+F+I+G4  11244.452    36  22560.904    22564.770    22726.056
+908  mtInv+F+R3    11240.691    38  22557.382    22561.697    22731.709
+927  mtMAM+G4      11927.955    16  23887.910    23888.677    23961.311
+928  mtMAM+I+G4    11926.796    17  23887.593    23888.457    23965.581
+930  mtMAM+R3      11928.703    19  23895.406    23896.483    23982.570
+949  mtMAM+F+G4    11482.063    35  23034.126    23037.778    23194.690
+950  mtMAM+F+I+G4  11480.596    36  23033.193    23037.059    23198.345
+952  mtMAM+F+R3    11481.575    38  23039.150    23043.464    23213.477
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+971  FLAVI+G4      11564.936    16  23161.871    23162.638    23235.272
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+972  FLAVI+I+G4    11563.958    17  23161.916    23162.781    23239.905
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+974  FLAVI+R3      11561.907    19  23161.815    23162.891    23248.978
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+993  FLAVI+F+G4    11473.014    35  23016.028    23019.680    23176.592
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+994  FLAVI+F+I+G4  11472.776    36  23017.552    23021.418    23182.704
+WARNING: Normalizing state frequencies so that sum of them equals to 1
+996  FLAVI+F+R3    11471.466    38  23018.932    23023.246    23193.259
+1015  HIVb+G4       11367.479    16  22766.958    22767.725    22840.359
+1016  HIVb+I+G4     11366.192    17  22766.384    22767.248    22844.372
+1018  HIVb+R3       11362.892    19  22763.784    22764.861    22850.948
+1037  HIVb+F+G4     11325.228    35  22720.456    22724.108    22881.020
+1038  HIVb+F+I+G4   11324.298    36  22720.596    22724.462    22885.748
+1040  HIVb+F+R3     11321.531    38  22719.062    22723.377    22893.389
+1059  HIVw+G4       11588.286    16  23208.571    23209.339    23281.972
+1060  HIVw+I+G4     11586.062    17  23206.124    23206.988    23284.112
+1062  HIVw+R3       11586.100    19  23210.200    23211.276    23297.363
+1081  HIVw+F+G4     11478.458    35  23026.915    23030.567    23187.479
+1082  HIVw+F+I+G4   11475.721    36  23023.443    23027.309    23188.595
+1084  HIVw+F+R3     11475.041    38  23026.082    23030.396    23200.409
+1103  FLU+G4        11192.055    16  22416.110    22416.878    22489.511
+1104  FLU+I+G4      11189.498    17  22412.997    22413.861    22490.985
+1106  FLU+R3        11188.518    19  22415.036    22416.113    22502.200
+1125  FLU+F+G4      11161.045    35  22392.089    22395.741    22552.653
+1126  FLU+F+I+G4    11158.565    36  22389.130    22392.996    22554.282
+1128  FLU+F+R3      11157.537    38  22391.074    22395.389    22565.401
+1147  rtREV+G4      11222.190    16  22476.380    22477.147    22549.781
+1148  rtREV+I+G4    11216.866    17  22467.733    22468.597    22545.721
+1150  rtREV+R3      11212.083    19  22462.166    22463.242    22549.329
+1169  rtREV+F+G4    11154.126    35  22378.252    22381.904    22538.816
+1170  rtREV+F+I+G4  11149.817    36  22371.634    22375.501    22536.786
+1172  rtREV+F+R3    11144.805    38  22365.610    22369.924    22539.937
+1191  cpREV+G4      11188.850    16  22409.700    22410.468    22483.101
+1192  cpREV+I+G4    11187.149    17  22408.297    22409.162    22486.286
+1194  cpREV+R3      11183.470    19  22404.940    22406.017    22492.104
+1213  cpREV+F+G4    11179.141    35  22428.281    22431.933    22588.846
+1214  cpREV+F+I+G4  11178.244    36  22428.488    22432.355    22593.640
+1216  cpREV+F+R3    11174.562    38  22425.124    22429.438    22599.450
+Akaike Information Criterion:           WAG+F+R3
+Corrected Akaike Information Criterion: WAG+F+R3
+Bayesian Information Criterion:         WAG+G4
+Best-fit model: WAG+G4 chosen according to BIC
+
+All model information printed to results/amino_acids/tree/aa_tree.model.gz
+CPU time for ModelFinder: 39.406 seconds (0h:0m:39s)
+Wall-clock time for ModelFinder: 5.405 seconds (0h:0m:5s)
+Generating 1000 samples for ultrafast bootstrap (seed: 1)...
+
+NOTE: 6 MB RAM (0 GB) is required!
+Estimate model parameters (epsilon = 0.100)
+1. Initial log-likelihood: -11136.903
+2. Current log-likelihood: -11131.546
+3. Current log-likelihood: -11131.044
+Optimal log-likelihood: -11131.030
+Gamma shape alpha: 2.725
+Parameters optimization took 3 rounds (0.029 sec)
+Wrote distance file to... 
+Computing ML distances based on estimated model parameters...
+Calculating distance matrix: done in 0.00213504 secs using 591.1% CPU
+Computing ML distances took 0.002304 sec (of wall-clock time) 0.013627 sec (of CPU time)
+Setting up auxiliary I and S matrices: done in 5.91278e-05 secs using 580.1% CPU
+Computing RapidNJ tree took 0.000485 sec (of wall-clock time) 0.003064 sec (of CPU time)
+Log-likelihood of RapidNJ tree: -11131.029
+--------------------------------------------------------------------
+|             INITIALIZING CANDIDATE TREE SET                      |
+--------------------------------------------------------------------
+Generating 99 parsimony trees... 0.042 second
+Computing log-likelihood of 84 initial trees ... 0.201 seconds
+Current best score: -11131.029
+
+Do NNI search on 20 best initial trees
+Estimate model parameters (epsilon = 0.100)
+BETTER TREE FOUND at iteration 1: -11131.029
+Iteration 10 / LogL: -11131.041 / Time: 0h:0m:5s
+Iteration 20 / LogL: -11131.096 / Time: 0h:0m:6s
+Finish initializing candidate tree set (1)
+Current best tree score: -11131.029 / CPU time: 0.746
+Number of iterations: 20
+--------------------------------------------------------------------
+|               OPTIMIZING CANDIDATE TREE SET                      |
+--------------------------------------------------------------------
+UPDATE BEST LOG-LIKELIHOOD: -11131.029
+Iteration 30 / LogL: -11131.784 / Time: 0h:0m:6s (0h:0m:2s left)
+Iteration 40 / LogL: -11138.904 / Time: 0h:0m:6s (0h:0m:2s left)
+UPDATE BEST LOG-LIKELIHOOD: -11131.029
+Iteration 50 / LogL: -11131.037 / Time: 0h:0m:7s (0h:0m:1s left)
+Log-likelihood cutoff on original alignment: -11155.997
+Iteration 60 / LogL: -11131.847 / Time: 0h:0m:7s (0h:0m:1s left)
+Iteration 70 / LogL: -11131.061 / Time: 0h:0m:7s (0h:0m:1s left)
+Iteration 80 / LogL: -11131.054 / Time: 0h:0m:8s (0h:0m:0s left)
+Iteration 90 / LogL: -11131.468 / Time: 0h:0m:8s (0h:0m:0s left)
+Iteration 100 / LogL: -11131.057 / Time: 0h:0m:9s (0h:0m:0s left)
+Log-likelihood cutoff on original alignment: -11155.968
+NOTE: Bootstrap correlation coefficient of split occurrence frequencies: 0.999
+TREE SEARCH COMPLETED AFTER 102 ITERATIONS / Time: 0h:0m:9s
+
+--------------------------------------------------------------------
+|                    FINALIZING TREE SEARCH                        |
+--------------------------------------------------------------------
+Performs final model parameters optimization
+Estimate model parameters (epsilon = 0.010)
+1. Initial log-likelihood: -11131.029
+Optimal log-likelihood: -11131.029
+Gamma shape alpha: 2.729
+Parameters optimization took 1 rounds (0.006 sec)
+BEST SCORE FOUND : -11131.029
+Creating bootstrap support values...
+Split supports printed to NEXUS file results/amino_acids/tree/aa_tree.splits.nex
+Total tree length: 7.021
+
+Total number of iterations: 102
+CPU time used for tree search: 28.387 sec (0h:0m:28s)
+Wall-clock time used for tree search: 3.704 sec (0h:0m:3s)
+Total CPU time used: 68.372 sec (0h:1m:8s)
+Total wall-clock time used: 9.188 sec (0h:0m:9s)
+
+Computing bootstrap consensus tree...
+Reading input file results/amino_acids/tree/aa_tree.splits.nex...
+9 taxa and 43 splits.
+Consensus tree written to results/amino_acids/tree/aa_tree.contree
+Reading input trees file results/amino_acids/tree/aa_tree.contree
+Log-likelihood of consensus tree: -11131.030
+
+Analysis results written to: 
+  IQ-TREE report:                results/amino_acids/tree/aa_tree.iqtree
+  Maximum-likelihood tree:       results/amino_acids/tree/aa_tree.treefile
+  Likelihood distances:          results/amino_acids/tree/aa_tree.mldist
+
+Ultrafast bootstrap approximation results written to:
+  Split support values:          results/amino_acids/tree/aa_tree.splits.nex
+  Consensus tree:                results/amino_acids/tree/aa_tree.contree
+  Screen log file:               results/amino_acids/tree/aa_tree.log
+
+Date and Time: Tue Dec 15 09:53:32 2026

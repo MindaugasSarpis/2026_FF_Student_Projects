@@ -51,6 +51,10 @@ amino_acids:
         threads: null             #null = use global_resources.default_threads
 
 structures:
+  plddt_histogram:
+    threshold: 70
+    bin_width: 5
+    
   alignment_3di:
     enabled: true
     tool: "foldmason"           # foldmason

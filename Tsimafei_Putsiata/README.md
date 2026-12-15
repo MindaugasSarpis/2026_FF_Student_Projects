@@ -23,7 +23,7 @@ python -m pip install -r requirements.txt
 | CRANE + letter frequency | 99.22% | 3.71 |
 | OATER + expected remaining | 100.00% | 3.52 |
 
-OATER, ORATE, and ROATE are the best openers, tied at 1.7892 average distinct letters found per answer. See the [interactive results](results/index.html) or the [project report](results/project_report.md) for details.
+OATER, ORATE, and ROATE are the best openers, tied at 1.7892 average distinct letters found per answer. See the [demo video](results/wordlelab_demo.mp4) or the [project report](results/project_report.md) for details.
 
 ## Regenerate
 

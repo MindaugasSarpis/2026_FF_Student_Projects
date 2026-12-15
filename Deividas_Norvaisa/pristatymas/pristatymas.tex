@@ -1,0 +1,301 @@
+% Pristatymas. Kompiliuoti aplanke C:\Users\PC\nusisnekejimas\pristatymas: tectonic pristatymas.tex
+% Laiko juostos grafikas imamas is ..\results\pmqs_laikas.png
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{iftex}\ifPDFTeX\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage{lmodern}\else\usepackage{fontspec}\fi
+\usepackage{booktabs}\usepackage{pgfplots}\pgfplotsset{compat=1.17}\graphicspath{{../results/}}
+\usetheme{default}\usecolortheme{seahorse}\setbeamertemplate{navigation symbols}{}\setbeamertemplate{footline}[frame number]
+\title{Kuris Didžiosios Britanijos premjeras\\labiausiai nusišneka?}
+\subtitle{Atsakymų tiesumo matavimas: 37 metai premjero klausimų valandos}
+\author{Deividas Norvaiša}\institute{VU MIF, Duomenų mokslas}\date{2026 m. gruodis}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+
+\begin{frame}{Klausimas}
+\begin{itemize}
+\item \textbf{Premjero klausimų valanda (PMQs):} kiekvieną savaitę parlamentarai klausia, o premjeras atsako gyvai.
+\item Klausia ir sava partija, ir opozicija.
+\item \textbf{Ar premjeras iš tikrųjų atsako į klausimą?} Ir kuris premjeras tai daro rečiausiai?
+\item \textbf{Sunkumas:} „atsakė ar ne“ nėra vienareikšmiška. Prieš matuojant reikia patikrinti, ar įrankis vertina panašiai kaip žmonės.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Šeši premjerai per 37 metus}
+\centering
+\begin{tikzpicture}[x=0.36cm,y=1cm]
+\foreach \m/\x in {1980/1,1985/6,1990/11,1995/16,2000/21,2005/26,2010/31,2015/36}{\draw[gray!60] (\x,-0.15)--(\x,0.95); \node[font=\tiny,gray] at (\x,-0.4) {\m};}
+\fill[blue!55] (0,0) rectangle (11.9,0.8); \node[white,font=\scriptsize\bfseries] at (5.95,0.4) {Thatcher};
+\fill[blue!35] (11.9,0) rectangle (18.3,0.8); \node[font=\scriptsize\bfseries] at (15.1,0.4) {Major};
+\fill[red!60] (18.3,0) rectangle (28.5,0.8); \node[white,font=\scriptsize\bfseries] at (23.4,0.4) {Blair};
+\fill[red!35] (28.5,0) rectangle (31.4,0.8); \node[font=\scriptsize\bfseries] at (29.95,0.4) {Brown};
+\fill[blue!55] (31.4,0) rectangle (37.5,0.8); \node[white,font=\scriptsize\bfseries] at (34.45,0.4) {Cameron};
+\fill[blue!25] (37.5,0) rectangle (38.2,0.8); \node[font=\tiny] at (38.6,1.05) {May};
+\fill[blue!55] (0,1.4) rectangle (1,1.7); \node[right,font=\tiny] at (1.1,1.55) {konservatoriai};
+\fill[red!60] (8,1.4) rectangle (9,1.7); \node[right,font=\tiny] at (9.1,1.55) {leiboristai};
+\end{tikzpicture}\\[6pt]
+\scriptsize
+\begin{tabular}{p{2.6cm}p{11.2cm}}\toprule
+\textbf{Margaret Thatcher} & 1979--1990. Pirmoji moteris premjerė, „Geležinė ledi“. Folklandų karas, privatizacija, kova su profsąjungomis. \\
+\textbf{John Major} & 1990--1997. Valdė partijai skylant dėl Europos; 1992 m. valiutos krizė („juodasis trečiadienis“). \\
+\textbf{Tony Blair} & 1997--2007. „Naujieji leiboristai“, Šiaurės Airijos taikos sutartis, Irako karas. \\
+\textbf{Gordon Brown} & 2007--2010. 10 metų buvęs finansų ministras, premjeru tapo be rinkimų. 2008 m. finansų krizė. \\
+\textbf{David Cameron} & 2010--2016. Koalicija su liberaldemokratais, taupymo politika, Brexit referendumas. \\
+\textbf{Theresa May} & nuo 2016. Brexit derybos (duomenyse tik pirmi 5 mėnesiai). \\\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Taip atrodo atsakymas, kuris nėra atsakymas}
+\small
+\begin{block}{Išsisukinėjimas \hfill \normalfont Brown, 2008-06-04 (Brownas premjeru tapo be rinkimų)}
+\textbf{Klausimas} (S. Vara, opozicija): \emph{„...what is his view of the strong possibility that there will be not merely one but two unelected Prime Ministers in this Parliament?“}\\[3pt]
+\textbf{Atsakymas:} \emph{„Again, the hon Gentleman had a chance to ask about employment, the health service or transport. The more important issue is what we do for our constituents.“}\\[2pt]
+\hfill Įrankis: \textbf{keičia temą} (tiesioginio atsakymo tikimybė 2\,\%)
+\end{block}
+\begin{exampleblock}{Tiesioginis atsakymas \hfill \normalfont Thatcher, 1984-02-02}
+\textbf{Klausimas} (Neil Kinnock, leiboristų lyderis, prieš Thatcher vizitą į komunistinę Vengriją): \emph{„...while she is there will she discuss the right of people to belong to independent trade unions?“}\\[3pt]
+\textbf{Atsakymas:} \emph{„I doubt it, but if I did I should also discuss the right not to belong to one.“}\\[2pt]
+\hfill Įrankis: \textbf{tiesioginis} (83\,\%)
+\end{exampleblock}
+\end{frame}
+
+
+\begin{frame}{Įrankis}
+\begin{itemize}
+\item \textbf{Įvestis:} klausimo ir atsakymo poros iš bet kokios stenogramos.
+\item \textbf{Kalbos modelis} (RoBERTa), apmokytas su politinių interviu duomenimis, kuriuose žmonės pažymėjo, kaip atsakyta: tiesiogiai, bendrybėmis, keičiant temą, „nežinau“, atsisakant ir pan.
+\item \textbf{NUSIŠNEKA} = atsakymas nėra tiesioginis.
+\item Rezultatas: kiek procentų atsakymų nėra tiesioginiai.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Įrankis vertina panašiai kaip žmonės}
+\begin{columns}[T]\column{.5\textwidth}
+\textbf{Palyginimas su žmonėmis}
+\begin{itemize}
+\item 7 žmonės įvertino 107 atsakymų.
+\item Įrankis su žmonėmis sutaria \textbf{ne prasčiau nei žmonės tarpusavyje}.
+\item Žmonės patys dažnai nesutaria, kas yra „aiškus atsakymas“.
+\end{itemize}
+\column{.47\textwidth}
+\textbf{Patikra su kitais duomenimis}
+\begin{itemize}
+\item Įrankio procentas priklauso nuo pokalbio formato: ramiame pokalbyje apie 40\,\%, TV interviu 60--78\,\%.
+\end{itemize}
+\begin{alertblock}{Todėl}
+Lyginami tik kalbėtojai \textbf{tame pačiame formate}, šiuo atveju premjerai toje pačioje klausimų valandoje.
+\end{alertblock}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Duomenys: 20 tūkst. klausimų per 37 metus}
+\begin{itemize}
+\item JK parlamento klausimų valandos stenogramos 1979--2016 (Cornell universiteto rinkinys).
+\item \textbf{20\,111 klausimų ir atsakymų}, 1605 posėdžių dienos.
+\item 6 premjerai: Thatcher, Major, Blair, Brown, Cameron, May.
+\item Atmesti formalūs ritualiniai klausimai („official engagements“).
+\item \textbf{Prieš skaičiavimus buvo užrašyti du spėjimai:}
+\begin{enumerate}
+\item opozicijai premjeras atsako mažiau tiesiogiai nei savo partijai;
+\item premjerai tarpusavyje skiriasi.
+\end{enumerate}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Opozicijai atsakoma mažiau tiesiogiai, ir taip yra visiems 6 premjerams}
+\begin{columns}[T]\column{.52\textwidth}
+\begin{tikzpicture}\begin{axis}[xbar,width=7.2cm,height=6.2cm,xmin=60,xmax=100,enlarge y limits=0.12,symbolic y coords={Major,Thatcher,Blair,Cameron,Brown,May},ytick=data,xlabel={NUSIŠNEKA, \%},bar width=6pt,legend style={font=\scriptsize,at={(0.5,1.02)},anchor=south,legend columns=2},y tick label style={font=\small}]
+\addplot[fill=blue!45] coordinates {(65.9,Major) (68.7,Thatcher) (75.1,Blair) (76.2,Cameron) (88.2,Brown) (74.6,May)};
+\addplot[fill=red!60] coordinates {(86.2,Major) (87.7,Thatcher) (81.3,Blair) (91.9,Cameron) (91.6,Brown) (97.5,May)};
+\legend{savos partijos klausimai,opozicijos klausimai}
+\end{axis}\end{tikzpicture}
+\column{.45\textwidth}\small
+\begin{itemize}
+\item 1 spėjimas \textbf{pasitvirtino}: įrankis pamatė tai, ką turėjo pamatyti.
+\item Kuo toliau nuo premjero partijos, tuo mažiau atsakymo:
+\begin{itemize}\item sava partija 76\,\%\item kitos partijos 86\,\%\item opozicija 89\,\%\end{itemize}
+\item \textbf{Mįslė:} opozicijos lyderiui atsakoma tiesiau (82\,\%). Galbūt premjerai šiai dvikovai labiausiai pasiruošia.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+
+
+\begin{frame}{Brownas nusišneka dažniausiai, Majoras rečiausiai}
+\begin{columns}[T]\column{.55\textwidth}
+\begin{tikzpicture}\begin{axis}[xbar,width=7.4cm,height=5.4cm,xmin=70,xmax=95,symbolic y coords={Major,Blair,Thatcher,Cameron,May,Brown},ytick=data,xlabel={NUSIŠNEKA, \%},bar width=10pt,nodes near coords,y tick label style={font=\small}]
+\addplot[fill=gray!60] coordinates {(76.3,Major) (78.4,Blair) (78.5,Thatcher) (84.6,Cameron) (86.5,May) (90.2,Brown)};
+\end{axis}\end{tikzpicture}
+\column{.42\textwidth}
+\begin{itemize}
+\item \textbf{Brown} nusišneka dažniausiai (90\,\%), \textbf{Major} rečiausiai (76\,\%).
+\item Thatcher ir Blair beveik vienodi.
+\item May: tik 11 posėdžių (2016 m.), todėl rezultatas mažiau patikimas.
+\item Skirtumai statistiškai reikšmingi. \textbf{Spėjimas pasitvirtino.}
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Blairas tiesiausiai atsakinėjo Hague'ui ir Duncan Smithui}
+\begin{columns}[T]\column{.56\textwidth}
+\begin{tikzpicture}\begin{axis}[xbar,width=6.9cm,height=6cm,xmin=60,xmax=95,symbolic y coords={Duncan Smith vs. Blair,Hague vs. Blair,Howard vs. Blair,Cameron vs. Blair,Foot vs. Thatcher,Blair vs. Major,Kinnock vs. Major,Kinnock vs. Thatcher,Miliband vs. Cameron,J. Smith vs. Major,Cameron vs. Brown},ytick=data,xlabel={NUSIŠNEKA, \%},bar width=6pt,y tick label style={font=\scriptsize},nodes near coords,every node near coord/.append style={font=\tiny}]
+\addplot[fill=orange!70] coordinates {(68.9,Duncan Smith vs. Blair) (69.9,Hague vs. Blair) (77.9,Howard vs. Blair) (80.5,Cameron vs. Blair) (80.5,Foot vs. Thatcher) (82.6,Blair vs. Major) (86.1,Kinnock vs. Major) (86.4,Kinnock vs. Thatcher) (86.6,Miliband vs. Cameron) (88.8,J. Smith vs. Major) (90.2,Cameron vs. Brown)};
+\end{axis}\end{tikzpicture}
+\column{.41\textwidth}\small
+\begin{itemize}
+\item Blair Hague'ui ir Duncan Smithui atsakinėjo \textbf{tiesiausiai} (apie 69\,\%, o jo vidurkis 78\,\%).
+\item Major John Smithui: 89\,\%, gerokai virš savo vidurkio (76\,\%).
+\item Cameronas abiejose pusėse: kai jis klausė Browno, gavo daugiausiai išsisukinėjimo.
+\end{itemize}
+\end{columns}
+\vspace{2pt}\scriptsize\textbf{Kas yra kas:} Hague, Duncan Smith, Howard -- konservatorių lyderiai Blairo laikais; Kinnock, Foot -- leiboristų lyderiai Thatcher laikais; John Smith -- leiboristų lyderis 1992--1994; Miliband -- leiboristų lyderis Camerono laikais.
+\end{frame}
+
+\begin{frame}{Labiausiai išsisukinėjama klausiant apie ekonomiką ir mokesčius}
+\begin{columns}[T]\column{.55\textwidth}
+\begin{tikzpicture}\begin{axis}[xbar,width=6.5cm,height=6.2cm,xmin=65,xmax=92,symbolic y coords={Rusija,Europa / ES,Irakas ir karai,Švietimas,Nusikalstamumas,Sveikata NHS,Šiaurės Airija,Pensijos,Būstas,Ekonomika ir mokesčiai,Škotija,Bankai ir krizė,Imigracija},ytick={Rusija,Europa / ES,Irakas ir karai,Švietimas,Nusikalstamumas,Sveikata NHS,Šiaurės Airija,Pensijos,Būstas,Ekonomika ir mokesčiai,Škotija,Bankai ir krizė,Imigracija},xlabel={NUSIŠNEKA, \%},bar width=6pt,y tick label style={font=\scriptsize},nodes near coords,every node near coord/.append style={font=\tiny}]
+\addplot[fill=gray!55] coordinates {(72.7,Rusija) (78.4,Europa / ES) (78.8,Irakas ir karai) (79.2,Švietimas) (80.2,Nusikalstamumas) (81.2,Sveikata NHS) (81.3,Šiaurės Airija) (82.7,Pensijos) (82.7,Būstas) (84.4,Škotija) (86.5,Bankai ir krizė) (86.5,Imigracija)};
+\addplot[fill=red!65,bar shift=0pt] coordinates {(83.8,Ekonomika ir mokesčiai)};
+\addplot[black,dashed,sharp plot,update limits=false,nodes near coords={}] coordinates {(80.4,Rusija) (80.4,Imigracija)};
+\end{axis}\end{tikzpicture}
+\column{.42\textwidth}\small
+\begin{itemize}
+\item Lyginta su vidurkiu (80\,\%, brūkšninė linija).
+\item Tikrinta 14 temų (Kinija nerodoma, nes klausimų tik 95), todėl kai kurios gali išsiskirti atsitiktinai. Atsižvelgus į tai, patikimai išsiskiria tik \textcolor{red}{\textbf{ekonomika ir mokesčiai}}.
+\item Imigracija ir bankai atrodo aukštai, bet klausimų apie juos mažai.
+\item Europa ir karai \textbf{nėra} temos, kur labiau išsisukinėjama.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Išsisukinėjimą išduoda kalba apie klausėją, o ne apie klausimą}
+\small
+\begin{columns}[T]
+\column{.32\textwidth}
+\begin{block}{Keičia temą}
+\emph{the hon Gentleman had\ldots}\\ \emph{I am surprised that\ldots}\\ \emph{he knows full well}\\ \emph{perhaps he will\ldots}\\ \emph{I have nothing to add}\\ \emph{remind the hon Gentleman}\\[3pt]
+\scriptsize Dėmesys nukreipiamas į klausėją ir jo partiją.
+\end{block}
+\column{.32\textwidth}
+\begin{block}{Bendrybės}
+\emph{the way forward}\\ \emph{move forward}\\ \emph{over the next few years}\\ \emph{our long-term plan}\\ \emph{working with the\ldots}\\ \emph{we need to get\ldots}\\[3pt]
+\scriptsize Abstraktūs pažadai ateičiai be konkretaus atsakymo.
+\end{block}
+\column{.32\textwidth}
+\begin{exampleblock}{Tiesioginis}
+\emph{Yes, I agree with\ldots}\\ \emph{No, I do not\ldots}\\ \emph{I can certainly give\ldots that assurance}\\ \emph{I entirely agree}\\ \emph{most certainly}\\[3pt]
+\scriptsize Atsakymas prasideda „taip“ arba „ne“.
+\end{exampleblock}
+\end{columns}
+\vspace{6pt}\scriptsize Frazės, kurios tokiuose atsakymuose pasitaiko kelis kartus dažniau nei kituose. Tai rodo, į ką reaguoja įrankis, bet tinka ir kaip patarimas klausantis bet kokių debatų.
+\end{frame}
+
+\begin{frame}{Į klausimą „Kodėl?“ tiesiai beveik niekas neatsako}
+\begin{columns}[T]\column{.5\textwidth}
+\begin{tikzpicture}\begin{axis}[ybar,width=7cm,height=5.2cm,ymin=60,ymax=100,symbolic x coords={uždaras,atviras},xtick=data,xticklabels={{uždaras\\(„Ar\ldots?“)},{atviras\\(„Kodėl / kaip\ldots?“)}},x tick label style={align=center,font=\small},ylabel={NUSIŠNEKA, \%},bar width=28pt,nodes near coords,enlarge x limits=0.5]
+\addplot[fill=gray!60] coordinates {(uždaras,76.8) (atviras,91.6)};
+\end{axis}\end{tikzpicture}
+\column{.47\textwidth}\small
+\begin{itemize}
+\item Atviri klausimai (2357): tiesiogiai neatsakoma \textbf{92\,\%} atvejų.
+\item Uždari klausimai (11\,774): 77\,\%.
+\item Net į uždarą opozicijos klausimą, kuriam pakaktų „taip“ arba „ne“, nusišnekama \textbf{85\,\%} atvejų.
+\item Skirtumas išlieka atsižvelgus į premjerą, klausėją ir atsakymo ilgį.
+\end{itemize}
+\scriptsize Pastaba: į „kodėl“ klausimą sunkiau atsakyti „tiesiogiai“ net ir norint, todėl dalis skirtumo gali kilti iš pačio vertinimo.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Žemiausias taškas yra Blairo pradžia, aukščiausias Browno laikai}
+\IfFileExists{../results/pmqs_laikas.png}{\centering\includegraphics[width=\textwidth]{pmqs_laikas.png}\\}{\centering\textit{(grafikas results/pmqs\_laikas.png)}\\[6pt]}
+\small Blairo pradžia yra žemiausias taškas, Browno laikotarpis aukščiausias.
+\end{frame}
+
+\begin{frame}{Browno šuolio nelėmė finansų krizė}
+\begin{columns}[T]\column{.52\textwidth}
+\begin{tikzpicture}\begin{axis}[ybar,width=7.4cm,height=5.2cm,ymin=60,ymax=95,symbolic x coords={Thatcher,Major,Blair,Brown,Cameron},xtick=data,ylabel={NUSIŠNEKA, \%},bar width=8pt,legend style={font=\scriptsize,at={(0.5,1.02)},anchor=south,legend columns=2},x tick label style={font=\small}]
+\addplot[fill=green!55!black] coordinates {(Thatcher,82.1) (Major,78.1) (Blair,67.9) (Brown,89.8) (Cameron,83.7)};
+\addplot[fill=gray!60] coordinates {(Thatcher,78.4) (Major,76.0) (Blair,78.7) (Brown,90.3) (Cameron,84.7)};
+\legend{pirmi 6 mėnesiai,vėliau}
+\end{axis}\end{tikzpicture}
+\column{.45\textwidth}\small
+\begin{itemize}
+\item \textbf{Brown:} prieš finansų krizę (2008 m. rugsėjį) 89,6\,\%, po jos 90,7\,\%. Jis buvo aukštai \textbf{nuo pirmos dienos}, todėl šuolio nelėmė krizė.
+\item \textbf{Blair} pirmus 6 mėnesius atsakinėjo daug tiesiau (68\,\%) nei vėliau (79\,\%). Kitiems premjerams tokio „medaus mėnesio“ nebuvo.
+\item Prieš rinkimus premjerai nusišneka ne daugiau nei įprastai.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Posėdžio pabaigoje ir priešiškiems klausimams atsakoma migločiau}
+\begin{columns}[T]\column{.48\textwidth}
+\begin{tikzpicture}\begin{axis}[width=6.8cm,height=4.8cm,symbolic x coords={1--3,4--6,7--10,11+},xtick=data,ymin=76,ymax=85,ylabel={NUSIŠNEKA, \%},xlabel={kelintas klausimas posėdyje},nodes near coords]
+\addplot[mark=*,thick] coordinates {(1--3,78.1) (4--6,79.4) (7--10,80.4) (11+,83.0)};
+\end{axis}\end{tikzpicture}
+\column{.49\textwidth}\small
+\textbf{Posėdžio eiga:} kuo vėlesnis klausimas, tuo mažiau tiesioginių atsakymų (78\,\% → 83\,\%).\\[6pt]
+\textbf{Priešiški žodžiai} („shambles“, „failed“, „misled“, „disgrace“...):
+\begin{itemize}
+\item opozicijos klausimai: 91\,\% su jais, 87\,\% be jų;
+\item savos partijos klausimai: 76\,\% ir 76\,\%, jokio skirtumo.
+\end{itemize}
+Tonas svarbus tik tada, kai klausia priešininkas.
+\end{columns}
+\vspace{4pt}\small Daugiausiai išsisukinėjimo sulaukė trečiųjų partijų lyderiai ir maištininkai: \textbf{Nick Clegg} (liberaldemokratų lyderis, 97\,\%), \textbf{Jeremy Corbyn} (leiboristų maištininkas, vėliau partijos lyderis, 94\,\%), \textbf{Peter Bone} (konservatorių maištininkas, 96\,\%).
+\end{frame}
+
+
+
+\begin{frame}{Thatcher ir Majoras keisdavo temą, nuo Blairo vyrauja bendrybės}
+\begin{columns}[T]\column{.6\textwidth}
+\begin{tikzpicture}\begin{axis}[xbar stacked,width=8.4cm,height=5.4cm,xmin=0,xmax=100,symbolic y coords={May,Cameron,Brown,Blair,Major,Thatcher},ytick=data,xlabel={\% atsakymų},bar width=10pt,legend style={font=\tiny,at={(0.5,1.02)},anchor=south,legend columns=2},y tick label style={font=\small}]
+\addplot[fill=green!55!black] coordinates {(21.5,Thatcher) (23.7,Major) (21.6,Blair) (9.8,Brown) (15.4,Cameron) (13.5,May)};
+\addplot[fill=olive!60] coordinates {(16.1,Thatcher) (21.6,Major) (37.9,Blair) (49.2,Brown) (40.0,Cameron) (46.0,May)};
+\addplot[fill=red!60] coordinates {(57.1,Thatcher) (49.6,Major) (35.1,Blair) (39.4,Brown) (43.2,Cameron) (37.7,May)};
+\addplot[fill=violet!60] coordinates {(5.3,Thatcher) (5.0,Major) (5.4,Blair) (1.6,Brown) (1.4,Cameron) (2.8,May)};
+\legend{tiesioginis,bendrybės / netiesiogiai,keičia temą,nežino / atsisako}
+\end{axis}\end{tikzpicture}
+\column{.37\textwidth}\small
+\begin{itemize}
+\item \textbf{Thatcher ir Major} dažniausiai \textbf{keičia temą}.
+\item \textbf{Blair, Brown, Cameron, May} dažniausiai kalba \textbf{bendrybėmis}.
+\item Vidutinis atsakymo ilgis: Thatcher 69 žodžiai, Major 84, nuo Blairo apie 110.
+\item Lūžis 1997 m. sutampa su klausimų valandos formato pasikeitimu.
+\end{itemize}
+\end{columns}
+\vspace{2pt}\scriptsize Pastaba: šios smulkesnės kategorijos su žmonėmis nebuvo atskirai tikrintos.
+\end{frame}
+
+\begin{frame}{Kur įrankis klysta ir kur pranoksta paprastas taisykles}
+\small
+\begin{block}{Klaida: atsakė „ne“, bet įrankis mano, kad išsisukinėja \hfill \normalfont Cameron, 2012}
+\textbf{K:} \emph{„Do the Government propose the repeal of Magna Carta?“}\quad
+\textbf{A:} \emph{„No, I can reassure my hon Friend that we do not intend that.“}\\
+\hfill Įrankis: keičia temą (tiesioginio atsakymo tikimybė 12\,\%)
+\end{block}
+\begin{exampleblock}{Teisingai: prasideda „No“, bet atsakymo nėra \hfill \normalfont Brown, 2007}
+\textbf{K:} \emph{„Is the Prime Minister aware of the damage caused\ldots by wind turbines\ldots?“}\\
+\textbf{A:} \emph{„No wonder the Leader of the Opposition is blushing and going red -- his party is all talk and no action.“}\\
+\hfill Paprasta taisyklė „prasideda Yes/No“ suklystų, įrankis ne.
+\end{exampleblock}
+\scriptsize Kita riba: atsakymai „atsiprašau, neišgirdau klausimo“ irgi skaičiuojami kaip nusišnekėjimas, bet tokių atsakymų mažiau nei 0,1\,\%.
+\end{frame}
+
+\begin{frame}{Ribotumai}
+\begin{itemize}
+\item \textbf{Premjeras ir laikotarpis sutampa:} vėlesni premjerai nusišneka daugiau. Dalis skirtumo gali būti klausimų valandos stiliaus kaita, o ne asmenybė.
+\item \textbf{26\,\% klausėjų partija nežinoma} (dažniausiai iki 1997 m.).
+\item \textbf{Stenogramos redaguotos}, todėl neatspindi kalbos visiškai tiksliai.
+\item \textbf{Procentai prasmingi tik palyginimui:} klausimų valanda yra ginčo formatas, todėl bendras lygis aukštas.
+\item Modelis apmokytas su interviu, o ne parlamento debatais, bet reaguoja teisinga kryptimi (1 spėjimas).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Išvados}
+\begin{enumerate}
+\item Įrankis su žmonėmis sutaria ne prasčiau nei žmonės tarpusavyje ir mato tai, ką turi matyti: \textbf{opozicijai atsakoma mažiau tiesiogiai} visiems 6 premjerams.
+\item \textbf{Brown} nusišneka dažniausiai (90\,\%), \textbf{Major} rečiausiai (76\,\%). Dalis skirtumo gali būti susijusi su laikotarpiu.
+\item Daugiausiai išsisukinėjama apie \textbf{ekonomiką ir mokesčius}, \textbf{posėdžio pabaigoje}, kai \textbf{opozicija klausia priešišku tonu} ir kai klausiama \textbf{„kodėl?“} (92\,\%).
+\end{enumerate}
+\end{frame}
+
+\begin{frame}\centering\Large Ačiū!\\[10pt]\normalsize Klausimai?\end{frame}
+\end{document}

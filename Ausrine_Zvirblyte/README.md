@@ -19,6 +19,8 @@ A Snakemake pipeline for primary quality contol and phylogenetic analysis of pro
 - structural alignment of the chainA structures using the 3Di alphabet (FoldMason)
 	- if amino acid input is enabled, sequence names in the alignment are replaced with the full names from `aa_full_names.txt`
 - phylogenetic tree of the 3Di alignment (IQ-TREE 3) with the Q.3Di.AF substitution matrix (+G4)
+- pLDDT variance between different proteins is calculated
+- pLDDT variance between the replicates of single protein is calculated
 
 ## Data
 Input files go in `data/`. Paths are relative to the repository folder.
@@ -33,13 +35,13 @@ Currently uploaded input sequences are either from NCBI or assembled by me. Uplo
 | 3Di substitution matrix | `data/substitution_matrix/Q.3Di.AF` |
 
 Important:
-- AlphaFold3 structures have to be predicted by you (for example with the JSON files this pipeline writes to `results/af3/`, submitted on the AlphaFold Server) and placed in `data/structures/` manually
-- The Q.3Di.AF matrix is from Garg, S. G., & Hochberg, G. K. A. (2025). A general substitution matrix for structural phylogenetics. *Molecular Biology and Evolution*, 42(6), msaf124. https://doi.org/10.1093/molbev/msaf124. It can be downloaded from https://edmond.mpg.de/api/access/datafile/311466
+- AlphaFold3 structures have to be predicted by you (for example with the JSON files this pipeline writes to `results/af3/`, submitted on the AlphaFold Server) and placed in `data/structures/` manually.
+- The Q.3Di.AF matrix is from Garg, S. G., & Hochberg, G. K. A. (2025). A general substitution matrix for structural phylogenetics. *Molecular Biology and Evolution*, 42(6), msaf124. https://doi.org/10.1093/molbev/msaf124. It can be downloaded from https://edmond.mpg.de/api/access/datafile/311466.
 
 ## How to run:
 1. Clone the repository and go to project folder
    ```
-   git clone git clone https://github.com/<your-username>/2026_FF_Student_Projects.git
+   git clone https://github.com/<your-username>/2026_FF_Student_Projects.git
    cd 2026_FF_Student_Projects/Ausrine_Zvirblyte
    ```
 2. Download Snakemake (this pipeline was tested with 9.27.1 version but it should also work with older ones) with conda/mamba. All other packages will be automatically by Snakemake
@@ -59,6 +61,28 @@ Important:
    ```
 
 ## Results:
-coming soon
+## Results
+
+Everything is written to `results/`. The report lists the most important files in its "Result files" section:
+
+| Result | File |
+|---|---|
+| Report | `results/report.html`, `results/report.pdf` |
+| JSON files to upload to the AlphaFold Server | `results/af3/af3_w_msa_json` (`af3_json` without custom MSA) |
+| Amino acid alignment | `results/amino_acids/aligned.fasta` |
+| Alignment statistics | `results/amino_acids/aln_stats.csv` |
+| Amino acid tree | `results/amino_acids/tree/aa_tree.treefile` |
+| Best structures | `results/structures/<set>/best_structures` |
+| Average pLDDT of the best structures | `results/structures/<set>/best_struct_avg_plddt.txt` |
+| 3Di alignment of the best structures | `results/structures/<set>/alignment/<set>_3di_alignment.fasta` |
+| 3Di tree | `results/structures/<set>/tree/<set>_3di.treefile` |
+| Tanglegram of the two trees | `results/structures/<set>/tree/<set>_tanglegram.pdf` |
+
+`<set>` is the name of a folder in `data/structures/`.
+
+### Example report
+
+![Report](examples/report.png)
+
 
 Github repository was structured based on Miglės BacPhylo and <a href="https://slides.com/johanneskoester/snakemake-tutorial#/60" > Snakemakes provided slides </a>

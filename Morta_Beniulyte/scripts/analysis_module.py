@@ -263,8 +263,9 @@ def make_deldel_Ct_values_for_fc(summary):
                         mean_value = sum(reps.values()) / len(reps)
                         deldel_Ct_values_for_fc[experiment][sample][gene] = {}
                         deldel_Ct_values_for_fc[experiment][sample][gene]["mean_value"] = mean_value
-                        deldel_Ct_values_for_fc[experiment][sample][gene]["upper_error_bar"] = mean_value - sd
                         deldel_Ct_values_for_fc[experiment][sample][gene]["lower_error_bar"] = mean_value + sd
+                        deldel_Ct_values_for_fc[experiment][sample][gene]["upper_error_bar"] = mean_value - sd
+                        
 
     return deldel_Ct_values_for_fc
 
@@ -304,7 +305,7 @@ def make_fc_values(deldel_Ct_values_for_fc):
                 fc_values[experiment][sample][gene] = {}
                 for value_name, value in deldel_Ct_values_for_fc[experiment][sample][gene].items():
                     fc_value = pow(2, -deldel_Ct_values_for_fc[experiment][sample][gene][value_name])
-                    fc_values[experiment][sample][gene][value_name] = float(f"{fc_value:.6g}")
+                    fc_values[experiment][sample][gene][value_name] = float(f"{fc_value:.2g}")
 
     return fc_values
 
@@ -333,26 +334,25 @@ def visualise(fc_values_filename):
             for gene, values in fc_values[experiment][sample].items():
                 genes.append(gene)
                 mean_values.append(float(values["mean_value"]))
-                upper.append(float(values["mean_value"] - values["lower_error_bar"]))
-                lower.append(float(values["upper_error_bar"] - values["mean_value"]))
+                lower.append(float(values["mean_value"] - values["lower_error_bar"]))
+                upper.append(float(values["upper_error_bar"] - values["mean_value"]))
      
                 x = list(range(len(genes)))
                 
-                ax.errorbar(
-                    x,
-                    mean_values, 
-                    yerr = [lower, upper],
-                    fmt = "o",
-                    capsize = 5,
-                    markerfacecolor = CONFIG["DOT_COLOR"],
-                    markeredgecolor = CONFIG["DOT_COLOR"],
-                    ecolor = CONFIG["ERROR_BAR_COLOR"])
-
-                ax.set_xticks(x)
-                ax.set_xticklabels(genes, rotation = 50)
-                ax.set_ylabel('Fold change, relative units')
-                ax.axhline(y = 0.5, color = "blue", linestyle = "--", linewidth = 1.2)
-                ax.axhline(y = 2, color = "blue", linestyle = "--", linewidth = 1.2)
+            ax.errorbar(
+                x,
+                mean_values, 
+                yerr = [lower, upper],
+                fmt = "o",
+                capsize = 5,
+                markerfacecolor = CONFIG["DOT_COLOR"],
+                markeredgecolor = CONFIG["DOT_COLOR"],
+                ecolor = CONFIG["ERROR_BAR_COLOR"])
+            ax.set_xticks(x)
+            ax.set_xticklabels(genes, rotation = 50)
+            ax.set_ylabel('Fold change, relative units')
+            ax.axhline(y = 0.5, color = "blue", linestyle = "--", linewidth = 1.2)
+            ax.axhline(y = 2, color = "blue", linestyle = "--", linewidth = 1.2)
     return fig
 
 def save_fc_values_for_visuals(fc_values, experiment):
@@ -362,6 +362,22 @@ def save_fc_values_for_visuals(fc_values, experiment):
           json.dump(fc_values, file, default=str)
     
     return file_name
+
+def save_fc_values_for_viewing(fc_values, experiment):
+    filename = f"data/processed/{experiment}_fc_values.md"
+    with open(filename, "w") as f:
+        for exp, samples in fc_values.items():
+            for sample, genes in samples.items():
+                f.write(f"In {exp} sample {sample}:\n")
+                f.write("|Gene name| Mean fold change | Range |\n")
+                f.write("|---------|------------------|-------|\n")
+                for gene, stats in genes.items():
+                    mean_val = stats["mean_value"]
+                    low = stats["lower_error_bar"]
+                    high = stats["upper_error_bar"]
+                    f.write(f"|{gene}|{mean_val}|({low}, {high}) |\n")
+                f.write("\n")
+    return filename
 
 def save_graph(graph, experiment):
 

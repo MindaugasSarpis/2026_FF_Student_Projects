@@ -78,28 +78,26 @@ if answer in ("y", "yes"):
                 error_message = f"{CONFIG["ERROR_COLOR"]}!Issue: biological replicates SD > {CONFIG["BIOLOGICAL_THRESHOLD"]}\n{CONFIG["RENEW_COLOR"]}{e}"
                 pcr.print_and_save(error_message, errors)
                        
-                answer = input("Do you want to make a Fold_Change_table? If there are issues of missing biological replicates or their SD, the genes will be skipped. [y/n]\n").strip().lower()  
-                if answer in ("y", "yes"):
+        answer = input("Do you want to make a Fold_Change_table? If there are issues of missing biological replicates or their SD, the genes will be skipped. [y/n]\n").strip().lower()  
+        if answer in ("y", "yes"):
                        
-                        deldel_Ct_values_for_fc = pcr.make_deldel_Ct_values_for_fc(combined_deldelCt_table)
-        
-                        fc_values = pcr.make_fc_values(deldel_Ct_values_for_fc)
+                deldel_Ct_values_for_fc = pcr.make_deldel_Ct_values_for_fc(combined_deldelCt_table)
 
-                        fc_value_filename = pcr.save_fc_values_for_visuals(fc_values, experiment)
+                fc_values = pcr.make_fc_values(deldel_Ct_values_for_fc)
+                fc_value_filename = pcr.save_fc_values_for_visuals(fc_values, experiment)
+                fc_table_filename = pcr.save_fc_values_for_viewing(fc_values, experiment)
+                print(f"Fold_Change_table for viewing is saved: {fc_table_filename}")
+                print(f"Fold_Change_table for visualising is saved: {fc_value_filename}")
+                
 
-                        filename = fc_value_filename 
-
-                        print(f"Fold_Change_table is saved: {filename}")
-                                 
-                        answer = input("Do you want to use the data for visualisation and save the graph? [y/n]\n").strip().lower()  
-                        if answer in ("y", "yes"):
-
-                                graph = pcr.visualise(fc_value_filename)
-                                filename_graph = pcr.save_graph(graph, experiment) 
-                                print(f"Graph is saved: {filename_graph}")
-
-                                filename_log = pcr.save_log(errors, experiment)
-                                print(f"Log is saved: {filename_log}")
+                         
+                answer = input("Do you want to use the data for visualisation and save the graph? [y/n]\n").strip().lower()  
+                if answer in ("y", "yes"):
+                        graph = pcr.visualise(fc_value_filename)
+                        filename_graph = pcr.save_graph(graph, experiment) 
+                        print(f"Graph is saved: {filename_graph}")
+                        filename_log = pcr.save_log(errors, experiment)
+                        print(f"Log is saved: {filename_log}")
 
 
 

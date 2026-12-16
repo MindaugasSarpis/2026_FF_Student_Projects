@@ -22,7 +22,7 @@ A data-analysis project that compares current U.S. economic releases with histor
 The project keeps three types of data separate because they have different time coverage and purposes.
 
 * **Current official-release snapshot** (`data/current_macro_snapshot.csv`): the latest sourced 2026 observations available by 14 December 2026. Each row has an observation period, release date, source URL and note. The latest values include Q3 GDP growth, November CPI and employment, December Treasury yields, October retail sales, and published recession-model estimates. These observations are bundled, so the dashboard has current KPIs and short recent charts immediately after installation.
-* **Long-run FRED series** (`data/fred_extended_quarterly.csv`, `data/fred_extended_monthly.csv`): downloaded by `src/refresh_plot_history.py` from the public FRED CSV endpoint, without an API key. The script retrieves GDP, unemployment, CPI, Treasury rates, the NBER-based recession flag, industrial production, payrolls, retail sales, M2, real consumption and disposable income. It saves the full available history through the latest published observation when the user runs it. This data powers the first two long-run figures and the Historical data dashboard page. These files are generated on first run (internet required), not fabricated or extrapolated.
+* **Long-run FRED series** (`data/fred_extended_quarterly.csv`, `data/fred_extended_monthly.csv`): committed in the repository and available immediately after checkout. They were downloaded by `src/refresh_plot_history.py` from the public FRED CSV endpoint, without an API key. The script retrieves GDP, unemployment, CPI, Treasury rates, the NBER-based recession flag, industrial production, payrolls, retail sales, M2, real consumption and disposable income, then saves the full available history through the latest published observation. These panels power the first two long-run figures and the Historical data dashboard page. Refreshing them is optional and requires internet access; the committed files contain observed historical data, not fabricated or extrapolated values.
 * **Historical teaching/model sample** (`data/us_macro_quarterly.csv` and `data/nber_recession_dates.csv`): 203 quarterly observations from 1959 Q1 to 2009 Q3. The dataset is distributed with Statsmodels and used only to preserve the original semester-project logistic-regression exercise. It is not the source of the current recession assessment.
 
 Primary sources are the U.S. Bureau of Economic Analysis (BEA), Bureau of Labor Statistics (BLS), Federal Reserve Board, Federal Reserve Banks of Cleveland and New York, U.S. Census Bureau, FRED and NBER. The complete list, series IDs and URLs are in `data/SOURCES.md`.
@@ -31,7 +31,7 @@ Primary sources are the U.S. Bureau of Economic Analysis (BEA), Bureau of Labor 
 
 There is no single observation date shared by every indicator. For example, the latest GDP release available at the cutoff is 2026 Q3, while the latest CPI and unemployment data are for November and the latest retail-sales data are for October. The dashboard shows both the **observation period** and **release date** to avoid presenting asynchronous releases as if they were measured on the same day.
 
-The FRED download is revised historical data. It is not an ALFRED real-time vintage and does not apply publication lags to every feature. FRED may revise earlier observations after a new download. For a reproducible repository submission, run the refresh once and commit the generated `fred_extended_\\\*.csv` files, `fred_plot_history_metadata.json`, and refreshed figures 01–02. Then another student can reproduce the extended graphs without repeating the initial download.
+The FRED panels are revised historical data. They are not an ALFRED real-time vintage and do not apply publication lags to every feature. FRED may revise earlier observations after a new download. The repository includes the committed `fred_extended_*.csv` files, `fred_plot_history_metadata.json`, and figures 01–02, so another student can reproduce the extended graphs without repeating the initial download. Running the optional refresh may update the panels and figures; commit those changes only when intentionally updating the project's data snapshot.
 
 ## Left out, and why
 
@@ -86,7 +86,7 @@ The browser opens at `http://127.0.0.1:8501`. The site runs locally; it is not p
 5. Run `python -m unittest discover -s tests -v` to check the historical sample, current snapshot, refresh logic, dashboard data loaders and output data.
 6. Run `streamlit run app.py` to start the local website.
 
-The standard workflow uses `src/refresh_plot_history.py`, `src/run_analysis.py`, and `src/current_figures.py`. The separate `src/download_data.py` and `src/update_fred_data.py` files are retained as standalone/legacy FRED download utilities; they are not called by the README workflow or by the dashboard. There is no separate `src/generate_current_figures.py` in this project copy. The README links `recording.mp4` at the project root, but that video file was not included in the supplied ZIP archive.
+The standard workflow uses `src/refresh_plot_history.py`, `src/run_analysis.py`, and `src/current_figures.py`. The separate `src/download_data.py` and `src/update_fred_data.py` files are retained as standalone/legacy FRED download utilities; they are not called by the README workflow or by the dashboard.
 
 ## Results
 
@@ -125,7 +125,9 @@ The current verdict compares latest official macro releases with two published y
 * Cleveland Fed: November 2026 one-year recession probability and GDP-growth prediction.
 * New York Fed: Treasury-spread recession probability forecast for November 2027, based on data through November 2026.
 
-The dashboard interprets these estimates alongside growth, labour, inflation and interest-rate indicators.Historical logistic-regression exercise
+The dashboard interprets these estimates alongside growth, labour, inflation and interest-rate indicators.
+
+### Historical logistic-regression exercise
 
 * **Unit:** U.S. quarter.
 * **Forecast origin:** quarter *t*.
@@ -154,7 +156,7 @@ Stored historical holdout results: ROC AUC 0.855; average precision 0.704 versus
 python -m unittest discover -s tests -v
 ```
 
-The 22 tests verify the 2026 snapshot dates and source URLs, the latest GDP/CPI/Treasury observations, published recession-model benchmarks, FRED quarterly alignment, the three-value historical-data loader contract, the five current-asset return values, and the current GDP row count, Treasury spread, provenance column and recession-outlook schema. They also check the historical model sample, recession labels, forward target and chronological split.
+The 25 tests verify the 2026 snapshot dates and source URLs, the latest GDP/CPI/Treasury observations, published recession-model benchmarks, FRED quarterly alignment, the three-value historical-data loader contract, the five current-asset return values, and the current GDP row count, Treasury spread, provenance column and recession-outlook schema. They also check the historical model sample, recession labels, forward target and chronological split.
 
 ## Folder layout
 
@@ -177,10 +179,10 @@ Jokubas_Zelenkaitis/
 │   ├── recession_outlook.json        Cleveland and New York Fed estimates
 │   ├── us_macro_quarterly.csv        historical course dataset (1959–2009)
 │   ├── nber_recession_dates.csv      historical NBER cycle dates
-│   ├── fred_extended_quarterly.csv  generated full FRED quarterly panel
-│   ├── fred_extended_monthly.csv    generated monthly FRED panel
-│   ├── fred_extended_recession_dates.csv  generated recession intervals
-│   └── fred_plot_history_metadata.json    generated download metadata
+│   ├── fred_extended_quarterly.csv  committed full FRED quarterly panel
+│   ├── fred_extended_monthly.csv    committed monthly FRED panel
+│   ├── fred_extended_recession_dates.csv  committed recession intervals
+│   └── fred_plot_history_metadata.json    committed refresh metadata
 ├── src/
 │   ├── dashboard_data.py             shared data preparation/loading
 │   ├── refresh_plot_history.py       download and align long-run FRED series

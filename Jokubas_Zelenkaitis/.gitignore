@@ -1,0 +1,14 @@
+# Python environments and cache
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local secrets / OS files
+.env
+.secrets/
+.DS_Store
+Thumbs.db
+
+# Keep downloaded FRED CSVs and result figures in Git when submitting,
+# so the full long-run charts can be reproduced without another download.

@@ -26,7 +26,9 @@ def choose_station(driver, field, station):
             match[0].click()
             print(field, "->", inp.get_attribute("value"))
             return
-    raise RuntimeError(f"Bahnhof nicht in der Vorschlagsliste: {station}")
+    # Angebotene Namen mit ausgeben, damit sich die richtige Schreibweise ohne eigene Testabfrage finden lässt
+    angeboten = [o.find_element(By.CSS_SELECTOR, ".tt-station-name").text.strip() for o in options]
+    raise RuntimeError(f"Bahnhof nicht in der Vorschlagsliste: {station} (angeboten: {' | '.join(angeboten) or 'nichts'})")
 
 
 def fetch(driver, datum, uhrzeit):

@@ -30,18 +30,23 @@ from pfade import ABFRAGEN_LOG, BILLIGSTE_FAHRT, LAENDER, PREISE, VERGLEICH
 # Verkäufer und ihr Land (Eurostar fährt die Züge selbst: zählt auf seinen Strecken als Start/Ziel)
 SELLERS = {
     "bahn.de": {"DE"}, "oebb.at": {"AT"}, "sbb.ch": {"CH"}, "ltglink.lt": {"LT"}, "elron.ee": {"EE"},
-    "vivi.lv": {"LV"}, "koleo.pl": {"PL"}, "intercity.pl": {"PL"}, "trenitalia.com": {"IT"},
+    "intercity.pl": {"PL"}, "trenitalia.com": {"IT"},
     "mav.hu": {"HU"}, "cd.cz": {"CZ"}, "b-europe.com": {"BE"}, "ouigo.com": {"FR"}, "eurostar.com": {"DE", "BE", "FR"},
     "nsinternational.com": {"NL"}, "regiojet.com": {"CZ"}, "cfrcalatori.ro": {"RO"},
+    "dsb.dk": {"DK"}, "zssk.sk": {"SK"}, "sj.se": {"SE"}, "cfl.lu": {"LU"}, "renfe.com": {"ES"}, "cp.pt": {"PT"},
+    "vr.fi": {"FI"}, "irishrail.ie": {"IE"},
+    "sncf-connect.com": {"FR"},  # nur einmal von Hand (skripte/sncf_einmalig.py, 19.11.2026)
     "omio.com": set(),  # Vermittler, siehe role()
 }
 VERMITTLER = {"omio.com"}
 # Kürzel der Seite in strecken.csv und abfragen_log.csv -> Verkäufer in preise.csv
 QUELLE = {
-    "db": "bahn.de", "oebb": "oebb.at", "sbb": "sbb.ch", "ltg": "ltglink.lt", "elron": "elron.ee", "vivi": "vivi.lv",
-    "koleo": "koleo.pl", "pkp": "intercity.pl", "trenitalia": "trenitalia.com", "mav": "mav.hu", "cd": "cd.cz",
+    "db": "bahn.de", "oebb": "oebb.at", "sbb": "sbb.ch", "ltg": "ltglink.lt", "elron": "elron.ee",
+    "pkp": "intercity.pl", "trenitalia": "trenitalia.com", "mav": "mav.hu", "cd": "cd.cz",
     "sncb": "b-europe.com", "ouigo": "ouigo.com", "eurostar": "eurostar.com", "omio": "omio.com",
-    "ns": "nsinternational.com", "regiojet": "regiojet.com", "cfr": "cfrcalatori.ro",
+    "ns": "nsinternational.com", "regiojet": "regiojet.com", "cfr": "cfrcalatori.ro", "dsb": "dsb.dk", "zssk": "zssk.sk",
+    "sj": "sj.se", "cfl": "cfl.lu", "renfe": "renfe.com", "cp": "cp.pt", "vr": "vr.fi", "irishrail": "irishrail.ie",
+    "sncf": "sncf-connect.com",
 }
 # Fremdwährungen werden mit dem EZB-Referenzkurs des Abfragetags umgerechnet (siehe kurse.py)
 used_rates = {}
@@ -121,7 +126,10 @@ with open(ABFRAGEN_LOG, encoding="utf-8", newline="") as f:
 window = {}
 for k, starts in log_starts.items():
     starts.sort()
-    ok = next((i for i, (_, status) in enumerate(starts) if status in ERLEDIGT), None)
+    # Erst „gespeichert“, sonst „keine Verbindungen“: Nach einem leeren oebb.py-Lauf trägt oebb_von_hand.py die Preise
+    # später ein (seit 07.12.2026); sonst lägen sie außerhalb des Zeitfensters und zählten nicht.
+    ok = next((i for i, (_, status) in enumerate(starts) if status == "gespeichert"),
+              next((i for i, (_, status) in enumerate(starts) if status in ERLEDIGT), None))
     if ok is not None:
         window[k] = (starts[ok][0], starts[ok + 1][0] if ok + 1 < len(starts) else "99:99")
 

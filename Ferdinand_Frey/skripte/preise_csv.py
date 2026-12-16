@@ -30,7 +30,7 @@ CHANGES = re.compile(r"(\d+)\s*(?:Umstieg|Umst\.|x umsteigen)", re.IGNORECASE)
 PRICE = re.compile(r"(\d{1,4}(?:[.,]\d{2})?)\s*€|€\s*(\d{1,4}(?:[.,]\d{2})?)")
 DATE = re.compile(r"(\d{1,2})\.(\d{1,2})\.(\d{4})")
 MONTHS = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"]
-DATE_NAME = re.compile(r"(\d{1,2})\.\s*(" + "|".join(MONTHS) + r")\w*\.?\s*(\d{4})")
+DATE_NAME = re.compile(r"(\d{1,2})\.\s*(" + "|".join([*MONTHS, "Jän"]) + r")\w*\.?\s*(\d{4})")
 TRAIN = re.compile(r"^(?:ICE|IC|EC|ECE|RJX|RJ|NJ|EN|D|WB|REX|RE|RB|BRB|M|S)\s?\d+$")
 TARIF = re.compile(r"^(Sparschiene|Super Sparpreis|Sparpreis|Flexpreis|Standard-Ticket)")
 
@@ -137,12 +137,12 @@ def parse(text):
 
 
 def guess_date(text):
-    """Erstes Datum im Text als JJJJ-MM-TT, sonst leer. Versteht 13.10.2026 und 13. Okt. 2026."""
+    """Erstes Datum im Text als JJJJ-MM-TT, sonst leer. Versteht 13.10.2026, 13. Okt. 2026 und 9. Jän 2027 (ÖBB)."""
     found = []
     if m := DATE.search(text):
         found.append((m.start(), int(m.group(3)), int(m.group(2)), int(m.group(1))))
     if m := DATE_NAME.search(text):
-        found.append((m.start(), int(m.group(3)), MONTHS.index(m.group(2)) + 1, int(m.group(1))))
+        found.append((m.start(), int(m.group(3)), MONTHS.index(m.group(2).replace("Jän", "Jan")) + 1, int(m.group(1))))
     if not found:
         return ""
     _, year, month, day = min(found)

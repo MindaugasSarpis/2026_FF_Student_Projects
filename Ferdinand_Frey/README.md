@@ -6,7 +6,7 @@ Question: If you buy a ticket for the same European train from different sellers
 start and destination country, other railways, ticket resellers), how much does the price differ, which seller is
 usually the cheapest, and does that depend on how early you book?
 
-Every day a set of Selenium scripts asks up to 16 sellers for the price of the same trains on about 100 routes,
+Every day a set of Selenium scripts asks up to 24 sellers for the price of the same trains on about 230 routes,
 for travel dates 1, 7, 21 and 42 days ahead. The analysis matches identical trains across sellers and compares them.
 Results are published at [sametrain.eu](https://sametrain.eu).
 
@@ -20,13 +20,13 @@ Results are published at [sametrain.eu](https://sametrain.eu).
 |---|---|
 | `daten/preise.csv` | Raw data: one row per connection found per query (query date and time, travel date, route, seller, times, train numbers, fare name, price, currency, remark) |
 | `daten/abfragen_log.csv` | One row per query: success, number of connections, error |
-| `daten/kurse.csv` | ECB euro reference rates, used to convert CHF, PLN, CZK, HUF and RON prices to euro |
+| `daten/kurse.csv` | ECB euro reference rates, used to convert CHF, CZK, DKK, PLN, RON and SEK prices to euro |
 | `listen/strecken.csv` | Which routes are queried at which seller (`nr;strecke;seite;start;ziel`) |
 | `daten/vergleich.csv`, `daten/billigste_fahrt.csv` | Results, written by `skripte/auswertung.py` |
 
 The data were collected by the scripts in this folder from the sellers' public websites, 2nd class, one adult,
 no discount cards. This folder holds a snapshot: raw data up to 7 days before the newest query (here up to
-1 November 2026), the same delay as the public dataset. The full, regularly updated dataset is on Zenodo
+6 December 2026), the same delay as the public dataset. The full, regularly updated dataset is on Zenodo
 ([10.5281/zenodo.23669337](https://doi.org/10.5281/zenodo.23669337)) and
 [GitHub](https://github.com/UrzasMine/same-train-different-price), licence CC BY 4.0.
 
@@ -117,30 +117,40 @@ Collecting new prices (optional, not reproducible): `python taeglich.py` queries
 every run because live prices change and websites change their layout. A single seller can be queried with
 `python skripte/<seller>.py <travel date> <time>`. Code comments and column names are in German.
 
-## Results (snapshot up to 1 November 2026)
+## Results (snapshot up to 6 December 2026)
 
 The one-page report is [REPORT.md](REPORT.md); every number in it and in the talk comes from
 [grafiken/kennzahlen.md](grafiken/kennzahlen.md), written by `skripte/kennzahlen.py`. LTG Link is left out of these
 figures, because the scraper recorded only its flexible fare and not the cheaper non-refundable one.
 
-6,086 trains were offered by at least two websites. For 90 % of them the websites asked different prices; the
-median gap between the cheapest and the most expensive offer was €14.00, the largest €243.
+26,202 trains were offered by at least two websites. For 94 % of them the websites asked different prices; the
+median gap between the cheapest and the most expensive offer was €10.98, the largest €289.
 
 | Website | Compared trains | Cheapest (or tied) | Median markup over the cheapest |
 |---|---:|---:|---:|
-| bahn.de | 3,196 | 66 % | 0 % |
-| omio.com (reseller) | 2,630 | 5 % | 13 % |
-| oebb.at | 1,883 | 53 % | 0 % |
-| eurostar.com | 1,219 | 100 % | 0 % |
-| cd.cz | 996 | 52 % | 0 % |
-| sbb.ch | 977 | 30 % | 3 % |
-| trenitalia.com | 786 | 58 % | 0 % |
-| b-europe.com | 664 | 91 % | 0 % |
-| mav.hu | 630 | 77 % | 0 % |
-| intercity.pl | 230 | 61 % | 0 % |
+| omio.com (reseller) | 16,293 | 3 % | 16 % |
+| bahn.de | 13,314 | 73 % | 0 % |
+| oebb.at | 4,449 | 49 % | 3 % |
+| eurostar.com | 4,074 | 100 % | 0 % |
+| cd.cz | 3,768 | 55 % | 0 % |
+| b-europe.com | 2,797 | 76 % | 0 % |
+| mav.hu | 1,868 | 77 % | 0 % |
+| sbb.ch | 1,759 | 27 % | 4 % |
+| trenitalia.com | 1,560 | 67 % | 0 % |
+| renfe.com | 1,442 | 98 % | 0 % |
+| vr.fi | 1,251 | 99 % | 0 % |
+| cp.pt | 1,223 | 98 % | 0 % |
+| sj.se | 981 | 70 % | 0 % |
+| nsinternational.com | 945 | 93 % | 0 % |
+| cfl.lu | 715 | 100 % | 0 % |
+| intercity.pl | 540 | 55 % | 0 % |
+| dsb.dk | 306 | 16 % | 2 % |
+| regiojet.com | 265 | 99 % | 0 % |
+
+Websites with fewer than 100 compared trains are left out of the table (all are in `grafiken/kennzahlen.md`).
 
 In short: no website is always the cheapest. Railways of the start or destination country were the cheapest (or tied)
-for 68 % of their offers, other railways for about half, and the reseller Omio for 5 %.
+for 74 % of their offers, other railways for 56 to 61 %, and the reseller Omio for 3 %.
 Per-route results, including prices by booking lead time, are on [sametrain.eu](https://sametrain.eu).
 
 Figures: `grafiken/gleicher_zug_anderer_preis.png`, `grafiken/interrail_wo_buchen.png`. These two were made for a

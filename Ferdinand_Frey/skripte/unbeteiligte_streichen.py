@@ -22,9 +22,13 @@ SEITE = {
     "bahn.de": "db", "oebb.at": "oebb", "sbb.ch": "sbb", "ltglink.lt": "ltg", "elron.ee": "elron",
     "intercity.pl": "pkp", "trenitalia.com": "trenitalia", "mav.hu": "mav", "cd.cz": "cd",
     "b-europe.com": "sncb", "ouigo.com": "ouigo", "eurostar.com": "eurostar",
-    "nsinternational.com": "ns", "regiojet.com": "regiojet", "cfrcalatori.ro": "cfr",
+    "nsinternational.com": "ns", "regiojet.com": "regiojet", "cfrcalatori.ro": "cfr", "dsb.dk": "dsb", "zssk.sk": "zssk",
+    "sj.se": "sj", "cfl.lu": "cfl", "renfe.com": "renfe", "cp.pt": "cp", "vr.fi": "vr", "irishrail.ie": "irishrail",
 }
 GESTRICHEN = LOGS / "gestrichen.csv"
+# (nr, seite), die nie gestrichen werden, auch wenn die Regel greift (Wunsch des Nutzers):
+# SBB bei München – Wien/Wien – München war am 15.10.2026 gestrichen worden, am 10.11.2026 wieder aufgenommen.
+NIE_STREICHEN = {("15", "sbb"), ("39", "sbb")}
 probe = len(sys.argv) > 1 and sys.argv[1] == "probe"
 
 
@@ -61,7 +65,7 @@ for group in groups.values():
 # Gestrichen wird, wer nie billiger war: immer teurer oder höchstens gleich teuer. Gleich teuer bringt keinen
 # Vorteil gegenüber der Heimbahn und kostet nur Abfragezeit. Einmal billiger -> bleibt.
 drop = {key: len(days) for key, days in results.items()
-        if len(days) >= MIN_ABFRAGEN and all("billiger" not in s for s in days.values())}
+        if len(days) >= MIN_ABFRAGEN and all("billiger" not in s for s in days.values()) and key not in NIE_STREICHEN}
 grund = {key: "unbeteiligt, immer teurer" if all(s == {"teurer"} for s in results[key].values())
          else "unbeteiligt, nie billiger (teurer oder gleich teuer)" for key in drop}
 

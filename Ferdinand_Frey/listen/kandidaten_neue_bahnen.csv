@@ -1,0 +1,97 @@
+nr;strecke;seite;start;ziel
+266;Kopenhagen - Stockholm;sj;Köpenhamn H;Stockholm Central
+266;Kopenhagen - Stockholm;db;Kopenhagen Hbf;Stockholm Central
+266;Kopenhagen - Stockholm;omio;Copenhagen;Stockholm
+267;Stockholm - Kopenhagen;sj;Stockholm Central;Köpenhamn H
+267;Stockholm - Kopenhagen;db;Stockholm Central;Kopenhagen Hbf
+267;Stockholm - Kopenhagen;omio;Stockholm;Copenhagen
+268;Stockholm - Oslo;sj;Stockholm Central;Oslo S
+268;Stockholm - Oslo;omio;Stockholm;Oslo
+269;Oslo - Stockholm;sj;Oslo S;Stockholm Central
+269;Oslo - Stockholm;omio;Oslo;Stockholm
+270;Stockholm - Göteborg;sj;Stockholm Central;Göteborg Central
+270;Stockholm - Göteborg;db;Stockholm Central;Göteborg Central
+270;Stockholm - Göteborg;omio;Stockholm;Gothenburg
+271;Göteborg - Stockholm;sj;Göteborg Central;Stockholm Central
+271;Göteborg - Stockholm;db;Göteborg Central;Stockholm Central
+271;Göteborg - Stockholm;omio;Gothenburg;Stockholm
+272;Kopenhagen - Göteborg;sj;Köpenhamn H;Göteborg Central
+272;Kopenhagen - Göteborg;db;Kopenhagen Hbf;Göteborg Central
+272;Kopenhagen - Göteborg;omio;Copenhagen;Gothenburg
+273;Göteborg - Kopenhagen;sj;Göteborg Central;Köpenhamn H
+273;Göteborg - Kopenhagen;db;Göteborg Central;Kopenhagen Hbf
+273;Göteborg - Kopenhagen;omio;Gothenburg;Copenhagen
+274;Oslo - Göteborg;sj;Oslo S;Göteborg Central
+274;Oslo - Göteborg;omio;Oslo;Gothenburg
+275;Göteborg - Oslo;sj;Göteborg Central;Oslo S
+275;Göteborg - Oslo;omio;Gothenburg;Oslo
+276;Luxemburg - Brüssel;cfl;Luxembourg (Lu);Bruxelles-Midi (Be)
+276;Luxemburg - Brüssel;db;Luxembourg;Bruxelles Midi
+276;Luxemburg - Brüssel;omio;Luxembourg;Brussels
+277;Brüssel - Luxemburg;cfl;Bruxelles-Midi (Be);Luxembourg (Lu)
+277;Brüssel - Luxemburg;db;Bruxelles Midi;Luxembourg
+277;Brüssel - Luxemburg;omio;Brussels;Luxembourg
+278;Luxemburg - Paris;cfl;Luxembourg (Lu);Paris Est (Fr)
+278;Luxemburg - Paris;db;Luxembourg;Paris Est
+278;Luxemburg - Paris;omio;Luxembourg;Paris
+279;Paris - Luxemburg;cfl;Paris Est (Fr);Luxembourg (Lu)
+279;Paris - Luxemburg;db;Paris Est;Luxembourg
+279;Paris - Luxemburg;omio;Paris;Luxembourg
+280;Luxemburg - Frankfurt;cfl;Luxembourg (Lu);Frankfurt (Main) Hbf (De)
+280;Luxemburg - Frankfurt;db;Luxembourg;Frankfurt(Main)Hbf
+280;Luxemburg - Frankfurt;omio;Luxembourg;Frankfurt
+281;Frankfurt - Luxemburg;cfl;Frankfurt (Main) Hbf (De);Luxembourg (Lu)
+281;Frankfurt - Luxemburg;db;Frankfurt(Main)Hbf;Luxembourg
+281;Frankfurt - Luxemburg;omio;Frankfurt;Luxembourg
+282;Luxemburg - Koblenz;cfl;Luxembourg (Lu);Koblenz Hbf (De)
+282;Luxemburg - Koblenz;db;Luxembourg;Koblenz Hbf
+282;Luxemburg - Koblenz;omio;Luxembourg;Koblenz
+283;Koblenz - Luxemburg;cfl;Koblenz Hbf (De);Luxembourg (Lu)
+283;Koblenz - Luxemburg;db;Koblenz Hbf;Luxembourg
+283;Koblenz - Luxemburg;omio;Koblenz;Luxembourg
+284;Madrid - Barcelona;renfe;Madrid-Puerta de Atocha;Barcelona-Sants
+284;Madrid - Barcelona;omio;Madrid;Barcelona
+285;Barcelona - Madrid;renfe;Barcelona-Sants;Madrid-Puerta de Atocha
+285;Barcelona - Madrid;omio;Barcelona;Madrid
+286;Barcelona - Lyon;renfe;Barcelona-Sants;Lyon Part Dieu
+286;Barcelona - Lyon;omio;Barcelona;Lyon
+287;Lyon - Barcelona;renfe;Lyon Part Dieu;Barcelona-Sants
+287;Lyon - Barcelona;omio;Lyon;Barcelona
+288;Madrid - Marseille;renfe;Madrid-Puerta de Atocha;Marseille St Charles
+288;Madrid - Marseille;omio;Madrid;Marseille
+289;Marseille - Madrid;renfe;Marseille St Charles;Madrid-Puerta de Atocha
+289;Marseille - Madrid;omio;Marseille;Madrid
+290;Vigo - Porto;renfe;Vigo-Guixar;Porto Campanha
+290;Vigo - Porto;cp;Vigo-Guixar;Porto Campanha
+290;Vigo - Porto;omio;Vigo;Porto
+291;Porto - Vigo;renfe;Porto Campanha;Vigo-Guixar
+291;Porto - Vigo;cp;Porto Campanha;Vigo-Guixar
+291;Porto - Vigo;omio;Porto;Vigo
+292;Porto - Lissabon;cp;Porto Campanha;Lisboa Oriente
+292;Porto - Lissabon;omio;Porto;Lisbon
+293;Lissabon - Porto;cp;Lisboa Oriente;Porto Campanha
+293;Lissabon - Porto;omio;Lisbon;Porto
+294;Madrid - Sevilla;renfe;Madrid-Puerta de Atocha;Sevilla-Santa Justa
+294;Madrid - Sevilla;omio;Madrid;Seville
+295;Sevilla - Madrid;renfe;Sevilla-Santa Justa;Madrid-Puerta de Atocha
+295;Sevilla - Madrid;omio;Seville;Madrid
+296;Lissabon - Faro;cp;Lisboa Oriente;Faro
+296;Lissabon - Faro;omio;Lisbon;Faro
+297;Faro - Lissabon;cp;Faro;Lisboa Oriente
+297;Faro - Lissabon;omio;Faro;Lisbon
+298;Helsinki - Tampere;vr;Helsinki;Tampere
+298;Helsinki - Tampere;omio;Helsinki;Tampere
+299;Tampere - Helsinki;vr;Tampere;Helsinki
+299;Tampere - Helsinki;omio;Tampere;Helsinki
+300;Helsinki - Turku;vr;Helsinki;Turku
+300;Helsinki - Turku;omio;Helsinki;Turku
+301;Turku - Helsinki;vr;Turku;Helsinki
+301;Turku - Helsinki;omio;Turku;Helsinki
+302;Dublin - Cork;irishrail;Dublin Heuston;Cork (Kent)
+302;Dublin - Cork;omio;Dublin;Cork
+303;Cork - Dublin;irishrail;Cork (Kent);Dublin Heuston
+303;Cork - Dublin;omio;Cork;Dublin
+304;Dublin - Belfast;irishrail;Dublin Connolly;Belfast Lanyon Place
+304;Dublin - Belfast;omio;Dublin;Belfast
+305;Belfast - Dublin;irishrail;Belfast Lanyon Place;Dublin Connolly
+305;Belfast - Dublin;omio;Belfast;Dublin

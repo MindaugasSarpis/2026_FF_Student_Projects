@@ -1,0 +1,46 @@
+﻿nr;strecke;seite;start;ziel
+202;Berlin - Kopenhagen;db;Berlin Hbf;Kopenhagen Hbf
+202;Berlin - Kopenhagen;omio;Berlin;Copenhagen
+203;Kopenhagen - Berlin;db;Kopenhagen Hbf;Berlin Hbf
+203;Kopenhagen - Berlin;omio;Copenhagen;Berlin
+207;London - Frankfurt;db;London St Pancras International;Frankfurt(Main)Hbf
+207;London - Frankfurt;sncb;London St Pancras (Gb);Frankfurt (Main) Hbf (De)
+207;London - Frankfurt;omio;London;Frankfurt
+216;Zürich - Brüssel;db;Zürich HB;Bruxelles Midi
+216;Zürich - Brüssel;sbb;Zürich HB;Bruxelles-Midi
+216;Zürich - Brüssel;sncb;Zurich HB (Ch);Bruxelles-Midi (Be)
+217;Brüssel - Zürich;db;Bruxelles Midi;Zürich HB
+217;Brüssel - Zürich;sbb;Bruxelles-Midi;Zürich HB
+217;Brüssel - Zürich;sncb;Bruxelles-Midi (Be);Zurich HB (Ch)
+218;Berlin - Breslau;db;Berlin Hbf;Wroclaw Glowny
+218;Berlin - Breslau;pkp;Berlin Hbf;Wrocław Główny
+222;Berlin - Basel;db;Berlin Hbf;Basel SBB
+222;Berlin - Basel;sbb;Berlin Hbf;Basel SBB
+223;Basel - Berlin;db;Basel SBB;Berlin Hbf
+223;Basel - Berlin;sbb;Basel SBB;Berlin Hbf
+226;Genf - Mailand;sbb;Genève;Milano Centrale
+226;Genf - Mailand;trenitalia;Ginevra;Milano Centrale
+226;Genf - Mailand;omio;Geneva;Milan
+227;Mailand - Genf;sbb;Milano Centrale;Genève
+227;Mailand - Genf;trenitalia;Milano Centrale;Ginevra
+227;Mailand - Genf;omio;Milan;Geneva
+232;Stuttgart - Mailand;db;Stuttgart Hbf;Milano Centrale
+232;Stuttgart - Mailand;sbb;Stuttgart Hbf;Milano Centrale
+232;Stuttgart - Mailand;omio;Stuttgart;Milan
+233;Mailand - Stuttgart;db;Milano Centrale;Stuttgart Hbf
+233;Mailand - Stuttgart;sbb;Milano Centrale;Stuttgart Hbf
+233;Mailand - Stuttgart;omio;Milan;Stuttgart
+238;Amsterdam - Zürich;db;Amsterdam Centraal;Zürich HB
+238;Amsterdam - Zürich;sbb;Amsterdam Centraal;Zürich HB
+238;Amsterdam - Zürich;ns;Amsterdam Central;Zürich HB
+239;Zürich - Amsterdam;db;Zürich HB;Amsterdam Centraal
+239;Zürich - Amsterdam;sbb;Zürich HB;Amsterdam Centraal
+239;Zürich - Amsterdam;ns;Zürich HB;Amsterdam Central
+240;Paris - Genf;sbb;Paris Gare de Lyon;Genève
+240;Paris - Genf;omio;Paris;Geneva
+241;Genf - Paris;sbb;Genève;Paris Gare de Lyon
+241;Genf - Paris;omio;Geneva;Paris
+244;Wien - Rom;trenitalia;Wien Hauptbahnhof;Roma Termini
+244;Wien - Rom;omio;Vienna;Rome
+245;Rom - Wien;trenitalia;Roma Termini;Wien Hauptbahnhof
+245;Rom - Wien;omio;Rome;Vienna

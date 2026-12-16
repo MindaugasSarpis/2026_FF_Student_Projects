@@ -72,7 +72,7 @@ def main():
         "",
         f"- Searches: {len(log):,}",
         f"- Prices saved: {len(roh):,}",
-        f"- Websites: {len({z['quelle'] for z in roh})}",
+        f"- Websites (without the ones left out): {len({z['quelle'] for z in roh})}",
         f"- Routes: {len({z['strecke_nr'] for z in roh})}",
         f"- Search days: {min(z['abfrage_datum'] for z in roh)} to {max(z['abfrage_datum'] for z in roh)}",
         "",
@@ -118,6 +118,27 @@ def main():
     for name in VORLAUF:
         w = vorlauf[name]
         zeilen_md.append(f"| {name} | {len(w):,} | €{statistics.median(w):.2f} | {sum(a > 0.005 for a in w) / len(w):.0%} |")
+
+    # Foreign railways: trains offered both by a railway of the start or destination country (home) and by another
+    # railway (role Durchgang or kein Bezug; Omio is not a railway). "Cheaper" = at least 1 cent below the cheapest
+    # home railway. The cheapest price over all remaining websites shows how prices change with the lead time.
+    ausland = {}
+    for k, v in zuege.items():
+        heim = [eur(z["preis_eur"]) for z in v if z["rolle"] == "Start/Ziel"]
+        fremd = [eur(z["preis_eur"]) for z in v if z["rolle"] in ("Durchgang", "kein Bezug")]
+        if heim and fremd:
+            ausland[k] = min(fremd) < min(heim) - 0.005
+    zeilen_md += ["", "## Foreign railways and price by lead time", "",
+                  f"Trains offered by a railway of the start or destination country and by another railway: "
+                  f"{len(ausland):,}; the other railway was cheaper for {sum(ausland.values()):,} "
+                  f"({sum(ausland.values()) / len(ausland):.0%}).", "",
+                  "| Booked ahead | Trains | Median cheapest price | Both kinds of railway | Other railway cheaper |",
+                  "|---|---:|---:|---:|---:|"]
+    for name, (von, bis) in VORLAUF.items():
+        ks = [k for k, v in zuege.items() if von <= int(v[0]["vorlauf_tage"]) <= bis]
+        fa = [ausland[k] for k in ks if k in ausland]
+        zeilen_md.append(f"| {name} | {len(ks):,} | €{statistics.median(min(preise[k]) for k in ks):.2f} | {len(fa):,} | "
+                         f"{sum(fa) / len(fa):.0%} |")
     zeilen_md.append("")
 
     ZIEL.parent.mkdir(exist_ok=True)

@@ -32,7 +32,10 @@ def choose_station(driver, field, station):
             time.sleep(1)
             print(field, "->", deep_find(driver, f"input#{field}")[0].get_attribute("value"))
             return
-    raise RuntimeError(f"Bahnhof nicht in der Vorschlagsliste: {station}")
+    # Zeilen der Seite mit dem Anfang des getippten Namens, damit sich die richtige Schreibweise finden lässt
+    anfang = station[:3].lower()
+    angeboten = sorted({z.strip() for z in deep_text(driver).splitlines() if anfang in z.lower() and len(z) < 60})
+    raise RuntimeError(f"Bahnhof nicht in der Vorschlagsliste: {station} (angeboten: {' | '.join(angeboten) or 'nichts'})")
 
 
 def fetch(driver, datum, uhrzeit):

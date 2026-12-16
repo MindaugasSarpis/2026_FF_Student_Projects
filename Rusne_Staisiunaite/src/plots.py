@@ -312,8 +312,7 @@ def main() -> None:
         ),
     ):
         figure.savefig(RESULTS_DIR / filename, dpi=300, bbox_inches="tight")
-
-    plt.show()
+        plt.close(figure)
 
 
 if __name__ == "__main__":

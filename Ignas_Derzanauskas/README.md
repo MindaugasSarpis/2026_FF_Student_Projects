@@ -55,6 +55,13 @@ The analysis requires Python and the following libraries, listed in [requirement
 - IPython
 - JupyterLab
 
+## Installation
+
+Install the required Python packages by running the following command in the project directory:
+
+```bash
+pip install -r requirements.txt
+```
 ## 3. Run the Analysis
 Open [A321_Analysis.ipynb](Scripts/A321_Analysis.ipynb) in JupyterLab.
 
@@ -307,8 +314,4 @@ Agreement between the analytical solution and Brent's numerical solution verifie
 ### Unit Conversions
 
 - https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8
-
-
-### Unit Conversions
-
 - https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors

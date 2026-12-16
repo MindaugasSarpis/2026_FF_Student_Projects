@@ -1,4 +1,5 @@
 # Most Challenging Sightseeing Walks in Vilnius
+Semester project for Best Research and Data Analysis Practices from CERN (Vilnius University, autumn 2026), Eglė Indičianskytė
 
 ## Summary
 
@@ -89,8 +90,6 @@ The weights are my own choices, so the notebook also recomputes the ranking with
 - *Moderate:* University and Churches (1.7 km, 41 m) is short but steeper per km (27.5 m/km) than the two long walks above.
 - *Demanding:* Vingis Park Loop, Hill to Hill, Sakuros Tauras Gediminas and Three Crosses (77 m of climb in just 0.6 km). Gediminas Hill (1.8 km, 66 m) is a milder version of the same effort. Good shoes and some fitness help on all of these.
 
-**Limitations.** The sample is small and hand-picked (10 routes, some overlapping). Elevation comes from a ~30 m terrain model sampled at up to 60 points and smoothed with a 3-point median, which lowers the measured climb (for Vingis, 159 m in the app versus 96 m after smoothing). Maximum grades (up to 170%) are sampling artifacts on short segments; they are shown for description only and are not used in the score. Calories ignore slope (Spearman ρ between distance and calories = 1.00), so they are excluded from the score. Distance, load and load per km are mathematically related. The score weights, descent weight and category labels are judgement calls, and scores are relative to this set of routes.
-
 ### Ranking
 
 | Rank | Route | Category | Distance (km) | Climb (m) | Score |
@@ -125,9 +124,8 @@ Tables:
 
 ## Limitations
 
-* The routes are a small sample that I chose myself, and several of them overlap or lie in the same area (the hills, the Old Town), so they are not independent. The results describe these routes, not Vilnius in general.
-* The challenge score is relative to the routes in the data, and its weights and the descent weight are judgement calls.
-* Elevation is sampled at up to about 60 points per route, so total climb is an approximation and small ups and downs can be missed. Long routes are sampled more coarsely than short ones.
-* Elevation data resolution (about 30 m for SRTM-based sources) limits accuracy on short, steep sections, and bridges or stairs may be smoothed out.
-* Distance, load and steepness are related (steepness is load divided by distance), so the three components are not fully independent. Energy (kcal) is exported by the app but not used in the score, because it is estimated from speed and body weight and does not account for slope. 
-* New routes created with the app depend on OpenStreetMap data and on the public routing and elevation services being available, and the same route may give slightly different values later if these services change. The analysis itself only reads the saved GeoJSON files, so it can be reproduced at any time, even offline.
+- **Small, non-independent sample:** The dataset consists of 10 hand-picked routes, several of which overlap or cover the same areas (the hills and Old Town). The results describe this specific set of routes rather than Vilnius as a whole.
+- **Relative scoring and judgement calls:** The challenge score (0–100) is rescaled relative to the easiest and hardest routes in this dataset, so adding new routes would shift the scores. The component weights, descent weight (0.3), and category labels are my own judgement calls.
+- **Mathematical overlap of metrics:** Distance, effective load, and steepness (load divided by distance) are mathematically related rather than fully independent. Energy expenditure (`kcal`) is exported by the app but excluded from the score because it is estimated strictly from speed and body weight and ignores slope (Spearman ρ between distance and calories = 1.00).
+- **Elevation sampling and smoothing:** The app samples up to ~60 points per route from a ~30 m resolution terrain model (SRTM-based). Small ups and downs, bridges, or stairs can be missed—especially on longer routes where sample points are spaced further apart. In the notebook, applying a 3-point median filter reduces grid noise but lowers measured climb (for Vingis Park Loop, from 159 m raw in the app to 96 m after smoothing), while short segments still produce extreme maximum grade artifacts (up to 170%, reported descriptively and excluded from the score).
+- **External API dependency:** Creating new routes in the app relies on OpenStreetMap and public routing/elevation APIs being online, and updated map data could slightly alter future exports. However, the analysis notebook reads only the saved GeoJSON files in `data/` and is 100% reproducible offline.

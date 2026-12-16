@@ -1,0 +1,764 @@
+{
+  "source": "data/raw/DUS_2018.csv",
+  "sample": {
+    "raw_rows": 43164,
+    "analysis_rows": 43163,
+    "unique_employees": 43164,
+    "unique_local_units": 4446
+  },
+  "structure": {
+    "rows": 43164,
+    "columns": 27,
+    "unique_employees": 43164,
+    "unique_local_units": 4446,
+    "median_employees_per_unit": 5.0,
+    "mean_employees_per_unit": 9.71,
+    "single_employee_units": 13
+  },
+  "variables": {
+    "YEAR": {
+      "description": "Reference year",
+      "dtype": "Int64",
+      "missing": 0,
+      "stats": {
+        "n": 43164,
+        "mean": 2018.0,
+        "sd": 0.0,
+        "min": 2018.0,
+        "p1": 2018.0,
+        "p5": 2018.0,
+        "p25": 2018.0,
+        "p50": 2018.0,
+        "p75": 2018.0,
+        "p95": 2018.0,
+        "p99": 2018.0,
+        "max": 2018.0
+      }
+    },
+    "NACE": {
+      "description": "Principal economic activity of the local unit (NACE Rev. 2)",
+      "dtype": "String",
+      "missing": 0,
+      "top_values": {
+        "XC": 10277,
+        "XH": 3934,
+        "XQ": 3139,
+        "XG": 3103,
+        "XN": 2870,
+        "XO": 2488,
+        "XM": 2435,
+        "XP": 2153,
+        "XF": 2136,
+        "XJ": 2045
+      }
+    },
+    "KEY_L": {
+      "description": "Key identifying the local unit",
+      "dtype": "Int64",
+      "missing": 0,
+      "unique_values": 4446
+    },
+    "KEY_E": {
+      "description": "Key identifying the employee",
+      "dtype": "Int64",
+      "missing": 0,
+      "unique_values": 43164
+    },
+    "A11": {
+      "description": "Geographical location of the local unit (NUTS-1)",
+      "dtype": "String",
+      "missing": 0,
+      "top_values": {
+        "LT": 43164
+      }
+    },
+    "A12": {
+      "description": "Size code of the enterprise the local unit belongs to",
+      "dtype": "Int64",
+      "missing": 0,
+      "stats": {
+        "n": 43164,
+        "mean": 1.111,
+        "sd": 0.83,
+        "min": 0.0,
+        "p1": 0.0,
+        "p5": 0.0,
+        "p25": 0.0,
+        "p50": 1.0,
+        "p75": 2.0,
+        "p95": 2.0,
+        "p99": 2.0,
+        "max": 2.0
+      }
+    },
+    "A12_CLASS": {
+      "description": "Size of the enterprise the local unit belongs to",
+      "dtype": "String",
+      "missing": 0,
+      "top_values": {
+        "GT_250": 17524,
+        "50_249": 12890,
+        "1_49": 12750
+      }
+    },
+    "A15": {
+      "description": "Collective pay agreement",
+      "dtype": "String",
+      "missing": 0,
+      "top_values": {
+        "N": 32733,
+        "D": 7706,
+        "B": 2605,
+        "C": 120
+      }
+    },
+    "B21": {
+      "description": "Sex",
+      "dtype": "String",
+      "missing": 0,
+      "top_values": {
+        "M": 22476,
+        "F": 20688
+      }
+    },
+    "B22_CLASS": {
+      "description": "Age group",
+      "dtype": "String",
+      "missing": 0,
+      "top_values": {
+        "50-59": 10056,
+        "40-49": 9421,
+        "14-29": 9368,
+        "30-39": 9282,
+        "60+": 5037
+      }
+    },
+    "B23": {
+      "description": "Occupation (ISCO-08)",
+      "dtype": "Int64",
+      "missing": 0,
+      "top_values": {
+        "833": 2456,
+        "241": 1779,
+        "243": 1408,
+        "242": 1265,
+        "911": 1179,
+        "214": 1073,
+        "332": 1052,
+        "541": 1026,
+        "132": 1025,
+        "121": 1023
+      }
+    },
+    "B25": {
+      "description": "Highest successfully completed education (ISCED-2011)",
+      "dtype": "String",
+      "missing": 0,
+      "top_values": {
+        "G2": 21880,
+        "G3": 11069,
+        "G4": 8821,
+        "G1": 1394
+      }
+    },
+    "B26": {
+      "description": "Length of service in the enterprise (years)",
+      "dtype": "Int64",
+      "missing": 0,
+      "stats": {
+        "n": 43164,
+        "mean": 6.832,
+        "sd": 8.491,
+        "min": 0.0,
+        "p1": 0.0,
+        "p5": 0.0,
+        "p25": 1.0,
+        "p50": 3.0,
+        "p75": 10.0,
+        "p95": 25.0,
+        "p99": 38.0,
+        "max": 59.0
+      }
+    },
+    "B27": {
+      "description": "Contractual working time (FT/PT)",
+      "dtype": "String",
+      "missing": 0,
+      "top_values": {
+        "FT": 36785,
+        "PT": 6379
+      }
+    },
+    "B271": {
+      "description": "Share of a full-timer's normal hours (percent)",
+      "dtype": "Float64",
+      "missing": 0,
+      "stats": {
+        "n": 43164,
+        "mean": 91.465,
+        "sd": 22.159,
+        "min": 0.54,
+        "p1": 10.0,
+        "p5": 26.303,
+        "p25": 100.0,
+        "p50": 100.0,
+        "p75": 100.0,
+        "p95": 100.0,
+        "p99": 100.0,
+        "max": 100.0
+      }
+    },
+    "B28": {
+      "description": "Type of employment contract",
+      "dtype": "String",
+      "missing": 0,
+      "top_values": {
+        "A": 40745,
+        "B": 2419
+      }
+    },
+    "B31": {
+      "description": "Number of weeks in the reference year",
+      "dtype": "Float64",
+      "missing": 0,
+      "stats": {
+        "n": 43164,
+        "mean": 44.545,
+        "sd": 12.123,
+        "min": 1.07,
+        "p1": 8.86,
+        "p5": 14.87,
+        "p25": 42.88,
+        "p50": 51.11,
+        "p75": 52.14,
+        "p95": 52.14,
+        "p99": 52.14,
+        "max": 52.14
+      }
+    },
+    "B32": {
+      "description": "Number of hours paid, October",
+      "dtype": "Int64",
+      "missing": 0,
+      "stats": {
+        "n": 43164,
+        "mean": 168.616,
+        "sd": 42.189,
+        "min": 1.0,
+        "p1": 18.0,
+        "p5": 46.0,
+        "p25": 183.0,
+        "p50": 183.0,
+        "p75": 184.0,
+        "p95": 196.0,
+        "p99": 229.0,
+        "max": 306.0
+      }
+    },
+    "B321": {
+      "description": "Number of overtime hours, October",
+      "dtype": "Int64",
+      "missing": 0,
+      "stats": {
+        "n": 43164,
+        "mean": 0.605,
+        "sd": 3.865,
+        "min": 0.0,
+        "p1": 0.0,
+        "p5": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "p75": 0.0,
+        "p95": 1.0,
+        "p99": 20.0,
+        "max": 116.0
+      }
+    },
+    "B33": {
+      "description": "Annual days of holiday leave",
+      "dtype": "Int64",
+      "missing": 0,
+      "stats": {
+        "n": 43164,
+        "mean": 19.924,
+        "sd": 6.115,
+        "min": 0.0,
+        "p1": 2.0,
+        "p5": 6.0,
+        "p25": 20.0,
+        "p50": 20.0,
+        "p75": 22.0,
+        "p95": 28.0,
+        "p99": 40.0,
+        "max": 42.0
+      }
+    },
+    "B41": {
+      "description": "Gross annual earnings in the reference year",
+      "dtype": "Int64",
+      "missing": 0,
+      "stats": {
+        "n": 43164,
+        "mean": 9782.741,
+        "sd": 8936.583,
+        "min": 3.0,
+        "p1": 410.63,
+        "p5": 1329.0,
+        "p25": 4800.0,
+        "p50": 7800.0,
+        "p75": 12497.0,
+        "p95": 23649.7,
+        "p99": 42468.07,
+        "max": 306938.0
+      }
+    },
+    "B411": {
+      "description": "Annual bonuses and allowances not paid in each pay period",
+      "dtype": "Int64",
+      "missing": 0,
+      "stats": {
+        "n": 43164,
+        "mean": 364.184,
+        "sd": 1600.148,
+        "min": 0.0,
+        "p1": 0.0,
+        "p5": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "p75": 192.0,
+        "p95": 1796.85,
+        "p99": 5099.37,
+        "max": 128986.0
+      }
+    },
+    "B42": {
+      "description": "Gross earnings, October",
+      "dtype": "Int64",
+      "missing": 0,
+      "stats": {
+        "n": 43164,
+        "mean": 927.098,
+        "sd": 706.231,
+        "min": 3.0,
+        "p1": 57.0,
+        "p5": 219.0,
+        "p25": 516.0,
+        "p50": 770.0,
+        "p75": 1148.0,
+        "p95": 2070.0,
+        "p99": 3551.11,
+        "max": 21500.0
+      }
+    },
+    "B421": {
+      "description": "Earnings related to overtime, October",
+      "dtype": "Int64",
+      "missing": 0,
+      "stats": {
+        "n": 43164,
+        "mean": 4.459,
+        "sd": 32.328,
+        "min": 0.0,
+        "p1": 0.0,
+        "p5": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "p75": 0.0,
+        "p95": 4.0,
+        "p99": 137.0,
+        "max": 1654.0
+      }
+    },
+    "B422": {
+      "description": "Special payments for shift work, October",
+      "dtype": "Int64",
+      "missing": 0,
+      "stats": {
+        "n": 43164,
+        "mean": 14.845,
+        "sd": 44.563,
+        "min": 0.0,
+        "p1": 0.0,
+        "p5": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "p75": 0.0,
+        "p95": 108.0,
+        "p99": 218.0,
+        "max": 500.0
+      }
+    },
+    "B43": {
+      "description": "Average gross hourly earnings, October",
+      "dtype": "Float64",
+      "missing": 0,
+      "stats": {
+        "n": 43164,
+        "mean": 5.479,
+        "sd": 3.813,
+        "min": 2.1,
+        "p1": 2.19,
+        "p5": 2.24,
+        "p25": 3.11,
+        "p50": 4.53,
+        "p75": 6.56,
+        "p95": 11.77,
+        "p99": 20.214,
+        "max": 116.85
+      }
+    },
+    "B52": {
+      "description": "Grossing-up factor for the employees",
+      "dtype": "Float64",
+      "missing": 0,
+      "stats": {
+        "n": 43164,
+        "mean": 28.979,
+        "sd": 34.553,
+        "min": 1.26,
+        "p1": 3.676,
+        "p5": 6.28,
+        "p25": 11.36,
+        "p50": 17.64,
+        "p75": 31.263,
+        "p95": 88.44,
+        "p99": 183.09,
+        "max": 373.39
+      }
+    }
+  },
+  "quality": {
+    "hours_zero": 0,
+    "hours_above_300_raw": 1,
+    "raw_max_hours": 306,
+    "hourly_earnings_min": 2.1,
+    "hourly_earnings_max": 116.85,
+    "weight_sum": 1250777.35,
+    "duplicate_employees": 0
+  },
+  "hours": {
+    "overall": {
+      "n": 43163,
+      "mean": 168.613,
+      "sd": 42.185,
+      "min": 1.0,
+      "p1": 18.0,
+      "p5": 46.0,
+      "p25": 183.0,
+      "p50": 183.0,
+      "p75": 184.0,
+      "p95": 196.0,
+      "p99": 229.0,
+      "max": 300.0
+    },
+    "weighted_mean": 166.585,
+    "by_contract": [
+      {
+        "contract_time": "FT",
+        "n": 36784,
+        "mean_hours": 184.44285558938668,
+        "median_hours": 183.0,
+        "sd_hours": 10.73681145929008,
+        "weighted_mean_hours": 183.8252645157306,
+        "median_hourly_earnings": 4.62,
+        "part_time_share": 0.0
+      },
+      {
+        "contract_time": "PT",
+        "n": 6379,
+        "mean_hours": 77.32904844019438,
+        "median_hours": 91.0,
+        "sd_hours": 39.982236427526644,
+        "weighted_mean_hours": 79.8391624136751,
+        "median_hourly_earnings": 4.1,
+        "part_time_share": 1.0
+      }
+    ],
+    "by_sex": [
+      {
+        "sex": "F",
+        "n": 20687,
+        "mean_hours": 164.26277372262774,
+        "median_hours": 183.0,
+        "sd_hours": 45.36657313211249,
+        "weighted_mean_hours": 162.33169892410692,
+        "median_hourly_earnings": 4.34,
+        "part_time_share": 0.18741238458935564
+      },
+      {
+        "sex": "M",
+        "n": 22476,
+        "mean_hours": 172.6163018330664,
+        "median_hours": 183.0,
+        "sd_hours": 38.59727608698813,
+        "weighted_mean_hours": 171.152721998499,
+        "median_hourly_earnings": 4.8,
+        "part_time_share": 0.11131873998932194
+      }
+    ],
+    "by_age": [
+      {
+        "age_group": "14-29",
+        "n": 9368,
+        "mean_hours": 169.80849701110162,
+        "median_hours": 183.0,
+        "sd_hours": 38.88613874436251,
+        "weighted_mean_hours": 167.83289690783377,
+        "median_hourly_earnings": 4.43,
+        "part_time_share": 0.14538855678906917
+      },
+      {
+        "age_group": "30-39",
+        "n": 9282,
+        "mean_hours": 170.46153846153845,
+        "median_hours": 183.0,
+        "sd_hours": 40.89898990439682,
+        "weighted_mean_hours": 168.13213268136514,
+        "median_hourly_earnings": 5.35,
+        "part_time_share": 0.12648136177547942
+      },
+      {
+        "age_group": "40-49",
+        "n": 9421,
+        "mean_hours": 169.93036832608004,
+        "median_hours": 183.0,
+        "sd_hours": 41.51241126361514,
+        "weighted_mean_hours": 168.99896755512268,
+        "median_hourly_earnings": 4.64,
+        "part_time_share": 0.1297102218448148
+      },
+      {
+        "age_group": "50-59",
+        "n": 10055,
+        "mean_hours": 169.148682247638,
+        "median_hours": 183.0,
+        "sd_hours": 42.33484828549014,
+        "weighted_mean_hours": 166.98647827494875,
+        "median_hourly_earnings": 4.25,
+        "part_time_share": 0.14341123818995524
+      },
+      {
+        "age_group": "60+",
+        "n": 5037,
+        "mean_hours": 159.44689299186024,
+        "median_hours": 183.0,
+        "sd_hours": 49.58021766083062,
+        "weighted_mean_hours": 156.29437183885676,
+        "median_hourly_earnings": 4.04,
+        "part_time_share": 0.23406789755807028
+      }
+    ],
+    "by_education": [
+      {
+        "education": "G1",
+        "n": 1394,
+        "mean_hours": 168.82926829268294,
+        "median_hours": 183.0,
+        "sd_hours": 40.93023993544091,
+        "weighted_mean_hours": 167.2804967012816,
+        "median_hourly_earnings": 3.19,
+        "part_time_share": 0.15710186513629842
+      },
+      {
+        "education": "G2",
+        "n": 21879,
+        "mean_hours": 173.3288084464555,
+        "median_hours": 183.0,
+        "sd_hours": 36.080261764124494,
+        "weighted_mean_hours": 172.90178154049804,
+        "median_hourly_earnings": 3.63,
+        "part_time_share": 0.11467617349970291
+      },
+      {
+        "education": "G3",
+        "n": 11069,
+        "mean_hours": 169.22983105971633,
+        "median_hours": 183.0,
+        "sd_hours": 41.08232511354592,
+        "weighted_mean_hours": 166.72235957579665,
+        "median_hourly_earnings": 5.49,
+        "part_time_share": 0.13641702050772428
+      },
+      {
+        "education": "G4",
+        "n": 8821,
+        "mean_hours": 156.106337149983,
+        "median_hours": 183.0,
+        "sd_hours": 53.70976662828231,
+        "weighted_mean_hours": 152.21395377635102,
+        "median_hourly_earnings": 6.52,
+        "part_time_share": 0.24271624532365946
+      }
+    ],
+    "by_firm_size": [
+      {
+        "firm_size": "1_49",
+        "n": 12750,
+        "mean_hours": 152.1123137254902,
+        "median_hours": 183.0,
+        "sd_hours": 55.658487388268796,
+        "weighted_mean_hours": 157.03919015730017,
+        "median_hourly_earnings": 3.57,
+        "part_time_share": 0.27105882352941174
+      },
+      {
+        "firm_size": "50_249",
+        "n": 12890,
+        "mean_hours": 174.14499612102404,
+        "median_hours": 183.0,
+        "sd_hours": 33.40475370655354,
+        "weighted_mean_hours": 169.16888567207906,
+        "median_hourly_earnings": 4.74,
+        "part_time_share": 0.10589604344453064
+      },
+      {
+        "firm_size": "GT_250",
+        "n": 17523,
+        "mean_hours": 176.5489356845289,
+        "median_hours": 183.0,
+        "sd_hours": 32.01685364346316,
+        "weighted_mean_hours": 176.21036264418004,
+        "median_hourly_earnings": 4.99,
+        "part_time_share": 0.0889117160303601
+      }
+    ],
+    "by_wage_decile": [
+      {
+        "wage_decile": 1,
+        "n": 4221,
+        "mean_hours": 161.27221037668798,
+        "weighted_mean_hours": 163.24529452028656,
+        "median_hourly_earnings": 2.24
+      },
+      {
+        "wage_decile": 2,
+        "n": 4316,
+        "mean_hours": 163.31997219647823,
+        "weighted_mean_hours": 166.56505523550604,
+        "median_hourly_earnings": 2.69
+      },
+      {
+        "wage_decile": 3,
+        "n": 4308,
+        "mean_hours": 169.34633240482822,
+        "weighted_mean_hours": 169.71125287987,
+        "median_hourly_earnings": 3.1
+      },
+      {
+        "wage_decile": 4,
+        "n": 4350,
+        "mean_hours": 170.23701149425287,
+        "weighted_mean_hours": 170.68412691419948,
+        "median_hourly_earnings": 3.6
+      },
+      {
+        "wage_decile": 5,
+        "n": 4344,
+        "mean_hours": 167.38720073664825,
+        "weighted_mean_hours": 165.58107426954152,
+        "median_hourly_earnings": 4.23
+      },
+      {
+        "wage_decile": 6,
+        "n": 4321,
+        "mean_hours": 172.29900485998613,
+        "weighted_mean_hours": 168.47605569561364,
+        "median_hourly_earnings": 4.88
+      },
+      {
+        "wage_decile": 7,
+        "n": 4327,
+        "mean_hours": 171.1966720591634,
+        "weighted_mean_hours": 165.5096536038727,
+        "median_hourly_earnings": 5.61
+      },
+      {
+        "wage_decile": 8,
+        "n": 4336,
+        "mean_hours": 171.19372693726936,
+        "weighted_mean_hours": 162.8643585853383,
+        "median_hourly_earnings": 6.55
+      },
+      {
+        "wage_decile": 9,
+        "n": 4315,
+        "mean_hours": 171.35225955967556,
+        "weighted_mean_hours": 168.5031737535554,
+        "median_hourly_earnings": 7.95
+      },
+      {
+        "wage_decile": 10,
+        "n": 4325,
+        "mean_hours": 168.33549132947977,
+        "weighted_mean_hours": 165.30766498091475,
+        "median_hourly_earnings": 11.76
+      }
+    ]
+  },
+  "earnings": {
+    "hourly": {
+      "n": 43163,
+      "mean": 5.479,
+      "sd": 3.813,
+      "min": 2.1,
+      "p1": 2.19,
+      "p5": 2.24,
+      "p25": 3.11,
+      "p50": 4.53,
+      "p75": 6.56,
+      "p95": 11.77,
+      "p99": 20.214,
+      "max": 116.85
+    },
+    "monthly": {
+      "n": 43163,
+      "mean": 927.088,
+      "sd": 706.236,
+      "min": 3.0,
+      "p1": 57.0,
+      "p5": 219.0,
+      "p25": 516.0,
+      "p50": 770.0,
+      "p75": 1148.0,
+      "p95": 2070.0,
+      "p99": 3551.14,
+      "max": 21500.0
+    },
+    "annual": {
+      "n": 43163,
+      "mean": 9782.681,
+      "sd": 8936.678,
+      "min": 3.0,
+      "p1": 410.62,
+      "p5": 1329.0,
+      "p25": 4800.0,
+      "p50": 7800.0,
+      "p75": 12497.0,
+      "p95": 23649.8,
+      "p99": 42468.18,
+      "max": 306938.0
+    }
+  },
+  "variance_decomposition_hours": {
+    "n_employees": 43163,
+    "n_local_units": 4446,
+    "total_variance": 1779.53,
+    "between_unit_variance": 799.95,
+    "within_unit_variance": 979.58,
+    "between_unit_share": 0.4495,
+    "firm_mean_sd": 36.2,
+    "firm_mean_p10": 107.42,
+    "firm_mean_p90": 184.0,
+    "units_below_100_hours": 361,
+    "units_above_200_hours": 42
+  },
+  "correlations": {
+    "hours_with_log_hourly_wage": {
+      "overall": -0.0072,
+      "within_local_unit": -0.103
+    },
+    "hours_with_earnings_october": 0.3583,
+    "hours_with_overtime": 0.1387,
+    "hours_with_tenure": 0.0698
+  }
+}

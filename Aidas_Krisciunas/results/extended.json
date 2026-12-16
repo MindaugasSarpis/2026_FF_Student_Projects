@@ -1,0 +1,178 @@
+{
+  "outcome": "weekly paid hours, B32 divided by 4.345",
+  "mass_points": {
+    "share_exactly_183_monthly": 0.3925,
+    "share_below_183_monthly": 0.2701,
+    "share_above_183_monthly": 0.3373,
+    "share_above_200_monthly": 0.0352,
+    "share_above_45_weekly": 0.0447,
+    "share_with_overtime_hours": 0.0421
+  },
+  "part_time_by_sex_age": [
+    {
+      "sex": "women",
+      "age_group": "14-29",
+      "employees": 4291,
+      "part_time_share": 0.2246,
+      "weighted_mean_weekly_hours": 37.53
+    },
+    {
+      "sex": "women",
+      "age_group": "30-39",
+      "employees": 4118,
+      "part_time_share": 0.1938,
+      "weighted_mean_weekly_hours": 37.66
+    },
+    {
+      "sex": "women",
+      "age_group": "40-49",
+      "employees": 4670,
+      "part_time_share": 0.1686,
+      "weighted_mean_weekly_hours": 38.07
+    },
+    {
+      "sex": "women",
+      "age_group": "50-59",
+      "employees": 5185,
+      "part_time_share": 0.1927,
+      "weighted_mean_weekly_hours": 37.59
+    },
+    {
+      "sex": "women",
+      "age_group": "60+",
+      "employees": 2423,
+      "part_time_share": 0.3039,
+      "weighted_mean_weekly_hours": 34.74
+    },
+    {
+      "sex": "men",
+      "age_group": "14-29",
+      "employees": 5077,
+      "part_time_share": 0.1169,
+      "weighted_mean_weekly_hours": 39.61
+    },
+    {
+      "sex": "men",
+      "age_group": "30-39",
+      "employees": 5164,
+      "part_time_share": 0.1093,
+      "weighted_mean_weekly_hours": 39.61
+    },
+    {
+      "sex": "men",
+      "age_group": "40-49",
+      "employees": 4751,
+      "part_time_share": 0.1042,
+      "weighted_mean_weekly_hours": 39.87
+    },
+    {
+      "sex": "men",
+      "age_group": "50-59",
+      "employees": 4870,
+      "part_time_share": 0.1182,
+      "weighted_mean_weekly_hours": 39.51
+    },
+    {
+      "sex": "men",
+      "age_group": "60+",
+      "employees": 2614,
+      "part_time_share": 0.2083,
+      "weighted_mean_weekly_hours": 37.4
+    }
+  ],
+  "gap_by_age": [
+    {
+      "group": "14-29",
+      "women_weekly_hours": 37.53,
+      "men_weekly_hours": 39.61,
+      "gap_weekly_hours": 2.08,
+      "women_part_time_share": 0.2246,
+      "men_part_time_share": 0.1169
+    },
+    {
+      "group": "30-39",
+      "women_weekly_hours": 37.66,
+      "men_weekly_hours": 39.61,
+      "gap_weekly_hours": 1.95,
+      "women_part_time_share": 0.1938,
+      "men_part_time_share": 0.1093
+    },
+    {
+      "group": "40-49",
+      "women_weekly_hours": 38.07,
+      "men_weekly_hours": 39.87,
+      "gap_weekly_hours": 1.8,
+      "women_part_time_share": 0.1686,
+      "men_part_time_share": 0.1042
+    },
+    {
+      "group": "50-59",
+      "women_weekly_hours": 37.59,
+      "men_weekly_hours": 39.51,
+      "gap_weekly_hours": 1.92,
+      "women_part_time_share": 0.1927,
+      "men_part_time_share": 0.1182
+    },
+    {
+      "group": "60+",
+      "women_weekly_hours": 34.74,
+      "men_weekly_hours": 37.4,
+      "gap_weekly_hours": 2.66,
+      "women_part_time_share": 0.3039,
+      "men_part_time_share": 0.2083
+    }
+  ],
+  "gap_by_education": [
+    {
+      "group": "G1",
+      "women_weekly_hours": 36.39,
+      "men_weekly_hours": 40.02,
+      "gap_weekly_hours": 3.62,
+      "women_part_time_share": 0.2676,
+      "men_part_time_share": 0.0938
+    },
+    {
+      "group": "G2",
+      "women_weekly_hours": 38.83,
+      "men_weekly_hours": 40.59,
+      "gap_weekly_hours": 1.75,
+      "women_part_time_share": 0.1628,
+      "men_part_time_share": 0.084
+    },
+    {
+      "group": "G3",
+      "women_weekly_hours": 37.86,
+      "men_weekly_hours": 38.99,
+      "gap_weekly_hours": 1.12,
+      "women_part_time_share": 0.1882,
+      "men_part_time_share": 0.1327
+    },
+    {
+      "group": "G4",
+      "women_weekly_hours": 34.68,
+      "men_weekly_hours": 35.68,
+      "gap_weekly_hours": 1.0,
+      "women_part_time_share": 0.2835,
+      "men_part_time_share": 0.2503
+    }
+  ],
+  "firm_effects": {
+    "r2_composition": 0.8113,
+    "r2_composition_plus_local_unit": 0.8657,
+    "increment": 0.0544,
+    "share_of_unexplained_variance_from_units": 0.2882,
+    "local_units": 4446
+  },
+  "part_time_counterfactual": {
+    "women_part_time_share": 0.2057,
+    "men_part_time_share": 0.123,
+    "women_full_time_weekly_hours": 42.13,
+    "women_part_time_weekly_hours": 18.95,
+    "women_weekly_hours": 37.36,
+    "men_weekly_hours": 39.39,
+    "raw_gap": 2.03,
+    "hours_gained_if_male_part_time_rate": 1.92,
+    "counterfactual_gap": 0.11,
+    "share_of_gap_closed": 0.9443
+  }
+}

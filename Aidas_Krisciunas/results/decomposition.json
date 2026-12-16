@@ -1,0 +1,78 @@
+{
+  "outcome": "Weekly paid hours, B32 divided by 4.345",
+  "sample": {
+    "employees": 43163,
+    "women": 20687,
+    "men": 22476,
+    "weighted": true
+  },
+  "raw_gap": {
+    "women_weekly_hours": 37.36,
+    "men_weekly_hours": 39.39,
+    "gap_weekly_hours": 2.03,
+    "gap_monthly_hours": 8.82
+  },
+  "oaxaca": {
+    "reference": "pooled weighted least squares",
+    "explained_weekly_hours": 2.082,
+    "unexplained_weekly_hours": -0.052,
+    "explained_share": 1.025,
+    "detailed_explained": {
+      "part_time": 1.926,
+      "tenure": -0.083,
+      "age": 0.033,
+      "education": 0.072,
+      "firm_size": -0.054,
+      "occupation": 0.215,
+      "industry": -0.027,
+      "intercept": -0.0,
+      "other": 0.0
+    },
+    "detailed_unexplained": {
+      "part_time": -0.357,
+      "tenure": -0.095,
+      "age": -0.193,
+      "education": 0.028,
+      "firm_size": -0.327,
+      "occupation": -0.014,
+      "industry": -0.062,
+      "intercept": 0.968,
+      "other": 0.0
+    },
+    "check_explained_plus_unexplained": 2.030155,
+    "check_gap": 2.030155
+  },
+  "quantiles": [
+    {
+      "quantile": 0.1,
+      "female_weekly_hours": 20.94,
+      "male_weekly_hours": 22.78,
+      "gap_weekly_hours": 1.84
+    },
+    {
+      "quantile": 0.25,
+      "female_weekly_hours": 38.2,
+      "male_weekly_hours": 42.12,
+      "gap_weekly_hours": 3.91
+    },
+    {
+      "quantile": 0.5,
+      "female_weekly_hours": 42.12,
+      "male_weekly_hours": 42.12,
+      "gap_weekly_hours": 0.0
+    },
+    {
+      "quantile": 0.75,
+      "female_weekly_hours": 42.35,
+      "male_weekly_hours": 42.35,
+      "gap_weekly_hours": 0.0
+    },
+    {
+      "quantile": 0.9,
+      "female_weekly_hours": 42.35,
+      "male_weekly_hours": 42.35,
+      "gap_weekly_hours": 0.0
+    }
+  ],
+  "note": "Associational decomposition. The cross-section has no exogenous variation in hours, part-time work or wages."
+}

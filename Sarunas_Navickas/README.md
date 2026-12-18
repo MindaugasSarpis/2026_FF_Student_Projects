@@ -35,7 +35,7 @@ The data are updated by EUROCONTROL, so results depend on the day the files were
 
 ## 3. How to run
 
-Requires Python 3.9 or newer and an internet connection (for downloading the data and for viewing the map).
+Requires Python 3.12 or newer (I used Python 3.14.10) and an internet connection (for downloading the data and for viewing the map).
 
 ```bash
 git clone https://github.com/<your-username>/2026_FF_Student_Projects.git

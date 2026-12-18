@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.env
+jobs.db
+profile.md
+settings.json
+data/

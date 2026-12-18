@@ -1,0 +1,8 @@
+country,geo,year,chlamydia_cases_raw,chlamydia_rate_raw,chlamydia_rate,health_pct_gdp,health_eur_capita,gdp_eur_capita,exclusion_reason
+Austria,AT,2023,NDR,NRC,,11.18,5847.98,52560.0,No chlamydia data reported
+Belgium,BE,2023,10179,NRC,,10.79,5514.33,51200.0,Chlamydia notification rate not calculated
+Czechia,CZ,2023,NDR,NRC,,8.38,2461.83,29330.0,No chlamydia data reported
+France,FR,2023,19122,NRC,,11.33,4681.95,41340.0,Chlamydia notification rate not calculated
+Germany,DE,2023,NDR,NRC,,11.64,5895.03,51090.0,No chlamydia data reported
+Netherlands,NL,2023,24048,NRC,,10.04,5895.97,58740.0,Chlamydia notification rate not calculated
+Norway,NO,2023,28137,512.6,512.6,,,84120.0,Missing healthcare expenditure (% GDP); Missing healthcare expenditure per capita

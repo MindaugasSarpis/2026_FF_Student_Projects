@@ -15,7 +15,6 @@ inputs: # at least one of the following must be set to true
     enabled: true
     separate: true #sequences are in separate files in data/aa_sep
     together: false #sequences are in one file in data/aa_cat
-    clean_aa_names: true
   structures: true #structures -- coming soon (i hope)
 
 amino_acids:
@@ -50,3 +49,43 @@ amino_acids:
         seed: 1                   #random seed (-seed) for reproducibility
         extra_args: ""            #additional flags "--mset LG,WAG"
         threads: null             #null = use global_resources.default_threads
+
+structures:
+  plddt_histogram:
+    threshold: 70
+    bin_width: 5
+    
+  alignment_3di:
+    enabled: true
+    tool: "foldmason"           # foldmason
+    extra_args: ""              # any additional flags for the chosen tool
+    threads: null               # null = use global_resources.default_threads
+  
+  tree_3di:
+    enabled: true
+    iqtree:
+      matrix_file: "Q.3Di.AF"   # or null, if it is the only file in data/substitution_matrix
+      bootstrap: 1000
+      alrt: 0
+      seed: 1
+      extra_args: ""
+      threads: null
+
+  replicate_variance:
+    enabled: true
+    # Regex that is stripped from a filename to get the protein name,
+    # so files sharing the same protein name are treated as replicates.
+    # e.g. "proteinA_model_0.cif" and "proteinA_model_1.cif" -> "proteinA"
+    replicate_pattern: "_(model|seed|rep)_?\\d+$"
+    columns: 3
+
+  all_vs_all_variance:
+    enabled: true
+    min_occupancy: 0.2        # columns with fewer residues (fraction of structures) get no entropy
+    smooth_window: 20         # width of the smoothed entropy line, in alignment positions
+    entropy_norm: alphabet    # alphabet: H / log2(20)   |   column: H / log2(residues in the column)
+
+report:
+  enabled: true
+  title: "Phylogenetic QC report"
+  figure_dpi: 500

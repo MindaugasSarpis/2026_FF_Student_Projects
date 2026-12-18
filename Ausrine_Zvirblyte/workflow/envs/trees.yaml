@@ -1,0 +1,12 @@
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - git
+  - pip
+  - numpy
+  - matplotlib-base
+  - cmcrameri
+  - pip:
+      - git+https://github.com/evogytis/baltic.git

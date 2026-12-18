@@ -1,30 +1,73 @@
 import os
+import re
 import glob
+import shlex
+import subprocess
+import sys
 from snakemake.exceptions import WorkflowError
 from snakemake.logging import logger
 
 configfile: "configs/config.yaml"
 
+
+#DIRECTORIES, CONFIGS AND SHARED HELPERS
+
 INPUT_DIR = config["input_dir"]
 OUTPUT_DIR = config["output_dir"]
 
+#amino acids
 aa_config = config["inputs"]["amino_acids"]
 aln_config = config["amino_acids"]["alignment"]
 mafft_config = aln_config["mafft"]
-tree_config = aln_config["tree"]#config["amino_acids"]["tree"]
+tree_config = aln_config["tree"]
 iqtree_config = tree_config["iqtree"]
 af_config = config["amino_acids"]["alphafold_json"]
 
 run_aln = aa_config["enabled"] and aln_config["enabled"]
 run_tree = aa_config["enabled"] and tree_config["enabled"]
 run_af3 = aa_config["enabled"] and af_config["enabled"]
-run_struct = config["inputs"]["structures"]
-need_aa_fasta = run_aln or run_af3
+run_names = aa_config["enabled"]
+need_aa_fasta = run_aln or run_af3 or run_names
 
 mafft_threads = mafft_config.get("threads") or config["global_resources"]["default_threads"]
 
-if run_tree and not run_aln:
-    raise WorkflowError("amino_acids.tree requires amino_acids.alignment to be enabled")
+#structures and 3di
+run_struct = config["inputs"]["structures"]
+run_3di = False
+if run_struct:
+    a3di_config = config["structures"]["alignment_3di"]
+    run_3di = a3di_config["enabled"]
+    a3di_threads = a3di_config.get("threads") or config["global_resources"]["default_threads"]
+
+#3di tree
+tree3di_config = config["structures"].get("tree_3di", {}) if run_struct else {}
+run_tree_3di = run_struct and tree3di_config.get("enabled", False)
+
+#tree figures
+plot_aa_tree = run_tree and not run_tree_3di
+plot_3di_tree = run_tree_3di and not run_tree
+plot_tanglegram = run_tree and run_tree_3di
+
+#plddt histogram
+hist_config = config["structures"].get("plddt_histogram", {}) if run_struct else {}
+hist_threshold = hist_config.get("threshold", 70)
+hist_bin_width = hist_config.get("bin_width", 5)
+
+#average pLDDT and 3di entropy per position of the 3di alignment
+variance_config = config["structures"].get("all_vs_all_variance", {}) if run_struct else {}
+run_variance = run_struct and variance_config.get("enabled", False)
+
+#3di variance and average pLDDT between the replicates of each protein
+replicate_config = config["structures"].get("replicate_variance", {}) if run_struct else {}
+run_replicates = run_struct and replicate_config.get("enabled", False)
+
+#report with the results (markdown and pdf)
+report_config = config.get("report", {})
+run_report = report_config.get("enabled", False)
+
+#all pipeline targets collected here
+all_t = []
+
 
 def find_fasta(directory, required=True):
     files = []
@@ -35,6 +78,13 @@ def find_fasta(directory, required=True):
     return sorted(files)
 
 
+
+#AMINO ACIDS
+if run_tree and not run_aln:
+    raise WorkflowError("amino_acids.tree requires amino_acids.alignment to be enabled")
+
+
+#input sequences
 if need_aa_fasta:
     if aa_config["separate"] == aa_config["together"]:
         raise WorkflowError("Set exactly one of inputs.amino_acids.separate / together to true")
@@ -42,7 +92,7 @@ if need_aa_fasta:
     if mafft_config["model"] not in mafft_config["presets"]:
         raise WorkflowError(f"Invalid mafft model: {mafft_config['model']}. Must be one of {mafft_config['presets']}")
 
-    # aa_fasta = one fasta file with all the unaligned input sequences
+    #aa_fasta = one fasta file with all the unaligned input sequences
     if aa_config["separate"]:
         aa_fasta = f"{OUTPUT_DIR}/amino_acids/cat/combined.fasta"
 
@@ -56,14 +106,8 @@ if need_aa_fasta:
         aa_fasta = together_files[0]
 
 
-#where MSAs for the alphafold json files come from
+#custom msa for af3
 if run_af3:
-    """
-    af3_dir = f"{OUTPUT_DIR}/amino_acids/alphafold_json"
-    af3_msa_dir = f"{OUTPUT_DIR}/amino_acids/af3_msa"
-    af3_pool = []
-    af3_msa = None
-    """ 
     af3_msa_dir = f"{OUTPUT_DIR}/af3/af3_msa"
     af3_dir = (
         f"{OUTPUT_DIR}/af3/af3_w_msa_json"
@@ -91,17 +135,10 @@ if run_af3:
             )
             af3_msa = f"{OUTPUT_DIR}/amino_acids/aligned.fasta"
 
-if run_struct:
-    struct_root = f"{INPUT_DIR}/structures"
-    if not os.path.isdir(struct_root):
-        raise WorkflowError(f"inputs.structures is true but '{struct_root}' does not exist")
-    #every folder in data/structures is one set of proteins
-    struct_sets = sorted(d for d in os.listdir(struct_root) if os.path.isdir(f"{struct_root}/{d}"))
-    if not struct_sets:
-        raise WorkflowError(f"No folders found in '{struct_root}'")
 
 
-all_t = []
+
+#targets
 if run_aln:
     all_t += [
         f"{OUTPUT_DIR}/amino_acids/aligned.fasta",
@@ -109,20 +146,15 @@ if run_aln:
     ]
 if run_tree:
     all_t.append(f"{OUTPUT_DIR}/amino_acids/tree/aa_tree.treefile")
+if plot_aa_tree:
+    all_t.append(f"{OUTPUT_DIR}/amino_acids/tree/aa_tree.pdf")
 if run_af3:
     all_t.append(af3_dir)
-if run_struct:
-    for s in struct_sets:
-        all_t += [
-            f"{OUTPUT_DIR}/structures/{s}/best_structures",
-            f"{OUTPUT_DIR}/structures/{s}/best_struct_avg_plddt.txt",
-        ]
-
-rule all:
-    input:
-        all_t
+if run_names:
+    all_t.append(f"{OUTPUT_DIR}/amino_acids/aa_full_names.txt")
 
 
+#rules
 if need_aa_fasta:
     if aa_config["separate"]:
         rule concatenate_amino_acids:
@@ -132,8 +164,28 @@ if need_aa_fasta:
                 aa_fasta
             log:
                 f"{OUTPUT_DIR}/logs/concatenate_amino_acids.log"
-            shell:
-                "cat {input:q} > {output:q} 2> {log:q}"
+            run:
+                with open(output[0], "w") as out, open(log[0], "w") as log_file:
+                    for path in input:
+                        with open(path) as handle:
+                            text = handle.read()
+                        if text and not text.endswith("\n"):
+                            text += "\n"
+                        out.write(text)
+                        log_file.write(f"{path}\n")
+
+if run_names:
+    rule save_aa_names:
+        input:
+            aa_fasta
+        output:
+            f"{OUTPUT_DIR}/amino_acids/aa_full_names.txt"
+        log:
+            f"{OUTPUT_DIR}/logs/save_aa_names.log"
+        conda:
+            "envs/python.yaml"
+        script:
+            "scripts/save_aa_names.py"
 
 if run_aln:
     rule align_aa:
@@ -195,7 +247,7 @@ if run_tree:
 
 if run_af3:
     if af3_pool:
-        # custom_msa: sequences in data/af3_msa + the input sequences, aligned together
+        #custom_msa: sequences in data/af3_msa + the input sequences, aligned together
         rule merge_af3_msa_input:
             input:
                 sequences=aa_fasta,
@@ -246,6 +298,170 @@ if run_af3:
             "scripts/make_af3_json.py"
 
 
+
+#STRUCTURES AND 3DI
+
+#input structures
+if run_struct:
+    struct_root = f"{INPUT_DIR}/structures"
+    if not os.path.isdir(struct_root):
+        raise WorkflowError(f"inputs.structures is true but '{struct_root}' does not exist")
+    #every folder in data/structures is one set of proteins
+    struct_sets = sorted(d for d in os.listdir(struct_root) if os.path.isdir(f"{struct_root}/{d}"))
+    if not struct_sets:
+        raise WorkflowError(f"No folders found in '{struct_root}'")
+
+if run_3di and a3di_config["tool"] != "foldmason":
+    raise WorkflowError(
+        f"structures.alignment_3di.tool '{a3di_config['tool']}' is not supported, use 'foldmason'"
+    )
+
+if run_struct:
+    if not isinstance(hist_threshold, (int, float)) or not 0 <= hist_threshold <= 100:
+        raise WorkflowError("structures.plddt_histogram.threshold must be a number between 0 and 100")
+    if not isinstance(hist_bin_width, (int, float)) or not 0 < hist_bin_width <= 100:
+        raise WorkflowError("structures.plddt_histogram.bin_width must be a number above 0 and at most 100")
+
+if run_variance:
+    if not run_3di:
+        raise WorkflowError("structures.all_vs_all_variance requires structures.alignment_3di to be enabled")
+
+    variance_min_occupancy = variance_config.get("min_occupancy", 0.2)
+    variance_window = variance_config.get("smooth_window", 20)
+    variance_norm = variance_config.get("entropy_norm", "alphabet")
+    if not 0 <= variance_min_occupancy <= 1:
+        raise WorkflowError("structures.all_vs_all_variance.min_occupancy must be between 0 and 1")
+    if not isinstance(variance_window, int) or variance_window < 1:
+        raise WorkflowError("structures.all_vs_all_variance.smooth_window must be a whole number of at least 1")
+    if variance_norm not in ("alphabet", "column"):
+        raise WorkflowError("structures.all_vs_all_variance.entropy_norm must be 'alphabet' or 'column'")
+
+if run_replicates:
+    if not run_3di:
+        raise WorkflowError("structures.replicate_variance requires structures.alignment_3di to be enabled")
+
+    replicate_pattern = replicate_config.get("replicate_pattern", r"_(model|seed|rep)_?\d+$")
+    try:
+        re.compile(replicate_pattern)
+    except re.error as error:
+        raise WorkflowError(
+            f"structures.replicate_variance.replicate_pattern is not a valid regular expression: {error}"
+        )
+    replicate_columns = replicate_config.get("columns", 5)
+    if not isinstance(replicate_columns, int) or replicate_columns < 1:
+        raise WorkflowError("structures.replicate_variance.columns must be a whole number of at least 1")
+
+if run_report:
+    if not (run_aln or run_struct):
+        raise WorkflowError(
+            "report is enabled but there is nothing to report: enable amino_acids.alignment "
+            "and/or inputs.structures"
+        )
+    report_title = report_config.get("title", "Phylogenetic QC report")
+    report_dpi = report_config.get("figure_dpi", 200)
+    if not isinstance(report_dpi, int) or report_dpi < 50:
+        raise WorkflowError("report.figure_dpi must be a whole number of at least 50")
+    report_sets = struct_sets if run_struct else []
+    report_results = []
+    if run_af3:
+        report_results.append(("JSON files to upload to AlphaFold 3", af3_dir))
+    if run_aln:
+        report_results += [
+            ("Amino acid alignment", f"{OUTPUT_DIR}/amino_acids/aligned.fasta"),
+            ("Amino acid alignment statistics", f"{OUTPUT_DIR}/amino_acids/aln_stats.csv"),
+        ]
+    if run_tree:
+        report_results.append(("Amino acid tree", f"{OUTPUT_DIR}/amino_acids/tree/aa_tree.treefile"))
+    for s in report_sets:
+        report_results += [
+            (f"Best structures ({s})", f"{OUTPUT_DIR}/structures/{s}/best_structures"),
+            (f"Best structures average pLDDT ({s})", f"{OUTPUT_DIR}/structures/{s}/best_struct_avg_plddt.txt"),
+        ]
+        if run_3di:
+            report_results.append((f"Best structures alignment ({s})",
+                                   f"{OUTPUT_DIR}/structures/{s}/alignment/{s}_3di_alignment.fasta"))
+        if run_tree_3di:
+            report_results.append((f"Best structures tree ({s})",
+                                   f"{OUTPUT_DIR}/structures/{s}/tree/{s}_3di.treefile"))
+
+if run_tree_3di:
+    if not run_3di:
+        raise WorkflowError("structures.tree_3di requires structures.alignment_3di to be enabled")
+
+    iq3_config = tree3di_config["iqtree"]
+    matrix_dir = f"{INPUT_DIR}/substitution_matrix"
+
+    if iq3_config.get("matrix_file"):
+        matrix_path = f"{matrix_dir}/{iq3_config['matrix_file']}"
+    else:
+        matrix_files = sorted(f for f in glob.glob(f"{matrix_dir}/*") if os.path.isfile(f))
+        if len(matrix_files) != 1:
+            raise WorkflowError(
+                f"Expected one substitution matrix file in '{matrix_dir}', found {len(matrix_files)}: "
+                "set structures.tree_3di.iqtree.matrix_file"
+            )
+        matrix_path = matrix_files[0]
+    if not os.path.isfile(matrix_path):
+        raise WorkflowError(f"Substitution matrix '{matrix_path}' does not exist")
+
+    if matrix_path.lower().endswith((".nex", ".nexus")):
+        with open(matrix_path) as handle:
+            nexus_models = re.findall(r"^\s*model\s+(\S+)\s*=", handle.read(), re.IGNORECASE | re.MULTILINE)
+        matrix_name = iq3_config.get("matrix_name") or (nexus_models[0] if len(nexus_models) == 1 else None)
+        if matrix_name is None or matrix_name not in nexus_models:
+            raise WorkflowError(
+                f"Set structures.tree_3di.iqtree.matrix_name to one of the models in '{matrix_path}': "
+                f"{', '.join(nexus_models) or 'none found'}"
+            )
+        tree3di_mdef = f"-mdef {shlex.quote(matrix_path)}"
+    else:
+        matrix_name = matrix_path
+        tree3di_mdef = ""
+
+    #only the provided 3di matrix is used, with G4
+    tree3di_model = f"{matrix_name}+G4"
+    tree3di_threads = iq3_config.get("threads") or config["global_resources"]["default_threads"]
+
+
+#targets
+if run_struct:
+    for s in struct_sets:
+        all_t += [
+            f"{OUTPUT_DIR}/structures/{s}/best_structures",
+            f"{OUTPUT_DIR}/structures/{s}/best_struct_avg_plddt.txt",
+            f"{OUTPUT_DIR}/structures/{s}/plddt_histogram/{s}_plddt_histogram.pdf",
+            f"{OUTPUT_DIR}/structures/{s}/plddt_histogram/{s}_best_structures.csv",
+        ]
+        if run_3di:
+            all_t += [
+                f"{OUTPUT_DIR}/structures/{s}/best_structures_chainA",
+                f"{OUTPUT_DIR}/structures/{s}/alignment/{s}_3di_alignment.fasta",
+            ]
+        if run_tree_3di:
+            all_t.append(f"{OUTPUT_DIR}/structures/{s}/tree/{s}_3di.treefile")
+        if plot_3di_tree:
+            all_t.append(f"{OUTPUT_DIR}/structures/{s}/tree/{s}_3di_tree.pdf")
+        if plot_tanglegram:
+            all_t.append(f"{OUTPUT_DIR}/structures/{s}/tree/{s}_tanglegram.pdf")
+        if run_variance:
+            all_t += [
+                f"{OUTPUT_DIR}/structures/{s}/all_vs_all_variance/{s}_plddt_entropy.pdf",
+                f"{OUTPUT_DIR}/structures/{s}/all_vs_all_variance/{s}_plddt_entropy.csv",
+            ]
+        if run_replicates:
+            all_t += [
+                f"{OUTPUT_DIR}/structures/{s}/alignment/{s}_replicates_3di.fa",
+                f"{OUTPUT_DIR}/structures/{s}/replicate_variance/{s}_replicate_variance.pdf",
+                f"{OUTPUT_DIR}/structures/{s}/replicate_variance/{s}_replicate_variance.csv",
+            ]
+if run_report:
+    all_t += [
+        f"{OUTPUT_DIR}/report.html",
+        f"{OUTPUT_DIR}/report.pdf",
+    ]
+
+
+#rules
 if run_struct:
     def replicate_files(wildcards):
         files = sorted(glob.glob(f"{INPUT_DIR}/structures/{wildcards.struct_set}/*/*.cif"))
@@ -269,3 +485,380 @@ if run_struct:
             "envs/python.yaml"
         script:
             "scripts/select_best_structures.py"
+    
+    rule plddt_histogram:
+        wildcard_constraints:
+            struct_set="[^/]+"
+        input:
+            plddt=f"{OUTPUT_DIR}/structures/{{struct_set}}/best_struct_avg_plddt.txt",
+            best_dir=f"{OUTPUT_DIR}/structures/{{struct_set}}/best_structures"
+        output:
+            pdf=f"{OUTPUT_DIR}/structures/{{struct_set}}/plddt_histogram/{{struct_set}}_plddt_histogram.pdf",
+            csv=f"{OUTPUT_DIR}/structures/{{struct_set}}/plddt_histogram/{{struct_set}}_best_structures.csv"
+        log:
+            f"{OUTPUT_DIR}/logs/plddt_histogram_{{struct_set}}.log"
+        params:
+            set_dir=lambda wildcards: f"{INPUT_DIR}/structures/{wildcards.struct_set}",
+            threshold=hist_threshold,
+            bin_width=hist_bin_width
+        conda:
+            "envs/plot.yaml"
+        script:
+            "scripts/plddt_histogram.py"
+
+if run_3di:
+    rule extract_chain_a:
+        wildcard_constraints:
+            struct_set="[^/]+"
+        input:
+            f"{OUTPUT_DIR}/structures/{{struct_set}}/best_structures"
+        output:
+            directory(f"{OUTPUT_DIR}/structures/{{struct_set}}/best_structures_chainA")
+        log:
+            f"{OUTPUT_DIR}/logs/extract_chain_a_{{struct_set}}.log"
+        params:
+            set_dir=lambda wildcards: f"{INPUT_DIR}/structures/{wildcards.struct_set}"
+        conda:
+            "envs/python.yaml"
+        script:
+            "scripts/extract_chain_a.py"
+
+    if run_replicates:
+        #chain A of every replicate
+        rule extract_replicates_chain_a:
+            wildcard_constraints:
+                struct_set="[^/]+"
+            input:
+                replicate_files
+            output:
+                directory(f"{OUTPUT_DIR}/structures/{{struct_set}}/replicates_chainA")
+            log:
+                f"{OUTPUT_DIR}/logs/extract_replicates_chain_a_{{struct_set}}.log"
+            conda:
+                "envs/python.yaml"
+            script:
+                "scripts/extract_replicates_chain_a.py"
+
+        #two alignments: the best structures and all replicates
+        rule align_3di:
+            wildcard_constraints:
+                struct_set="[^/]+"
+            input:
+                best=f"{OUTPUT_DIR}/structures/{{struct_set}}/best_structures_chainA",
+                replicates=f"{OUTPUT_DIR}/structures/{{struct_set}}/replicates_chainA"
+            output:
+                fa_3di=f"{OUTPUT_DIR}/structures/{{struct_set}}/alignment/{{struct_set}}_3di.fa",
+                fa_aa=f"{OUTPUT_DIR}/structures/{{struct_set}}/alignment/{{struct_set}}_aa.fa",
+                rep_3di=f"{OUTPUT_DIR}/structures/{{struct_set}}/alignment/{{struct_set}}_replicates_3di.fa",
+                rep_aa=f"{OUTPUT_DIR}/structures/{{struct_set}}/alignment/{{struct_set}}_replicates_aa.fa"
+            log:
+                f"{OUTPUT_DIR}/logs/align_3di_{{struct_set}}.log"
+            params:
+                prefix=lambda wildcards, output: output.fa_aa.removesuffix("_aa.fa"),
+                rep_prefix=lambda wildcards, output: output.rep_aa.removesuffix("_aa.fa"),
+                extra=a3di_config.get("extra_args", "")
+            threads:
+                a3di_threads
+            conda:
+                "envs/foldmason.yaml"
+            shell:
+                """
+                tmp=$(mktemp -d)
+                trap 'rm -rf "$tmp"' EXIT
+                mkdir "$tmp/best" "$tmp/replicates"
+                foldmason easy-msa {input.best:q} {params.prefix:q} "$tmp/best" --threads {threads} {params.extra} > {log:q} 2>&1
+                foldmason easy-msa {input.replicates:q} {params.rep_prefix:q} "$tmp/replicates" --threads {threads} {params.extra} >> {log:q} 2>&1
+                """
+
+    else:
+        rule align_3di:
+            wildcard_constraints:
+                struct_set="[^/]+"
+            input:
+                f"{OUTPUT_DIR}/structures/{{struct_set}}/best_structures_chainA"
+            output:
+                fa_3di=f"{OUTPUT_DIR}/structures/{{struct_set}}/alignment/{{struct_set}}_3di.fa",
+                fa_aa=f"{OUTPUT_DIR}/structures/{{struct_set}}/alignment/{{struct_set}}_aa.fa"
+            log:
+                f"{OUTPUT_DIR}/logs/align_3di_{{struct_set}}.log"
+            params:
+                prefix=lambda wildcards, output: output.fa_aa.removesuffix("_aa.fa"),
+                extra=a3di_config.get("extra_args", "")
+            threads:
+                a3di_threads
+            conda:
+                "envs/foldmason.yaml"
+            shell:
+                """
+                tmp=$(mktemp -d)
+                trap 'rm -rf "$tmp"' EXIT
+                foldmason easy-msa {input:q} {params.prefix:q} "$tmp" --threads {threads} {params.extra} > {log:q} 2>&1
+                """
+
+    if run_names:
+        #accessions in the alignment are replaced by the full names in aa_full_names.txt
+        rule name_3di_alignment:
+            wildcard_constraints:
+                struct_set="[^/]+"
+            input:
+                aln=f"{OUTPUT_DIR}/structures/{{struct_set}}/alignment/{{struct_set}}_3di.fa",
+                names=f"{OUTPUT_DIR}/amino_acids/aa_full_names.txt"
+            output:
+                f"{OUTPUT_DIR}/structures/{{struct_set}}/alignment/{{struct_set}}_3di_alignment.fasta"
+            log:
+                f"{OUTPUT_DIR}/logs/name_3di_alignment_{{struct_set}}.log"
+            conda:
+                "envs/python.yaml"
+            script:
+                "scripts/rename_alignment.py"
+
+    else:
+        #no amino acid input, so there are no full names: the alignment is only copied
+        rule name_3di_alignment:
+            wildcard_constraints:
+                struct_set="[^/]+"
+            input:
+                f"{OUTPUT_DIR}/structures/{{struct_set}}/alignment/{{struct_set}}_3di.fa"
+            output:
+                f"{OUTPUT_DIR}/structures/{{struct_set}}/alignment/{{struct_set}}_3di_alignment.fasta"
+            shell:
+                "cp {input:q} {output:q}"
+
+if run_tree_3di:
+    rule tree_3di:
+        wildcard_constraints:
+            struct_set="[^/]+"
+        input:
+            aln=f"{OUTPUT_DIR}/structures/{{struct_set}}/alignment/{{struct_set}}_3di_alignment.fasta",
+            matrix=matrix_path
+        output:
+            f"{OUTPUT_DIR}/structures/{{struct_set}}/tree/{{struct_set}}_3di.treefile"
+        log:
+            f"{OUTPUT_DIR}/logs/tree_3di_{{struct_set}}.log"
+        params:
+            prefix=lambda wildcards, output: output[0].removesuffix(".treefile"),
+            mdef=tree3di_mdef,
+            model=tree3di_model,
+            seed=iq3_config["seed"],
+            bootstrap=(
+                f"-B {iq3_config['bootstrap']}" if iq3_config["bootstrap"] else ""
+            ),
+            alrt=f"-alrt {iq3_config['alrt']}" if iq3_config["alrt"] else "",
+            extra=iq3_config.get("extra_args", "")
+        threads:
+            tree3di_threads
+        conda:
+            "envs/iqtree3.yaml"
+        shell:
+            "iqtree3 -s {input.aln:q} -st AA {params.mdef} -m {params.model:q} "
+            "{params.bootstrap} {params.alrt} -seed {params.seed} "
+            "-T {threads} --prefix {params.prefix:q} -redo {params.extra} > {log:q} 2>&1"
+
+#tree plotting
+if plot_aa_tree:
+    #only AA tree plotted
+    rule plot_aa_tree:
+        input:
+            trees=[f"{OUTPUT_DIR}/amino_acids/tree/aa_tree.treefile"]
+        output:
+            pdf=f"{OUTPUT_DIR}/amino_acids/tree/aa_tree.pdf"
+        log:
+            f"{OUTPUT_DIR}/logs/plot_aa_tree.log"
+        params:
+            kinds=["aa"]
+        conda:
+            "envs/trees.yaml"
+        script:
+            "scripts/plot_trees.py"
+
+if plot_3di_tree:
+    #only 3di tree plotted
+    rule plot_3di_tree:
+        wildcard_constraints:
+            struct_set="[^/]+"
+        input:
+            trees=[f"{OUTPUT_DIR}/structures/{{struct_set}}/tree/{{struct_set}}_3di.treefile"]
+        output:
+            pdf=f"{OUTPUT_DIR}/structures/{{struct_set}}/tree/{{struct_set}}_3di_tree.pdf"
+        log:
+            f"{OUTPUT_DIR}/logs/plot_3di_tree_{{struct_set}}.log"
+        params:
+            kinds=["3di"]
+        conda:
+            "envs/trees.yaml"
+        script:
+            "scripts/plot_trees.py"
+
+if plot_tanglegram:
+    #both trees are plotted
+    rule plot_tanglegram:
+        wildcard_constraints:
+            struct_set="[^/]+"
+        input:
+            trees=[
+                f"{OUTPUT_DIR}/amino_acids/tree/aa_tree.treefile",
+                f"{OUTPUT_DIR}/structures/{{struct_set}}/tree/{{struct_set}}_3di.treefile",
+            ]
+        output:
+            pdf=f"{OUTPUT_DIR}/structures/{{struct_set}}/tree/{{struct_set}}_tanglegram.pdf"
+        log:
+            f"{OUTPUT_DIR}/logs/plot_tanglegram_{{struct_set}}.log"
+        params:
+            kinds=["aa", "3di"]
+        conda:
+            "envs/trees.yaml"
+        script:
+            "scripts/plot_trees.py"
+
+if run_variance:
+    #average pLDDT (best structures, chain A) and 3di entropy at every position of the 3di alignment
+    rule all_vs_all_variance:
+        wildcard_constraints:
+            struct_set="[^/]+"
+        input:
+            aln=f"{OUTPUT_DIR}/structures/{{struct_set}}/alignment/{{struct_set}}_3di.fa",
+            structures=f"{OUTPUT_DIR}/structures/{{struct_set}}/best_structures_chainA"
+        output:
+            pdf=f"{OUTPUT_DIR}/structures/{{struct_set}}/all_vs_all_variance/{{struct_set}}_plddt_entropy.pdf",
+            csv=f"{OUTPUT_DIR}/structures/{{struct_set}}/all_vs_all_variance/{{struct_set}}_plddt_entropy.csv"
+        log:
+            f"{OUTPUT_DIR}/logs/all_vs_all_variance_{{struct_set}}.log"
+        params:
+            min_occupancy=variance_min_occupancy,
+            smooth_window=variance_window,
+            entropy_norm=variance_norm
+        conda:
+            "envs/plot.yaml"
+        script:
+            "scripts/all_vs_all_variance.py"
+
+if run_replicates:
+    #per protein and position: unique 3di characters and average pLDDT between the replicates
+    rule replicate_variance:
+        wildcard_constraints:
+            struct_set="[^/]+"
+        input:
+            aln=f"{OUTPUT_DIR}/structures/{{struct_set}}/alignment/{{struct_set}}_replicates_3di.fa",
+            structures=f"{OUTPUT_DIR}/structures/{{struct_set}}/replicates_chainA"
+        output:
+            pdf=f"{OUTPUT_DIR}/structures/{{struct_set}}/replicate_variance/{{struct_set}}_replicate_variance.pdf",
+            csv=f"{OUTPUT_DIR}/structures/{{struct_set}}/replicate_variance/{{struct_set}}_replicate_variance.csv"
+        log:
+            f"{OUTPUT_DIR}/logs/replicate_variance_{{struct_set}}.log"
+        params:
+            replicate_pattern=replicate_pattern,
+            columns=replicate_columns
+        conda:
+            "envs/plot.yaml"
+        script:
+            "scripts/replicate_variance.py"
+
+if run_report:
+    rule rulegraph_dot:
+        input:
+            [workflow.snakefile, *workflow.configfiles]  # the graph is made again when they change
+        output:
+            f"{OUTPUT_DIR}/workflow/rulegraph.dot"
+        log:
+            f"{OUTPUT_DIR}/logs/rulegraph_dot.log"
+        params:
+            snakefile=workflow.snakefile,
+            workdir=workflow.workdir_init,
+            configfiles=list(workflow.overwrite_configfiles),
+            hidden=["all", "rulegraph_dot", "rulegraph_pdf"]  # left out of the figure
+        run:
+            command = [sys.executable, "-m", "snakemake", "--rulegraph", "--nolock",
+                       "--snakefile", params.snakefile, "--directory", params.workdir]
+            for configfile in params.configfiles:
+                command += ["--configfile", str(configfile)]
+            result = subprocess.run(command, capture_output=True, text=True)
+            with open(log[0], "w") as log_file:
+                log_file.write(result.stderr)
+            if result.returncode != 0:
+                raise WorkflowError("snakemake --rulegraph failed, see " + log[0])
+            hidden = set()
+            for line in result.stdout.splitlines():
+                match = re.match(r'\s*(\d+)\[label = "([^"]+)"', line)
+                if match and match.group(2) in params.hidden:
+                    hidden.add(match.group(1))
+            kept = []
+            for line in result.stdout.splitlines():
+                match = re.match(r'\s*(\d+)\[', line)
+                edge = re.match(r'\s*(\d+) -> (\d+)', line)
+                if (match and match.group(1) in hidden) or (edge and (edge.group(1) in hidden or edge.group(2) in hidden)):
+                    continue
+                kept.append(line)
+            text = "\n".join(kept) + "\n"
+            text = text.replace("margin=0]", "margin=0, ranksep=0.7, nodesep=0.5]", 1)
+            with open(output[0], "w") as handle:
+                handle.write(text)
+
+    rule rulegraph_pdf:
+        input:
+            f"{OUTPUT_DIR}/workflow/rulegraph.dot"
+        output:
+            f"{OUTPUT_DIR}/workflow/rulegraph.pdf"
+        log:
+            f"{OUTPUT_DIR}/logs/rulegraph_pdf.log"
+        conda:
+            "envs/graphviz.yaml"
+        shell:
+            "dot -Tpdf {input:q} -o {output:q} 2> {log:q}"
+    rule make_report:
+        input:
+            rulegraph_pdf=[f"{OUTPUT_DIR}/workflow/rulegraph.pdf"],
+            result_files=[path for _, path in report_results],
+            aln_stats=[f"{OUTPUT_DIR}/amino_acids/aln_stats.csv"] if run_aln else [],
+            aa_tree_pdfs=[f"{OUTPUT_DIR}/amino_acids/tree/aa_tree.pdf"] if plot_aa_tree else [],
+            tree_3di_pdfs=(
+                [f"{OUTPUT_DIR}/structures/{s}/tree/{s}_3di_tree.pdf" for s in report_sets]
+                if plot_3di_tree else []
+            ),
+            tanglegram_pdfs=(
+                [f"{OUTPUT_DIR}/structures/{s}/tree/{s}_tanglegram.pdf" for s in report_sets]
+                if plot_tanglegram else []
+            ),
+            histogram_pdfs=[f"{OUTPUT_DIR}/structures/{s}/plddt_histogram/{s}_plddt_histogram.pdf" for s in report_sets],
+            histogram_csvs=[f"{OUTPUT_DIR}/structures/{s}/plddt_histogram/{s}_best_structures.csv" for s in report_sets],
+            variance_pdfs=(
+                [f"{OUTPUT_DIR}/structures/{s}/all_vs_all_variance/{s}_plddt_entropy.pdf" for s in report_sets]
+                if run_variance else []
+            ),
+            replicate_pdfs=(
+                [f"{OUTPUT_DIR}/structures/{s}/replicate_variance/{s}_replicate_variance.pdf" for s in report_sets]
+                if run_replicates else []
+            ),
+            replicate_csvs=(
+                [f"{OUTPUT_DIR}/structures/{s}/replicate_variance/{s}_replicate_variance.csv" for s in report_sets]
+                if run_replicates else []
+            )
+        output:
+            html=f"{OUTPUT_DIR}/report.html",
+            pdf=f"{OUTPUT_DIR}/report.pdf",
+        log:
+            f"{OUTPUT_DIR}/logs/make_report.log"
+        params:
+            title=report_title,
+            dpi=report_dpi,
+            sets=report_sets,
+            plddt_threshold=hist_threshold,
+            result_labels=[label for label, _ in report_results],
+            variance=(
+                {"min_occupancy": variance_min_occupancy, "smooth_window": variance_window,
+                 "entropy_norm": variance_norm}
+                if run_variance else {}
+            ),
+            replicates=(
+                {"pattern": replicate_pattern, "columns": replicate_columns}
+                if run_replicates else {}
+            )
+        conda:
+            "envs/report.yaml"
+        script:
+            "scripts/make_report.py"
+
+
+# TARGET RULE
+rule all:
+    default_target: True
+    input: all_t

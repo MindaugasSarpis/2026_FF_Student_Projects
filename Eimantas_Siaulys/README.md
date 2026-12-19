@@ -4,6 +4,8 @@ Semester project for *Best Research and Data Analysis Practices from CERN* (autu
 
 ![Map](results/figures/fig1_map_travel_time.png)
 
+**Video:** [1-minute screen recording of the project](https://drive.google.com/file/d/1vA1ijktMc2F_dAtg1OO4dfJ0aqe-VwmC/view): the code, a full rebuild with the tests, and the results (Google Drive).
+
 ## Question
 
 1. From anywhere in Vilnius, how many minutes does it take by bus and trolleybus to reach the VU Faculty of Physics (Saulėtekio al. 9, III rūmai) for a 9:00 lecture?
@@ -144,4 +146,6 @@ src/commute/         shared code: timetable reading, Connection Scan Algorithm, 
 tests/               pytest: algorithm on a hand-made network, consistency and timetable checks on the real data
 rebuild.py           one command to rebuild everything (rebuild.sh does the same in bash)
 REPORT.md            one-page summary
+SLIDES.md            outline for the presentation
+SLIDES.pptx, .pdf    the presentation slides (PDF for viewing without PowerPoint)
 ```

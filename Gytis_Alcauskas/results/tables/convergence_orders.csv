@@ -1,0 +1,5 @@
+integrator,measured_order,theoretical_order,note
+euler,0.41,1,"saturated: error ~ orbit size, slope not meaningful"
+leapfrog,2,2,
+rk4,4.46,4,
+yoshida4,4,4,

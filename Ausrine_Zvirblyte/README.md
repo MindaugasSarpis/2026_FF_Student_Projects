@@ -49,7 +49,7 @@ Important:
    conda create -n snakemake -c conda-forge -c bioconda snakemake
    conda activate snakemake
    ```
-3. Place input files in `data` as described
+3. Place input files in `data` as described (if running with the provided files unzip structures.zip in `data`)
 4. Open `configs/config.yaml` and configure the pipeline by enabling/disabling rules
 5. Run dry run to check what rules will be run
    ```
@@ -62,7 +62,7 @@ Important:
 
 ## Results:
 
-Everything is written to `results/`. The report lists the most important files in its "Result files" section.
+All results are written to `results/`, however some result files were not uploaded to the repository due to their size. The report lists the most important files in its "Result files" section.
 
 | Main results | File |
 |---|---|

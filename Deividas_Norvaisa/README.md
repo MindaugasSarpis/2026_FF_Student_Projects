@@ -1,6 +1,7 @@
 # Ar premjeras atsako į klausimą? Nusišnekėjimo matavimas JK premjero klausimų valandoje 1979–2016
 
 **Autorius:** Deividas Norvaiša, VU MIF, Duomenų mokslas
+*English version: [README_EN.md](README_EN.md)*
 
 ## 1. Tyrimo klausimas ir santrauka
 

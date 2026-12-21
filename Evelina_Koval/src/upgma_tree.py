@@ -68,11 +68,7 @@ Z = linkage(distances, method="average")
 # 5. Prepare species labels
 # --------------------------------------------------
 
-labels = [
-    name.split(" ", 1)[1].split(" mitochondrion")[0]
-    if " " in name else name
-    for name in df.index
-]
+labels = list(df.index)
 
 
 # --------------------------------------------------

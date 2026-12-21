@@ -28,6 +28,12 @@ The results are compared with established primate systematics to evaluate whethe
 | *Papio hamadryas* | Hamadryas baboon | [NC_001992](https://www.ncbi.nlm.nih.gov/nuccore/NC_001992) |
 | *Lemur catta* | Ring-tailed lemur | [NC_059325](https://www.ncbi.nlm.nih.gov/nuccore/NC_059325) |
 
+### Project Report
+
+The complete project report is available here:
+
+[Download the project report (PDF)](report.pdf)
+
 ---
 
 ## 2. Data
@@ -59,7 +65,7 @@ The project uses the following data-processing steps:
 ## 3. Project Structure
 
 ```text
-primate_DNA_analysis/
+Evelina_Koval/
 │
 ├── data/
 │   ├── raw/
@@ -99,6 +105,7 @@ primate_DNA_analysis/
 │       └── upgma_tree.png
 │
 ├── requirements.txt
+├── report.pdf
 └── README.md
 ```
 
@@ -120,8 +127,8 @@ The project uses Python libraries for:
 ### Step 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
-cd primate_DNA_analysis
+git clone https://github.com/MindaugasSarpis/2026_FF_Student_Projects.git 
+cd 2026_FF_Student_Projects/Evelina_Koval
 ```
 
 ### Step 2. Create and Activate a Virtual Environment
@@ -133,11 +140,18 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
+On macOS / Linux (Terminal):
+
+```terminal
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
 ### Step 3. Install Dependencies
 
 ```bash
 python -m pip install --upgrade pip
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ### Step 4. Combining Sequences 
@@ -269,17 +283,7 @@ The resulting tree provides an estimate of evolutionary relationships based on t
 
 ### 5.4. Biological Interpretation
 
-The calculated genetic distances and the resulting phylogenetic tree are intended to be compared with established primate classification.
-
-Particular attention is given to:
-
-- The relationship between *Pan paniscus* and *Pan troglodytes*.
-- The genetic similarities among humans, chimpanzees, and gorillas.
-- The relationships between orangutans and African great apes.
-- The relationships between Old World monkeys, represented by *Macaca* and *Papio*.
-- The more distant position of *Lemur catta* relative to the other selected primates.
-
-This comparison helps evaluate how well the COX1 sequence-based analysis reflects known evolutionary relationships.
+The UPGMA dendrogram shows that *Pan paniscus* and *Pan troglodytes* form the closest cluster, which is subsequently joined by *Homo sapiens*, followed by *Gorilla gorilla* and *Pongo abelii*. *Macaca mulatta* and *Papio hamadryas* also form a separate cluster, while *Lemur catta* occupies the most distant position in the tree. Overall, the resulting topology broadly agrees with established primate evolutionary relationships, although the analysis is based on a single mitochondrial gene (COX1) and therefore does not necessarily represent the complete evolutionary history of these species.
 
 ---
 

@@ -1,0 +1,4 @@
+tuesday vs monday: 0 trips added (0% start at 22:00 or later), 0 removed
+wednesday vs monday: 0 trips added (0% start at 22:00 or later), 0 removed
+thursday vs monday: 22 trips added (0% start at 22:00 or later), 20 removed
+friday vs monday: 208 trips added (89% start at 22:00 or later), 44 removed

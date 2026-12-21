@@ -15,7 +15,7 @@ Duomenys į repozitoriją **nekeliami**: jie per dideli arba jų licencijos nele
 | Duomenys | Šaltinis | Kaip gaunami |
 |---|---|---|
 | Modelio mokymo duomenys | Hugging Face [`ailsntua/QEvasion`](https://huggingface.co/datasets/ailsntua/QEvasion), licencija CC BY-NC-ND 4.0 | automatiškai, `src/12_apmokyti_modeli.py` |
-| JK premjero klausimų valanda 1979–2016 | Cornell ConvoKit [`parliament-corpus`](https://convokit.cornell.edu/documentation/parliament.html) (Hansard) | automatiškai, `src/33_pmqs.py` (~370 MB į `~/.convokit`) |
+| JK premjero klausimų valanda 1979–2016 | Cornell ConvoKit [`parliament-corpus`](https://convokit.cornell.edu/documentation/parliament.html) (Hansard) | automatiškai, `src/33_pmqs.py` (atsisiunčiamas ~370 MB archyvas, išarchyvuotas užima ~3,1 GB aplanke `~/.convokit`; patikrinkite laisvą vietą diske) |
 | B. Johnsono apklausos (žmonių patikrai) | JK parlamento ir COVID-19 tyrimo viešos stenogramos | automatiškai, `src/01_atsisiusti.py` |
 | Žmonių žymės (107 atsakymai, 7 žymėtojai) | surinkta Google Forms | **įtraukta**: `results/zymes_visu.csv` (žymėtojų vardai pakeisti į Z1–Z6) |
 

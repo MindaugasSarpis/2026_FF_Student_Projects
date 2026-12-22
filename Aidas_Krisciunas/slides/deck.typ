@@ -256,13 +256,12 @@
     (1.25fr, 1fr),
     ("Folder", "Contents"),
     (
-      ("data/", "raw SES extract and the analysis sample"),
+      ("data/", "variable dictionary and generated sample"),
       ("scripts/", "01_prepare to 07_extended"),
       ("results/", "JSON, regression table, figures"),
       ("report/", "Typst source and the PDF"),
       ("slides/", "this deck and its assets"),
       ("typst-packages/", "codly and elembic, pinned"),
-      ("docs/", "the exam brief"),
     ),
     size: 7.6pt,
   )

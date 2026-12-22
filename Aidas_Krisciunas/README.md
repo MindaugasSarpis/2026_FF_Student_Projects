@@ -43,8 +43,7 @@ generated analysis sample under `data/processed`, analysis scripts under
 ├── report/
 │   ├── report.typ               # Typst source
 │   ├── report.pdf               # generated PDF
-│   ├── refs.bib                 # bibliography
-│   └── interpretation-notes.md  # author working notes, not submitted
+│   └── refs.bib                 # bibliography
 ├── slides/
 │   ├── deck.typ                 # presentation source
 │   ├── deck.pdf                 # generated deck
@@ -126,12 +125,6 @@ TYPST_PACKAGE_PATH=typst-packages typst compile --root . slides/deck.typ slides/
 `typst-packages/preview/` holds `codly` 2.0.0 and its dependency `elembic` 1.1.1.
 Without `TYPST_PACKAGE_PATH`, Typst downloads the same versions from Typst
 Universe into its cache.
-
-## Submission
-
-The repository holds the report PDF, the report source, the code and the
-results. The SES extract is course material and is not included (see Data and
-measurement). Zip the repository and send it as the single submission file.
 
 ## Results
 

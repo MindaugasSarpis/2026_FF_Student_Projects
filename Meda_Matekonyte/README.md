@@ -13,44 +13,35 @@ A set of small Python programs that turn five yearly World Happiness Report CSV 
 | `higherorlowergame.py` | A card game: guess whether a country's number is higher or lower than the one on the other card |
 | `2015.csv` ... `2019.csv` | The data (not changed by any program) |
 
-Each program writes its page to the same folder: `happiness_map.html`, `trust_ranking.html`, `countrytwins.html`, `USAranking.html`, `higherorlowergame.html`. You can reopen these any time by double-clicking them. No Python needed after they have been created.
+Each program writes its page to the same folder: `happiness_map.html`, `trust_ranking.html`, `country_twins.html`, `usa_scoreboard.html`, `higher_or_lower.html`. You can reopen these any time by double-clicking them. No Python needed after they have been created.
 
-## Setup (macOS)
+## Setup
 
-You need Python 3.9 or newer. In the VS Code terminal:
+You need Python 3.12 or newer (tested with Python 3.13.5). (and a Python version compatible with the pinned dependencies). From the repository root, create a virtual environment and install the pinned dependencies (macOS/Linux):
 
-```
-python3 -m pip install pandas numpy plotly pycountry
-```
-
-Which program needs what:
-
-| Program | Needs |
-|---|---|
-| `worldMap.py` | pandas, plotly, pycountry |
-| `trust_ranking.py` | pandas |
-| `countrytwins.py` | pandas, numpy |
-| `USAranking.py` | pandas |
-| `higherorlowergame.py` | pandas |
-
-If you see `pip: command not found`, use `python3 -m pip` exactly as above. If you see an "externally-managed-environment" error, make a virtual environment first:
-
-```
+```bash
+cd Meda_Matekonyte
 python3 -m venv .venv
 source .venv/bin/activate
-python3 -m pip install pandas numpy plotly pycountry
+pip install -r requirements.txt
 ```
-
-Then in VS Code press `Cmd+Shift+P`, choose "Python: Select Interpreter" and pick the `.venv` one.
 
 ## Running a program
 
+From the repository root, run the following commands in order. If you have already completed Setup in the same terminal, you are already in the project folder with the environment activated; skip the first three commands and run the Python scripts.
+
+```bash
+cd Meda_Matekonyte
+source .venv/bin/activate
 pip install -r requirements.txt
 python worldMap.py
 python trust_ranking.py
 python countrytwins.py
 python USAranking.py
 python higherorlowergame.py
+```
+
+Each script locates the CSV files relative to its own location. No manual change to `DATA_DIR` is needed. The generated page opens in your browser, or you can open the HTML file directly.
 
 When a program starts it prints a line like `Verified: ... match the CSV files.` and then `Saved: <path>`. If the verification line is replaced by an error, the page is **not** saved. See "How results are checked" below.
 
@@ -90,16 +81,25 @@ When a program starts it prints a line like `Verified: ... match the CSV files.`
 - Your best streak for each category and year is saved in the browser (not in a file).
 - Countries with no value for that category and year are not dealt. Two cards whose numbers look identical to three decimals are never dealt against each other.
 
-
 ## Results
-- USA: 0 wins out of 35 category-year comparisons. Its best finish was 9th in GDP per capita in 2015–2017.
-- Lithuania: Ranked 150th–154th in trust in government in 2015–2018, improving to 120th in 2019.
-- Latvia: Ranked between 88th and 116th in trust in government.
-- Country twins: Lithuania's closest matches include Algeria (75%), Turkey (81%), Jamaica (77%) and Venezuela (85%).
+
+- **USA:** 0 of 35 category-year comparisons won; best finish was 9th in GDP per capita (2015–2017). Its average rank across seven measures changed from 27.6 in 2015 to 33.7 in 2019.
+- **Trust in government:** Lithuania ranked 150th–154th in 2015–2018 and 120th in 2019. Latvia ranked between 88th and 116th. Singapore, Rwanda and Denmark appeared in the top five every year.
+- **Country twins:** Across all years, Lithuania's closest matches on the other continents were Algeria (75% alike), Turkey (81%), Jamaica (77%) and Venezuela (85%).
+
+Read the full [REPORT.pdf](REPORT.pdf) or open the interactive pages:
+
+- [happiness_map.html](happiness_map.html)
+- [trust_ranking.html](trust_ranking.html)
+- [country_twins.html](country_twins.html)
+- [usa_scoreboard.html](usa_scoreboard.html)
+- [higher_or_lower.html](higher_or_lower.html)
 
 ## About the data
 
-- **Source files:** https://www.kaggle.com/datasets/unsdsn/world-happiness?utm_source=chatgpt.com
+The CSV files come from the [World Happiness Report dataset on Kaggle](https://www.kaggle.com/datasets/unsdsn/world-happiness), published by UNSDSN. Kaggle lists the dataset licence as **CC0: Public Domain** ([CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)), which permits redistribution. The underlying data come from the [World Happiness Report](https://www.worldhappiness.report/), based on the Gallup World Poll.
+
+- **Source files:** `2015.csv` to `2019.csv`, one row per country per year (about 155-158 countries each).
 - **The seven measures used:** happiness score, GDP per capita, family / social support, healthy life expectancy, freedom, trust in government, generosity. Standard error, confidence bounds, whiskers and "dystopia residual" are not used.
 - **What the numbers mean:** apart from the happiness score, these values are the Happiness Report's modelled contribution of each factor to a country's happiness score. For example "GDP per capita" = 1.395 for the USA in 2015 is *not* dollars, and "Trust in government" is *not* a survey percentage.
 - **Column names change between years.** The programs treat these as the same measure:
@@ -119,8 +119,8 @@ Every program (except the map) re-reads the CSV files after building its results
 
 | Problem | Fix |
 |---|---|
-| `FileNotFoundError ... 2015.csv` | `DATA_DIR` is wrong. In Terminal, drag the folder in from Finder to see its exact path. |
-| `ModuleNotFoundError: No module named ...` | Install the missing package with `python3 -m pip install <name>` (see Setup). |
+| `FileNotFoundError ... 2015.csv` | Keep `2015.csv` to `2019.csv` next to the Python scripts. The scripts locate the CSV files relative to their own location; no manual path configuration is needed. |
+| `ModuleNotFoundError: No module named ...` | Run `pip install -r requirements.txt` in the active Python environment. |
 | Fonts look plain | The pages load Google Fonts, which needs internet. They fall back to standard fonts when offline; everything still works. |
 | Browser doesn't open | Open the `.html` file from the folder. |
 | `KeyError: No continent set for: [...]` (country twins) | Add the named country to `_CONTINENT_LISTS` in `countrytwins.py`. |

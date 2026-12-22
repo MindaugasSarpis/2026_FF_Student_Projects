@@ -1,0 +1,9 @@
+AAF69255	AAF69255.1|influenzaA|birds_mammals|H9N2
+AAK71687	AAK71687.1|influenzaA|birds_mammals|H1N2
+AAW73083	AAW73083.1|influenzaC|Homo_Sapiens|mammals|HEF
+AFC35428	AFC35428.1|influenzaA|birds_mammals|H17N10
+CAE48276	CAE48276.1|influenzaA|birds_mammals|H7N1
+CAN89842	CAN89842.1|influenzaA|birds_mammals|H3N2
+CEE50066	CEE50066.1|influenzaD|cattle|HEF
+WAQ14085	WAQ14085.1|influenzaB|hummans|HA
+WVI04627	WVI04627.1|influenzaA|birds_mammals|H13

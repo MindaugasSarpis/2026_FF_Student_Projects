@@ -1,9 +1,12 @@
 name: food-claims
 channels:
   - conda-forge
-dependencies:
-  - python=3.12
-  - pandas
-  - matplotlib
-  - requests
-  - scipy
+dependencies:              # exact versions, so the numbers and figures come back byte for byte
+  - python=3.12.16
+  - numpy=2.5.5
+  - pandas=3.1.2
+  - matplotlib=3.11.2
+  - pillow=13.0.0
+  - scipy=1.18.1
+  - requests=2.34.2
+  - pytest=9.2.0

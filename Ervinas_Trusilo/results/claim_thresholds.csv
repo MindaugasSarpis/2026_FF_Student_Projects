@@ -1,6 +1,6 @@
-category,group,n_products,sugar_free_percent,fat_free_percent
-sodas,regular,740,13.4,98.9
-sodas,zero,872,94.8,99.9
-yogurts,regular,622,4.7,24.1
-yogurts,zero,185,9.7,75.7
-yogurts,light,516,1.4,86.8
+category,group,n_products,sugar_free_percent,sugar_free_se,fat_free_percent,fat_free_se
+sodas,regular,740,13.4,1.3,98.9,0.4
+sodas,zero,872,94.8,0.7,99.9,0.1
+yogurts,regular,622,4.7,0.8,24.1,1.7
+yogurts,zero,185,9.7,2.2,75.7,3.2
+yogurts,light,516,1.4,0.5,86.8,1.5

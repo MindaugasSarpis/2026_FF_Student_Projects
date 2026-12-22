@@ -26,6 +26,8 @@ A Snakemake pipeline for primary quality contol and phylogenetic analysis of pro
 Input files go in `data/`. Paths are relative to the repository folder.
 Currently uploaded input sequences are either from NCBI or assembled by me. Uploaded structures were predicted with AlphaFold3.
 
+> **AlphaFold Server output.** The structures in `data/structures.zip` were predicted on AlphaFold Server. They and everything derived from them in this folder (the pLDDT values, the structure alignments and trees in `results/` and `examples/`) are provided under and subject to the AlphaFold Server Output Terms of Use, found at [alphafoldserver.com/output-terms](https://alphafoldserver.com/output-terms): non-commercial use only. The terms are also in the zip, as `terms_of_use.md`.
+
 | What | Where |
 |---|---|
 | Separate `*.fasta` files, one per protein | `data/aa_sep/` |

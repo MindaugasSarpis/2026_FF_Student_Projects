@@ -1,0 +1,69 @@
+{
+  "outcome": "weekly paid hours (B32 / 4.345)",
+  "rif": {
+    "note": "RIF decomposition with a pooled linear projection at each quantile. Density estimated with a spacing estimator. Associational, not causal.",
+    "quantiles": [
+      {
+        "quantile": 0.1,
+        "female_weekly_hours": 20.94,
+        "male_weekly_hours": 22.78,
+        "gap": 1.84,
+        "rif_mean_gap": 2.571,
+        "explained": 8.689,
+        "unexplained": -6.118,
+        "explained_share_of_rif_mean": 3.38,
+        "part_time_contribution": 8.64,
+        "female_density": 0.0079,
+        "male_density": 0.00462,
+        "note": "RIF mean gap can differ from the raw quantile gap at mass points; use with caution."
+      },
+      {
+        "quantile": 0.25,
+        "female_weekly_hours": 38.2,
+        "male_weekly_hours": 42.12,
+        "gap": 3.91,
+        "rif_mean_gap": 0.678,
+        "explained": 2.65,
+        "unexplained": -1.972,
+        "explained_share_of_rif_mean": 3.911,
+        "part_time_contribution": 3.404,
+        "female_density": 0.01402,
+        "male_density": 0.1,
+        "note": "RIF mean gap can differ from the raw quantile gap at mass points; use with caution."
+      }
+    ]
+  },
+  "robustness": {
+    "note": "Mean Oaxaca decomposition under different reference groups, weights and part-time definitions.",
+    "rows": [
+      {
+        "specification": "Pooled reference, weighted",
+        "raw_gap": 2.03,
+        "explained": 2.08,
+        "unexplained": -0.05,
+        "part_time_contribution": 1.93
+      },
+      {
+        "specification": "Male reference, weighted",
+        "raw_gap": 2.03,
+        "explained": 2.15,
+        "unexplained": -0.12,
+        "part_time_contribution": 2.04
+      },
+      {
+        "specification": "Pooled reference, unweighted",
+        "raw_gap": 1.92,
+        "explained": 1.97,
+        "unexplained": -0.05,
+        "part_time_contribution": 1.83
+      },
+      {
+        "specification": "Alternative part-time, weighted",
+        "raw_gap": 2.03,
+        "explained": 2.08,
+        "unexplained": -0.05,
+        "part_time_contribution": 1.93
+      }
+    ]
+  }
+}

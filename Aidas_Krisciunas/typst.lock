@@ -1,0 +1,11 @@
+# Lock for the Typst packages used by slides/deck.typ.
+# The packages are vendored under typst-packages/ and read through
+# TYPST_PACKAGE_PATH. Typst has no lock command of its own.
+#
+# Build:
+#   TYPST_PACKAGE_PATH=typst-packages typst compile --root . slides/deck.typ slides/deck.pdf
+#
+# Hash recipe: sha256 over the sorted lines "<sha256 of file>  <relative path>",
+# one line per file in the package directory.
+codly 2.0.0 sha256:c28a21f11364dd5a2ad5bdaef22028a3792bd3f50efb6c7438dbb3086e09d52a
+elembic 1.1.1 sha256:900e0201ba472659e36f815c8c67ded208553662a3fff48f8a1b92de17fb38e7

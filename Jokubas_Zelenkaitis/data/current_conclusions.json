@@ -1,0 +1,46 @@
+{
+  "as_of": "2026-12-13",
+  "baseline": "Continued expansion is the more plausible near-term baseline than an immediate recession, but downside risks are elevated. This is a qualitative assessment of a limited set of latest releases, not a model-generated probability.",
+  "positive_signals": [
+    "Real GDP grew at a 4.3% annualized rate in 2026 Q3, up from 2.2% in Q2.",
+    "The unemployment rate was 4.0% in November 2026, little changed from October and below 4.5% a year earlier.",
+    "The 10-year minus 2-year Treasury spread was positive at +0.15 percentage points on December 10; the curve was not inverted.",
+    "Nominal retail sales rose 0.2% month-on-month and 6.8% year-on-year in October 2026."
+  ],
+  "warning_signals": [
+    "Headline CPI inflation was 3.7% year-on-year in November; core CPI was 2.9%.",
+    "The Federal Reserve raised the federal funds target range to 4.00%\u20134.25% on December 9, citing elevated inflation.",
+    "Nonfarm payroll employment fell by 6,000 in November and was described as essentially unchanged.",
+    "The positive 10-year/2-year spread was narrow (+0.15 percentage points), leaving little cushion against renewed flattening."
+  ],
+  "predictions": [
+    {
+      "scenario": "Baseline",
+      "assessment": "Growth continues into early 2027, but likely with volatility and slower momentum than the strongest Q3 figure.",
+      "confidence": "Low to moderate",
+      "basis": "Strong Q3 GDP and positive yield spread, alongside stable unemployment and retail sales."
+    },
+    {
+      "scenario": "Downside",
+      "assessment": "A sharper slowdown becomes more plausible if job losses broaden, inflation stays sticky and the yield curve flattens or inverts.",
+      "confidence": "Conditional risk scenario",
+      "basis": "November payroll softness, 3.7% CPI inflation and recent Fed tightening."
+    },
+    {
+      "scenario": "Upside",
+      "assessment": "Resilient consumption, investment and productivity could sustain expansion while inflation gradually eases.",
+      "confidence": "Conditional upside scenario",
+      "basis": "BEA reported Q3 investment and consumer spending contributed to GDP growth; Fed described activity as expanding at a strong pace."
+    }
+  ],
+  "model_warning": "The trained logistic model uses quarterly data ending 2009 Q3. Its holdout test is 1999 Q1\u20132007 Q4. It has not been trained or validated on 2026 data, so it must not be used to publish a current numeric recession probability.",
+  "sources": {
+    "bea": "https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026/",
+    "bls_jobs": "https://www.bls.gov/news.release/empsit.nr0.htm",
+    "bls_cpi": "https://www.bls.gov/news.release/pdf/cpi.pdf",
+    "fed_h15": "https://www.federalreserve.gov/releases/H15/",
+    "fed_fomc": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+    "census_retail": "https://www.census.gov/retail/sales.html",
+    "fred": "https://fred.stlouisfed.org/"
+  }
+}

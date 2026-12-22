@@ -1,0 +1,30 @@
+{
+  "description": "mean delay [s] against minutes since the trip started",
+  "bins_used": 12,
+  "line": "delay = a + b * minutes",
+  "a_s": 12.62,
+  "sigma_a_s": 0.21,
+  "b_s_per_min": 4.546,
+  "sigma_b_s_per_min": 0.016,
+  "chi2": 5350.87,
+  "ndf": 10,
+  "chi2_per_ndf": 535.09,
+  "cubic": {
+    "model": "delay = p0 + p1*m + p2*m**2 + p3*m**3",
+    "params": [
+      13.9,
+      5.423,
+      -0.141,
+      0.003056
+    ],
+    "errors": [
+      0.37,
+      0.096,
+      0.0053,
+      7.7e-05
+    ],
+    "chi2": 112.69,
+    "ndf": 8,
+    "chi2_per_ndf": 14.09
+  }
+}

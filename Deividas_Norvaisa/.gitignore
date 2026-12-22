@@ -1,0 +1,23 @@
+# duomenys ir modeliai (licencijos, dydis) - gaunami skriptais, zr. README
+data/
+models/
+*.parquet
+*.npy
+# zymetoju vardai ir formu atsakymai (anonimizuota versija results/zymes_visu.csv keliama)
+results/zymes_visu_vardai.csv
+results/formos/
+# pilni tekstai is saltiniu, kuriu negalima platinti
+results/profiliai/*_atsakymai.csv
+!results/profiliai/Johnson_atsakymai.csv
+# python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+# latex laikini failai
+pristatymas/*.aux
+pristatymas/*.log
+pristatymas/*.nav
+pristatymas/*.out
+pristatymas/*.snm
+pristatymas/*.toc

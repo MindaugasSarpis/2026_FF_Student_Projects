@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planet Sim</title>
+<meta name="claude:search" content="An interactive gravity simulation of the Solar System that starts from NASA/JPL data and runs live in the browser. Visitors play, speed up and zoom the orbits, swap the numerical integrator, change the time step or Jupiter's mass, and watch energy conservation hold or fail. Below the dark sky view, charts and tables show the Python analysis: integrator accuracy, Kepler's third law measured from the simulation, and validation against the source data. An orrery and N-body simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1>Planet Sim</h1>
+        <p>The Solar System, integrated live from NASA/JPL starting positions.</p>
+      </div>
+      <div class="stamp" aria-live="polite">
+        <div class="date mono" id="date">-</div>
+        <div class="sub" id="elapsed">-</div>
+      </div>
+    </div>
+
+    <div class="desk">
+      <div class="sky" id="sky">
+        <canvas id="canvas" aria-label="Top-down view of the Sun and eight planets moving on their orbits"></canvas>
+        <div class="zoom">
+          <button id="zin" title="Inner planets">Inner</button>
+          <button id="zout" title="Whole system">Outer</button>
+          <button id="zplus" aria-label="Zoom in">+</button>
+          <button id="zminus" aria-label="Zoom out">−</button>
+        </div>
+        <div class="scale"><i id="scalebar"></i><span id="scaletext">1 AU</span></div>
+        <div class="alert" id="alert" role="alert">
+          <p><b>The simulation broke down.</b> A planet came too close to the Sun and was flung out: the step was too big for this method.</p>
+          <button class="primary" id="alertreset">Reset to today</button>
+        </div>
+      </div>
+
+      <aside class="panel" aria-label="Simulation controls">
+        <div class="row">
+          <button class="primary" id="play">Pause</button>
+          <button id="today">Today</button>
+          <button id="reset" title="Back to the data epoch">Epoch</button>
+        </div>
+        <div class="ctl">
+          <label for="speed">Speed <output id="speedout">30 days/s</output></label>
+          <input type="range" id="speed" min="0" max="100" value="42">
+        </div>
+        <div class="ctl">
+          <div class="lab">Integrator</div>
+          <div class="seg" id="method" role="group" aria-label="Integrator">
+            <button data-v="yoshida4" aria-pressed="true">Yoshida 4</button>
+            <button data-v="rk4" aria-pressed="false">RK4</button>
+            <button data-v="leapfrog" aria-pressed="false">Leapfrog</button>
+            <button data-v="euler" aria-pressed="false">Euler</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <div class="lab">Time step <output id="dtout">0.5 days</output></div>
+          <div class="seg" id="dt" role="group" aria-label="Time step in days">
+            <button data-v="0.25" aria-pressed="false">¼</button>
+            <button data-v="0.5" aria-pressed="true">½</button>
+            <button data-v="1" aria-pressed="false">1</button>
+            <button data-v="2" aria-pressed="false">2</button>
+            <button data-v="4" aria-pressed="false">4</button>
+            <button data-v="8" aria-pressed="false">8</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label for="jup">Jupiter's mass <output id="jupout">1× (real)</output></label>
+          <input type="range" id="jup" min="0" max="40" value="1" step="1">
+        </div>
+        <label class="check"><input type="checkbox" id="trails" checked> Show trails</label>
+        <dl class="meter">
+          <dt>Energy drift since last change</dt><dd class="e" id="energy">0</dd>
+          <dt>Force calculations per day</dt><dd id="cost">6</dd>
+          <dt>Steps taken</dt><dd id="steps">0</dd>
+        </dl>
+        <p class="hint">Try Euler with an 8-day step and watch Mercury, or make Jupiter 40 times heavier.</p>
+      </aside>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="integrators">
+  <div class="wrap">
+    <h2 id="int-title">Which integrator?</h2>
+    <p class="lede" id="int-lede"></p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Energy error over a century</h3>
+        <p class="note" id="energy-note"></p>
+        <div class="fig"><svg id="chart-energy" role="img" aria-label="Relative energy error over time for each integrator"></svg></div>
+      </div>
+      <div class="card">
+        <h3>Error after one year vs time step</h3>
+        <p class="note">Slope on this log-log plot = order of accuracy.</p>
+        <div class="fig"><svg id="chart-conv" role="img" aria-label="Position error against time step for each integrator"></svg></div>
+      </div>
+    </div>
+    <div class="card tablecard scroll"><table id="table-int"></table></div>
+  </div>
+</section>
+
+<section class="band" id="kepler">
+  <div class="wrap">
+    <h2 id="kep-title">Kepler's third law, measured</h2>
+    <p class="lede" id="kep-lede"></p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Period against orbit size</h3>
+        <p class="note">Both axes logarithmic: a straight line of slope 1.5 is Kepler's law.</p>
+        <div class="fig"><svg id="chart-kepler" role="img" aria-label="Orbital period against semi-major axis for the eight planets"></svg></div>
+      </div>
+      <div class="card scroll"><h3>Orbital periods</h3><p class="note">Simulated vs the NASA planetary fact sheets.</p><table id="table-kep"></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="validation">
+  <div class="wrap">
+    <h2 id="val-title">Checked against the data</h2>
+    <p class="lede" id="val-lede"></p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Direction error, as seen from the Sun</h3>
+        <p class="note">60″ = 1 arcminute, about 1/30 of the full Moon's width.</p>
+        <div class="fig"><svg id="chart-val" role="img" aria-label="Angular difference between simulated and reference positions over 50 years"></svg></div>
+      </div>
+      <div class="card scroll"><h3>Error at checkpoints</h3><p class="note" id="val-note"></p><table id="table-val"></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="method-sec">
+  <div class="wrap">
+    <h2>One command rebuilds every number on this page</h2>
+    <p class="lede">A Python pipeline does the science; this page only displays its output and replays the same physics live. Each numbered step is a short Python script that reads the previous step's files, so any step can be re-run and checked on its own.</p>
+    <ol class="flow">
+      <li><b>1 · Get data</b><span>State vectors from JPL Horizons, saved with the request URL.</span><br><code>data/</code></li>
+      <li><b>2 · Simulate</b><span id="flow-sim">Integrate 200 years.</span><br><code>results/simulation/</code></li>
+      <li><b>3 · Analyse</b><span>Conservation, convergence, Kepler fit, validation.</span><br><code>results/tables/</code></li>
+      <li><b>4 · Figures</b><span>Report figures for the write-up.</span><br><code>results/figures/</code></li>
+      <li><b>5 · Website data</b><span>Numbers for this page.</span><br><code>website/</code></li>
+    </ol>
+    <div class="grid2">
+      <dl class="facts" id="facts"></dl>
+      <div>
+        <div class="codehead"><h3>Run it yourself</h3><button id="copy">Copy</button></div>
+<pre id="cmd">python run_all.py</pre>
+        <p class="muted">The only command. The first time it installs its own private Python with the exact package versions (about a minute). Then it runs steps 1-5 and 31 automatic checks. On GitHub: Actions tab, then <i>Run workflow</i>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>Data: NASA/JPL Horizons system (DE441 ephemeris); E. M. Standish, "Keplerian Elements for Approximate Positions of the Major Planets", JPL Solar System Dynamics; masses from the JPL DE405 system mass ratios; periods from the NASA Planetary Fact Sheets. Planet sizes on the sky view are not to scale.</p>
+  </div>
+</footer>
+
+<script src="simulation_data.js"></script>
+<script src="physics.js"></script>
+<script src="results_charts.js"></script>
+<script src="simulator.js"></script>
+</body>
+</html>

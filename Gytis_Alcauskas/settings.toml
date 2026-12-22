@@ -1,0 +1,22 @@
+[data]
+source = "elements"       # "elements" (offline, included) or "horizons" (NASA, needs internet)
+epoch = "2026-01-01"
+bodies = ["Sun", "Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"]
+
+[simulation]
+integrator = "yoshida4"   # "euler", "leapfrog", "rk4" or "yoshida4"
+dt_days = 0.5
+years = 200
+sample_days = 10
+
+[validation]
+years = 50
+step_days = 30
+
+[experiments]
+integrators = ["euler", "leapfrog", "rk4", "yoshida4"]
+conservation_years = 100
+conservation_dt_days = 2.0
+convergence_years = 1
+convergence_dts = [0.25, 0.5, 1.0, 2.0, 4.0]
+longterm_years = 100

@@ -1,0 +1,77 @@
+{
+  "settings_hash": "e041685d4830",
+  "settings": {
+    "data": {
+      "source": "elements",
+      "epoch": "2026-01-01",
+      "bodies": [
+        "Sun",
+        "Mercury",
+        "Venus",
+        "Earth",
+        "Mars",
+        "Jupiter",
+        "Saturn",
+        "Uranus",
+        "Neptune"
+      ]
+    },
+    "simulation": {
+      "integrator": "yoshida4",
+      "dt_days": 0.5,
+      "years": 200,
+      "sample_days": 10
+    },
+    "validation": {
+      "years": 50,
+      "step_days": 30
+    },
+    "experiments": {
+      "integrators": [
+        "euler",
+        "leapfrog",
+        "rk4",
+        "yoshida4"
+      ],
+      "conservation_years": 100,
+      "conservation_dt_days": 2.0,
+      "convergence_years": 1,
+      "convergence_dts": [
+        0.25,
+        0.5,
+        1.0,
+        2.0,
+        4.0
+      ],
+      "longterm_years": 100
+    }
+  },
+  "planetsim_version": "0.2.0",
+  "python": "3.14.10",
+  "numpy": "2.5.3",
+  "matplotlib": "3.11.2",
+  "computer": "Windows-11-10.0.26300-SP0",
+  "git_commit": null,
+  "steps": {
+    "step1_get_data": {
+      "finished_utc": "2026-12-13T09:33:25+00:00",
+      "seconds": 0.23
+    },
+    "step2_simulate": {
+      "finished_utc": "2026-12-13T09:33:34+00:00",
+      "seconds": 9.42
+    },
+    "step3_analyse": {
+      "finished_utc": "2026-12-13T09:34:41+00:00",
+      "seconds": 66.72
+    },
+    "step4_make_figures": {
+      "finished_utc": "2026-12-13T09:34:42+00:00",
+      "seconds": 1.66
+    },
+    "step5_build_website_data": {
+      "finished_utc": "2026-12-13T09:34:43+00:00",
+      "seconds": 0.09
+    }
+  }
+}

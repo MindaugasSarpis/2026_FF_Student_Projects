@@ -15,6 +15,8 @@ Specifically, the project explores:
 
 The project brings together Aviation Safety Network (ASN) incident records, airport coordinates, geocoded event locations, daily weather data, and exposure durations across grid cells.
 
+> **Toy data (22 December 2026).** The incident records in this folder are toy data: `Scripts_and_Notebooks/events_geocoded.csv`, `data/events_with_weather.csv`, `data/risk_app_output/crashes_geo.json` and the records inside the four globes in `figures/` and inside `data/risk_app_output/flight_risk_explorer.html`. The Aviation Safety Network's records are © Flight Safety Foundation and are not republished here. The toy files keep the columns, the row counts and the number of events in each weather category; operators, aircraft types, registrations, dates, places and weather values are made up (`make_toy_data.py`). The figures and numbers in this README and in `report.md` come from the real ASN records: run `fetch_asn.py` and the steps below to rebuild the files from them.
+
 ### Included vs. Missing / Excluded Files
 - **Aviation Safety Network Incidents (`data/ASN_data_1990-2020.csv` & `data/asn_html_1990_2020/`):** Covers 1990–2020 (`9,137` rows in `ASN_data_1990-2020.csv`), including accident date, aircraft type, registration, operator, fatalities (`fat.` / `fat_num`), location, and year.
 - **Airport Reference Data (`data/airports.csv`):** Global airport reference table (`86,402` rows) with airport identifiers, names, types, and coordinates (`latitude_deg`, `longitude_deg`).

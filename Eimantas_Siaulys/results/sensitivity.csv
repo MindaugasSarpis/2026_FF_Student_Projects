@@ -1,0 +1,10 @@
+variant,group,median_city_stop_min,city_stops_within_30_pct,Saulėtekio al. 4,Saulėtekio al. 33–39,Olandų g. 51,Didlaukio g. 59 (Baltupiai),M. K. Čiurlionio g. 1
+baseline,as in config,50.9,12.4,7.7,14.4,40.5,41.3,45.8
+walk 4.0 km/h (baseline 4.5),walking speed,51.1,12.0,8.7,16.2,40.9,42.5,46.2
+walk 5.0 km/h (baseline 4.5),walking speed,47.7,15.7,6.9,13.0,30.1,38.4,41.5
+change time 0 min (baseline 1),minimum change time,50.4,12.4,7.7,14.4,40.5,41.3,45.6
+change time 3 min (baseline 1),minimum change time,50.9,11.3,7.7,14.4,40.5,41.3,45.8
+faculty entrance 50 m west,faculty position,50.9,12.4,7.5,15.3,40.5,41.3,45.8
+faculty entrance 50 m east,faculty position,49.0,13.8,8.0,13.5,30.5,41.3,41.8
+walk to stop up to 500 m (baseline 800),longest walk to a stop,50.9,12.4,7.7,14.4,40.5,47.0,45.8
+walk to stop up to 1000 m (baseline 800),longest walk to a stop,50.9,12.4,7.7,14.4,40.5,41.3,45.8

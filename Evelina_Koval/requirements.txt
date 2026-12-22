@@ -1,0 +1,6 @@
+biopython
+pandas
+matplotlib
+seaborn
+numpy
+scipy

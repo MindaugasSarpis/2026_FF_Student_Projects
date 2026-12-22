@@ -1,0 +1,25 @@
+,"pygmy chimpanzee
+Pan paniscus","chimpanzee
+Pan troglodytes","human
+Homo sapiens","western gorilla
+Gorilla gorilla","sumatran orangutan
+Pongo abelii","hamadryas baboon
+Papio hamadryas","rhesus monkey
+Macaca mulatta","ring-tailed lemur
+Lemur catta"
+"pygmy chimpanzee
+Pan paniscus",0,1542,1542,1542,1542,1542,1542,1542
+"chimpanzee
+Pan troglodytes",1542,0,1542,1542,1542,1542,1542,1542
+"human
+Homo sapiens",1542,1542,0,1542,1542,1542,1542,1542
+"western gorilla
+Gorilla gorilla",1542,1542,1542,0,1551,1542,1551,1542
+"sumatran orangutan
+Pongo abelii",1542,1542,1542,1551,0,1542,1551,1542
+"hamadryas baboon
+Papio hamadryas",1542,1542,1542,1542,1542,0,1542,1542
+"rhesus monkey
+Macaca mulatta",1542,1542,1542,1551,1551,1542,0,1542
+"ring-tailed lemur
+Lemur catta",1542,1542,1542,1542,1542,1542,1542,0

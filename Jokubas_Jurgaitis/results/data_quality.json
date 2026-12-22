@@ -1,0 +1,18 @@
+{
+  "raw_files": 201,
+  "rows_in_snapshots": 4740558,
+  "unique_readings": 4544792,
+  "removed": {
+    "position outside Vilnius": 3548,
+    "speed above 100 km/h": 0,
+    "reading older than 300 s when downloaded": 105,
+    "reading time in the future": 3
+  },
+  "delays_blanked_exactly_zero": 1063119,
+  "delays_blanked_outside_window": 70400,
+  "clean_readings": 4541136,
+  "readings_in_service": 3916450,
+  "vehicles": 737,
+  "first_reading": "2026-12-06 21:24:55+02:00",
+  "last_reading": "2026-12-15 00:53:31+02:00"
+}

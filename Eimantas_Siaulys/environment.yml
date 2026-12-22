@@ -1,0 +1,9 @@
+# Exact versions the results were produced and tested with.
+name: vilnius-commute
+channels:
+  - conda-forge
+dependencies:
+  - python=3.13
+  - pip
+  - pip:
+      - -r requirements.txt

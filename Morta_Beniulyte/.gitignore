@@ -1,0 +1,7 @@
+# Made by the operating system
+.DS_Store
+.ipynb_checkpoints/
+
+#
+scripts/__pycache__/
+

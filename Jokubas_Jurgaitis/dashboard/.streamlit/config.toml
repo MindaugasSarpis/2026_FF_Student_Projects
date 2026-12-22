@@ -1,0 +1,4 @@
+# Streamlit settings for the dashboard. Placed next to app.py so it applies both
+# locally and on Streamlit Community Cloud (per-app settings).
+[theme]
+base = "light"   # always light: some chart elements are dark and hard to see on a dark background

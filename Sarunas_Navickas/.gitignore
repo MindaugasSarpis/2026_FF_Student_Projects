@@ -1,0 +1,17 @@
+# downloaded data (recreated by src/data_download_script.py)
+data/
+
+# Python / Jupyter junk
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+
+# virtual environments
+.venv/
+venv/
+
+# for personal testing
+Testing/

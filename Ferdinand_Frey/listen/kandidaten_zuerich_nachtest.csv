@@ -1,0 +1,13 @@
+﻿nr;strecke;seite;start;ziel
+216;Zürich - Brüssel;db;Zürich HB;Bruxelles Midi
+216;Zürich - Brüssel;sbb;Zürich HB;Bruxelles-Midi
+216;Zürich - Brüssel;sncb;Zürich Hb (Ch);Bruxelles-Midi (Be)
+217;Brüssel - Zürich;db;Bruxelles Midi;Zürich HB
+217;Brüssel - Zürich;sbb;Bruxelles-Midi;Zürich HB
+217;Brüssel - Zürich;sncb;Bruxelles-Midi (Be);Zürich Hb (Ch)
+238;Amsterdam - Zürich;db;Amsterdam Centraal;Zürich HB
+238;Amsterdam - Zürich;sbb;Amsterdam Centraal;Zürich HB
+238;Amsterdam - Zürich;ns;Amsterdam Central;Zürich Hb
+239;Zürich - Amsterdam;db;Zürich HB;Amsterdam Centraal
+239;Zürich - Amsterdam;sbb;Zürich HB;Amsterdam Centraal
+239;Zürich - Amsterdam;ns;Zürich Hb;Amsterdam Central

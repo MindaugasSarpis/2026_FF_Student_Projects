@@ -35,8 +35,10 @@ for _strom in (sys.stdout, sys.stderr):
         pass
 
 # Jede Seite hat ein Skript skripte/<kürzel>.py; das Kürzel steht in der Spalte "seite" der Streckenliste
-# Diese Seiten laufen ganz ohne Fenster; db, oebb, sbb und eurostar öffnen eines außerhalb des Bildschirms
-HEADLESS = {"ltg", "elron", "vivi", "koleo", "trenitalia", "pkp", "mav", "cd", "sncb", "ouigo"}
+# Diese Seiten laufen ganz ohne Fenster; db, oebb, sbb, eurostar und zssk öffnen eines außerhalb des Bildschirms
+# (predaj.zssk.sk beendet die Verbindung, wenn sich Chrome als „HeadlessChrome“ meldet)
+HEADLESS = {"ltg", "elron","trenitalia", "pkp", "mav", "cd", "sncb", "ouigo", "dsb",
+            "sj", "cfl", "renfe", "cp", "vr", "irishrail"}
 PARALLEL = 3  # so viele Seiten (Browser) gleichzeitig
 # Pause zwischen zwei Abfragen derselben Seite in Sekunden (von, bis; zufällig dazwischen).
 # bahn.de sperrt sonst nach etwa 10 Abfragen kurz hintereinander
@@ -56,8 +58,10 @@ NACH_HINTEN_AB = 2
 # Sperre steht deshalb in logs/sperren.json. Ausgelassene Abfragen werden mit Status "ausgelassen" protokolliert.
 # Gilt nur, wenn das Skript „SPERRE DER ADRESSE“ meldet (cd.cz: keine Antwort mehr; oebb.at seit 27.10.2026 abends:
 # Fenster „Forbidden“ bei jeder Suche). Gewöhnliche Sperren (z. B. ÖBB-Sicherheitsprüfung) lösen das nicht aus.
-SPERRE_AUSSETZEN = {"cd": 6 * 3600, "oebb": 6 * 3600}
+# vr.fi lehnt seit 26.11.2026 jede Suche des automatischen Browsers ab („AUTOMATIK GESPERRT“): höchstens ein Versuch am Tag
+SPERRE_AUSSETZEN = {"cd": 6 * 3600, "oebb": 6 * 3600, "vr": 20 * 3600}
 ADRESSE_GESPERRT = "Adresse gesperrt"
+AUTOMATIK_GESPERRT = "Seite lehnt automatische Abfragen ab (403)"
 HINWEISE = {}  # (nr, seite) -> Hinweis der letzten Abfrage in diesem Lauf
 SPERREN = LOGS / "sperren.json"
 NACH_HINTEN_RUNDEN = 3  # so oft darf eine Seite höchstens ans Ende geschoben werden
@@ -119,6 +123,13 @@ takt_weg = [r for r in routes if r["nr"] not in filters and r["nr"] not in woech
             and not faellig(r["nr"], takt_plan)]
 routes = [r for r in routes if r not in takt_weg]
 
+# Seiten, die nur noch skripte/oebb_von_hand.py abfragt: oebb.py lieferte vom 01. bis 09.12.2026 bei rund 120 Abfragen
+# am Tag nur etwa 5 Preise (Ergebnisseite bleibt leer) und kostete Stunden. Die Zeilen bleiben in strecken.csv, weil
+# oebb_von_hand.py sie liest. Ausdrücklich verlangt (z. B. „alle_strecken.py <datum> 08:00 oebb“) läuft oebb.py weiter.
+NUR_VON_HAND = {"oebb"}
+von_hand_weg = [r for r in routes if r["seite"] in NUR_VON_HAND and r["seite"] not in filters and r["nr"] not in filters]
+routes = [r for r in routes if r not in von_hand_weg]
+
 # Nachholen: was heute für diesen Reisetag schon erledigt wurde, nicht noch einmal abfragen (z. B. nach einem Abbruch)
 schon_erledigt = []
 if nachholen and os.path.exists(ABFRAGEN_LOG):
@@ -158,6 +169,8 @@ if woche_weg:
     say(f"  {len(woche_weg)} Abfragen ausgelassen: Strecken mit immer gleichen Preisen laufen nur montags")
 if takt_weg:
     say(f"  {len(takt_weg)} Abfragen ausgelassen: wenig angesehene Strecken sind heute nicht dran (listen/takt.csv)")
+if von_hand_weg:
+    say(f"  {len(von_hand_weg)} ÖBB-Abfragen ausgelassen: ÖBB kommt nach dem Tageslauf aus skripte/oebb_von_hand.py")
 if schon_erledigt:
     say(f"  {len(schon_erledigt)} Abfragen heute schon erledigt, werden nicht wiederholt")
 say()
@@ -199,6 +212,8 @@ def run_one(r):
         return "nicht gespeichert", count, m.group(1), p.stdout
     if "SPERRE DER ADRESSE" in p.stdout:
         return "blockiert", count, ADRESSE_GESPERRT, p.stdout
+    if "AUTOMATIK GESPERRT" in p.stdout:
+        return "blockiert", count, AUTOMATIK_GESPERRT, p.stdout
     if "BLOCKIERT" in p.stdout:
         return "blockiert", count, "Suche von der Seite abgelehnt", p.stdout
     if count == "0":
@@ -287,7 +302,7 @@ def run_site(site_routes, log, f, label=""):
             HINWEISE[(r["nr"], seite)] = "kein Internet"
         rest = site_routes[i + 1:]
         if (status == "blockiert" and seite in SPERRE_AUSSETZEN
-                and HINWEISE.get((r["nr"], seite)) == ADRESSE_GESPERRT):
+                and HINWEISE.get((r["nr"], seite)) in (ADRESSE_GESPERRT, AUTOMATIK_GESPERRT)):
             # keine Pause nötig: die übrigen Abfragen der Seite werden ab jetzt ausgelassen
             sperre_merken(seite)
             continue

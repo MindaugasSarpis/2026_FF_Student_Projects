@@ -1,0 +1,49 @@
+nr;strecke;seite;start;ziel
+252;Ljubljana - Wien;db;Ljubljana;Wien Hbf
+252;Ljubljana - Wien;oebb;Ljubljana;Wien Hbf
+252;Ljubljana - Wien;cd;Ljubljana;Wien Hbf
+252;Ljubljana - Wien;omio;Ljubljana;Vienna
+253;Wien - Ljubljana;db;Wien Hbf;Ljubljana
+253;Wien - Ljubljana;oebb;Wien Hbf;Ljubljana
+253;Wien - Ljubljana;cd;Wien Hbf;Ljubljana
+253;Wien - Ljubljana;omio;Vienna;Ljubljana
+254;Ljubljana - München;db;Ljubljana;München Hbf
+254;Ljubljana - München;oebb;Ljubljana;München Hbf
+254;Ljubljana - München;omio;Ljubljana;Munich
+255;München - Ljubljana;db;München Hbf;Ljubljana
+255;München - Ljubljana;oebb;München Hbf;Ljubljana
+255;München - Ljubljana;omio;Munich;Ljubljana
+256;Ljubljana - Zagreb;db;Ljubljana;Zagreb Glavni kolodvor
+256;Ljubljana - Zagreb;oebb;Ljubljana;Zagreb Glavni kolodvor
+256;Ljubljana - Zagreb;mav;Ljubljana;Zagreb
+256;Ljubljana - Zagreb;omio;Ljubljana;Zagreb
+257;Zagreb - Ljubljana;db;Zagreb Glavni kolodvor;Ljubljana
+257;Zagreb - Ljubljana;oebb;Zagreb Glavni kolodvor;Ljubljana
+257;Zagreb - Ljubljana;mav;Zagreb;Ljubljana
+257;Zagreb - Ljubljana;omio;Zagreb;Ljubljana
+258;Ljubljana - Villach;db;Ljubljana;Villach Hbf
+258;Ljubljana - Villach;oebb;Ljubljana;Villach Hbf
+258;Ljubljana - Villach;omio;Ljubljana;Villach
+259;Ljubljana - Salzburg;db;Ljubljana;Salzburg Hbf
+259;Ljubljana - Salzburg;oebb;Ljubljana;Salzburg Hbf
+259;Ljubljana - Salzburg;omio;Ljubljana;Salzburg
+260;Ljubljana - Triest;db;Ljubljana;Trieste Centrale
+260;Ljubljana - Triest;trenitalia;Ljubljana;Trieste Centrale
+260;Ljubljana - Triest;omio;Ljubljana;Trieste
+261;Ljubljana - Venedig;db;Ljubljana;Venezia Santa Lucia
+261;Ljubljana - Venedig;trenitalia;Ljubljana;Venezia S. Lucia
+261;Ljubljana - Venedig;omio;Ljubljana;Venice
+262;Ljubljana - Budapest;db;Ljubljana;Budapest-Keleti
+262;Ljubljana - Budapest;oebb;Ljubljana;Budapest-Keleti
+262;Ljubljana - Budapest;mav;Ljubljana;Budapest
+262;Ljubljana - Budapest;cd;Ljubljana;Budapest
+263;Budapest - Ljubljana;db;Budapest-Keleti;Ljubljana
+263;Budapest - Ljubljana;oebb;Budapest-Keleti;Ljubljana
+263;Budapest - Ljubljana;mav;Budapest;Ljubljana
+263;Budapest - Ljubljana;cd;Budapest;Ljubljana
+264;Zürich - Ljubljana;db;Zürich HB;Ljubljana
+264;Zürich - Ljubljana;oebb;Zürich HB;Ljubljana
+264;Zürich - Ljubljana;sbb;Zürich HB;Ljubljana
+265;Prag - Ljubljana;db;Praha hl.n.;Ljubljana
+265;Prag - Ljubljana;oebb;Praha hl.n.;Ljubljana
+265;Prag - Ljubljana;cd;Praha hl.n.;Ljubljana

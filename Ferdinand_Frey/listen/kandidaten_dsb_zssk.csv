@@ -1,0 +1,9 @@
+nr;strecke;seite;start;ziel
+58;Hamburg - Kopenhagen;dsb;Hamburg Hbf;København H
+96;Kopenhagen - Hamburg;dsb;København H;Hamburg Hbf
+236;Frankfurt - Kopenhagen;dsb;Frankfurt (main) Hbf;København H
+237;Kopenhagen - Frankfurt;dsb;København H;Frankfurt (main) Hbf
+141;Bratislava - Prag;zssk;Bratislava hl.st.;Praha hl.n.
+142;Prag - Bratislava;zssk;Praha hl.n.;Bratislava hl.st.
+242;Berlin - Bratislava;zssk;Berlin Hbf;Bratislava hl.st.
+243;Bratislava - Berlin;zssk;Bratislava hl.st.;Berlin Hbf

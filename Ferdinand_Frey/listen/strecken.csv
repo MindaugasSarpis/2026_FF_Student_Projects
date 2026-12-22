@@ -25,6 +25,7 @@ nr;strecke;seite;start;ziel
 14;Warschau - Prag;pkp;Warszawa Centralna;Praha hl.n.
 15;München - Wien;db;München Hbf;Wien Hbf
 15;München - Wien;oebb;München Hbf;Wien Hbf
+15;München - Wien;sbb;München Hbf;Wien Hbf
 16;Berlin - Wien;db;Berlin Hbf;Wien Hbf
 16;Berlin - Wien;oebb;Berlin Hbf;Wien Hbf
 17;Zürich - München;db;Zürich HB;München Hbf
@@ -72,6 +73,7 @@ nr;strecke;seite;start;ziel
 38;Berlin - München;db;Berlin Hbf;München Hbf
 39;Wien - München;db;Wien Hbf;München Hbf
 39;Wien - München;oebb;Wien Hbf;München Hbf
+39;Wien - München;sbb;Wien Hbf;München Hbf
 41;Wien - Regensburg;db;Wien Hbf;Regensburg Hbf
 41;Wien - Regensburg;oebb;Wien Hbf;Regensburg Hbf
 42;Wien - Nürnberg;db;Wien Hbf;Nürnberg Hbf
@@ -162,7 +164,6 @@ nr;strecke;seite;start;ziel
 74;Wien - Krakau;oebb;Wien Hbf;Krakow Glowny
 74;Wien - Krakau;pkp;Wien Hbf;Kraków Główny
 75;Prag - Warschau;cd;Praha hl.n.;Warszawa Centralna
-75;Prag - Warschau;db;Praha hl.n.;Warszawa Centralna
 75;Prag - Warschau;oebb;Praha hl.n.;Warszawa Centralna
 75;Prag - Warschau;pkp;Praha hl.n.;Warszawa Centralna
 75;Prag - Warschau;omio;Prague;Warsaw
@@ -313,7 +314,6 @@ nr;strecke;seite;start;ziel
 136;Budapest - Krakau;pkp;Budapest-Keleti;Kraków Główny
 136;Budapest - Krakau;mav;Budapest-Keleti;Kraków Główny
 140;Lyon - Mailand;trenitalia;Lyon Part Dieu;Milano Centrale
-140;Lyon - Mailand;db;Lyon Part Dieu;Milano Centrale
 141;Bratislava - Prag;cd;Bratislava hl.st.;Praha hl.n.
 141;Bratislava - Prag;regiojet;Bratislava, Slovakia;Prague, Czech Republic
 141;Bratislava - Prag;omio;Bratislava;Prague
@@ -364,3 +364,198 @@ nr;strecke;seite;start;ziel
 181;London - Köln;eurostar;London St Pancras;Köln Hbf
 181;London - Köln;sncb;London St Pancras (Gb);Koln Hbf (De)
 181;London - Köln;omio;London;Cologne
+204;Hamburg - Amsterdam;db;Hamburg Hbf;Amsterdam Centraal
+204;Hamburg - Amsterdam;ns;Hamburg Hbf;Amsterdam Central
+204;Hamburg - Amsterdam;omio;Hamburg;Amsterdam
+205;Amsterdam - Hamburg;db;Amsterdam Centraal;Hamburg Hbf
+205;Amsterdam - Hamburg;ns;Amsterdam Central;Hamburg Hbf
+205;Amsterdam - Hamburg;omio;Amsterdam;Hamburg
+206;Frankfurt - London;sncb;Frankfurt (Main) Hbf (De);London St Pancras (Gb)
+206;Frankfurt - London;omio;Frankfurt;London
+208;Berlin - Paris;db;Berlin Hbf;Paris Est
+208;Berlin - Paris;sncb;Berlin Hbf (De);Paris Nord (Fr)
+208;Berlin - Paris;omio;Berlin;Paris
+209;Paris - Berlin;db;Paris Est;Berlin Hbf
+209;Paris - Berlin;omio;Paris;Berlin
+210;Berlin - Brüssel;db;Berlin Hbf;Bruxelles Midi
+210;Berlin - Brüssel;sncb;Berlin Hbf (De);Bruxelles-Midi (Be)
+210;Berlin - Brüssel;omio;Berlin;Brussels
+211;Brüssel - Berlin;db;Bruxelles Midi;Berlin Hbf
+211;Brüssel - Berlin;sncb;Bruxelles-Midi (Be);Berlin Hbf (De)
+211;Brüssel - Berlin;omio;Brussels;Berlin
+212;München - Mailand;db;München Hbf;Milano Centrale
+212;München - Mailand;trenitalia;Monaco Hbf;Milano Centrale
+213;Mailand - München;db;Milano Centrale;München Hbf
+213;Mailand - München;trenitalia;Milano Centrale;Monaco Hbf
+214;Warschau - Budapest;pkp;Warszawa Centralna;Budapest-Keleti
+214;Warschau - Budapest;mav;Warszawa Centralna;Budapest-Keleti
+215;Frankfurt - Brüssel;db;Frankfurt(Main)Hbf;Bruxelles Midi
+215;Frankfurt - Brüssel;sncb;Frankfurt (Main) Hbf (De);Bruxelles-Midi (Be)
+215;Frankfurt - Brüssel;omio;Frankfurt;Brussels
+219;Breslau - Berlin;db;Wroclaw Glowny;Berlin Hbf
+219;Breslau - Berlin;pkp;Wrocław Główny;Berlin Hbf
+220;Leipzig - Prag;db;Leipzig Hbf;Praha hl.n.
+220;Leipzig - Prag;cd;Leipzig Hbf;Praha hl.n.
+221;Prag - Leipzig;db;Praha hl.n.;Leipzig Hbf
+221;Prag - Leipzig;cd;Praha hl.n.;Leipzig Hbf
+224;München - Rom;db;München Hbf;Roma Termini
+224;München - Rom;trenitalia;Monaco Hbf;Roma Termini
+224;München - Rom;omio;Munich;Rome
+225;Rom - München;db;Roma Termini;München Hbf
+225;Rom - München;trenitalia;Roma Termini;Monaco Hbf
+225;Rom - München;omio;Rome;Munich
+228;Hamburg - Brüssel;db;Hamburg Hbf;Bruxelles Midi
+228;Hamburg - Brüssel;sncb;Hamburg Hbf (De);Bruxelles-Midi (Be)
+228;Hamburg - Brüssel;omio;Hamburg;Brussels
+229;Brüssel - Hamburg;db;Bruxelles Midi;Hamburg Hbf
+229;Brüssel - Hamburg;sncb;Bruxelles-Midi (Be);Hamburg Hbf (De)
+229;Brüssel - Hamburg;omio;Brussels;Hamburg
+230;Köln - Zürich;db;Köln Hbf;Zürich HB
+230;Köln - Zürich;omio;Cologne;Zurich
+231;Zürich - Köln;db;Zürich HB;Köln Hbf
+231;Zürich - Köln;omio;Zurich;Cologne
+234;Mailand - Venedig;trenitalia;Milano Centrale;Venezia S. Lucia
+234;Mailand - Venedig;omio;Milan;Venice
+235;Venedig - Mailand;trenitalia;Venezia S. Lucia;Milano Centrale
+235;Venedig - Mailand;omio;Venice;Milan
+236;Frankfurt - Kopenhagen;db;Frankfurt(Main)Hbf;Kopenhagen Hbf
+236;Frankfurt - Kopenhagen;omio;Frankfurt;Copenhagen
+237;Kopenhagen - Frankfurt;db;Kopenhagen Hbf;Frankfurt(Main)Hbf
+237;Kopenhagen - Frankfurt;omio;Copenhagen;Frankfurt
+242;Berlin - Bratislava;db;Berlin Hbf;Bratislava hl.st.
+242;Berlin - Bratislava;cd;Berlin Hbf;Bratislava hl.st.
+243;Bratislava - Berlin;db;Bratislava hl.st.;Berlin Hbf
+243;Bratislava - Berlin;cd;Bratislava hl.st.;Berlin Hbf
+246;Frankfurt - Basel;db;Frankfurt(Main)Hbf;Basel SBB
+246;Frankfurt - Basel;omio;Frankfurt;Basel
+247;Basel - Frankfurt;db;Basel SBB;Frankfurt(Main)Hbf
+247;Basel - Frankfurt;omio;Basel;Frankfurt
+248;Hamburg - Paris;db;Hamburg Hbf;Paris Nord
+248;Hamburg - Paris;sncb;Hamburg Hbf (De);Paris Nord (Fr)
+248;Hamburg - Paris;omio;Hamburg;Paris
+249;Paris - Hamburg;db;Paris Nord;Hamburg Hbf
+249;Paris - Hamburg;sncb;Paris Nord (Fr);Hamburg Hbf (De)
+249;Paris - Hamburg;omio;Paris;Hamburg
+250;München - Brüssel;db;München Hbf;Bruxelles Midi
+250;München - Brüssel;sncb;München Hbf (De);Bruxelles-Midi (Be)
+250;München - Brüssel;omio;Munich;Brussels
+251;Brüssel - München;db;Bruxelles Midi;München Hbf
+251;Brüssel - München;sncb;Bruxelles-Midi (Be);München Hbf (De)
+251;Brüssel - München;omio;Brussels;Munich
+227;Mailand - Genf;sbb;Milano Centrale;Genève
+227;Mailand - Genf;trenitalia;Milano Centrale;Ginevra
+216;Zürich - Brüssel;db;Zürich HB;Bruxelles Midi
+216;Zürich - Brüssel;sncb;Zürich Hb (Ch);Bruxelles-Midi (Be)
+217;Brüssel - Zürich;db;Bruxelles Midi;Zürich HB
+217;Brüssel - Zürich;sncb;Bruxelles-Midi (Be);Zürich Hb (Ch)
+238;Amsterdam - Zürich;db;Amsterdam Centraal;Zürich HB
+238;Amsterdam - Zürich;ns;Amsterdam Central;Zürich Hb
+239;Zürich - Amsterdam;db;Zürich HB;Amsterdam Centraal
+239;Zürich - Amsterdam;ns;Zürich Hb;Amsterdam Central
+252;Ljubljana - Wien;cd;Ljubljana;Wien Hbf
+252;Ljubljana - Wien;omio;Ljubljana;Vienna
+254;Ljubljana - München;db;Ljubljana;München Hbf
+254;Ljubljana - München;omio;Ljubljana;Munich
+255;München - Ljubljana;db;München Hbf;Ljubljana
+255;München - Ljubljana;omio;Munich;Ljubljana
+262;Ljubljana - Budapest;mav;Ljubljana;Budapest
+263;Budapest - Ljubljana;mav;Budapest;Ljubljana
+58;Hamburg - Kopenhagen;dsb;Hamburg Hbf;København H
+96;Kopenhagen - Hamburg;dsb;København H;Hamburg Hbf
+236;Frankfurt - Kopenhagen;dsb;Frankfurt (main) Hbf;København H
+237;Kopenhagen - Frankfurt;dsb;København H;Frankfurt (main) Hbf
+141;Bratislava - Prag;zssk;Bratislava hl.st.;Praha hl.n.
+142;Prag - Bratislava;zssk;Praha hl.n.;Bratislava hl.st.
+266;Kopenhagen - Stockholm;sj;Köpenhamn H;Stockholm Central
+266;Kopenhagen - Stockholm;db;Kopenhagen Hbf;Stockholm Central
+266;Kopenhagen - Stockholm;omio;Copenhagen;Stockholm
+267;Stockholm - Kopenhagen;sj;Stockholm Central;Köpenhamn H
+267;Stockholm - Kopenhagen;db;Stockholm Central;Kopenhagen Hbf
+267;Stockholm - Kopenhagen;omio;Stockholm;Copenhagen
+268;Stockholm - Oslo;sj;Stockholm Central;Oslo S
+268;Stockholm - Oslo;omio;Stockholm;Oslo
+269;Oslo - Stockholm;sj;Oslo S;Stockholm Central
+269;Oslo - Stockholm;omio;Oslo;Stockholm
+270;Stockholm - Göteborg;sj;Stockholm Central;Göteborg Central
+270;Stockholm - Göteborg;db;Stockholm Central;Göteborg Central
+270;Stockholm - Göteborg;omio;Stockholm;Gothenburg
+271;Göteborg - Stockholm;sj;Göteborg Central;Stockholm Central
+271;Göteborg - Stockholm;db;Göteborg Central;Stockholm Central
+271;Göteborg - Stockholm;omio;Gothenburg;Stockholm
+272;Kopenhagen - Göteborg;sj;Köpenhamn H;Göteborg Central
+272;Kopenhagen - Göteborg;db;Kopenhagen Hbf;Göteborg Central
+272;Kopenhagen - Göteborg;omio;Copenhagen;Gothenburg
+273;Göteborg - Kopenhagen;sj;Göteborg Central;Köpenhamn H
+273;Göteborg - Kopenhagen;db;Göteborg Central;Kopenhagen Hbf
+273;Göteborg - Kopenhagen;omio;Gothenburg;Copenhagen
+274;Oslo - Göteborg;sj;Oslo S;Göteborg Central
+274;Oslo - Göteborg;omio;Oslo;Gothenburg
+275;Göteborg - Oslo;sj;Göteborg Central;Oslo S
+275;Göteborg - Oslo;omio;Gothenburg;Oslo
+276;Luxemburg - Brüssel;cfl;Luxembourg (Lu);Bruxelles-Midi (Be)
+276;Luxemburg - Brüssel;db;Luxembourg;Bruxelles Midi
+276;Luxemburg - Brüssel;omio;Luxembourg;Brussels
+277;Brüssel - Luxemburg;cfl;Bruxelles-Midi (Be);Luxembourg (Lu)
+277;Brüssel - Luxemburg;db;Bruxelles Midi;Luxembourg
+277;Brüssel - Luxemburg;omio;Brussels;Luxembourg
+278;Luxemburg - Paris;cfl;Luxembourg (Lu);Paris Est (Fr)
+278;Luxemburg - Paris;db;Luxembourg;Paris Est
+278;Luxemburg - Paris;omio;Luxembourg;Paris
+279;Paris - Luxemburg;cfl;Paris Est (Fr);Luxembourg (Lu)
+279;Paris - Luxemburg;omio;Paris;Luxembourg
+280;Luxemburg - Frankfurt;cfl;Luxembourg (Lu);Frankfurt (Main) Hbf (De)
+280;Luxemburg - Frankfurt;db;Luxembourg;Frankfurt(Main)Hbf
+280;Luxemburg - Frankfurt;omio;Luxembourg;Frankfurt
+281;Frankfurt - Luxemburg;cfl;Frankfurt (Main) Hbf (De);Luxembourg (Lu)
+281;Frankfurt - Luxemburg;db;Frankfurt(Main)Hbf;Luxembourg
+281;Frankfurt - Luxemburg;omio;Frankfurt;Luxembourg
+282;Luxemburg - Koblenz;cfl;Luxembourg (Lu);Koblenz Hbf (De)
+282;Luxemburg - Koblenz;db;Luxembourg;Koblenz Hbf
+282;Luxemburg - Koblenz;omio;Luxembourg;Koblenz
+283;Koblenz - Luxemburg;cfl;Koblenz Hbf (De);Luxembourg (Lu)
+283;Koblenz - Luxemburg;db;Koblenz Hbf;Luxembourg
+283;Koblenz - Luxemburg;omio;Koblenz;Luxembourg
+284;Madrid - Barcelona;renfe;Madrid-Puerta de Atocha;Barcelona-Sants
+284;Madrid - Barcelona;omio;Madrid;Barcelona
+285;Barcelona - Madrid;renfe;Barcelona-Sants;Madrid-Puerta de Atocha
+285;Barcelona - Madrid;omio;Barcelona;Madrid
+286;Barcelona - Lyon;renfe;Barcelona-Sants;Lyon Part Dieu
+286;Barcelona - Lyon;omio;Barcelona;Lyon
+287;Lyon - Barcelona;renfe;Lyon Part Dieu;Barcelona-Sants
+287;Lyon - Barcelona;omio;Lyon;Barcelona
+288;Madrid - Marseille;renfe;Madrid-Puerta de Atocha;Marseille St Charles
+288;Madrid - Marseille;omio;Madrid;Marseille
+289;Marseille - Madrid;renfe;Marseille St Charles;Madrid-Puerta de Atocha
+289;Marseille - Madrid;omio;Marseille;Madrid
+290;Vigo - Porto;renfe;Vigo-Guixar;Porto Campanha
+290;Vigo - Porto;omio;Vigo;Porto
+291;Porto - Vigo;renfe;Porto Campanha;Vigo-Guixar
+291;Porto - Vigo;omio;Porto;Vigo
+292;Porto - Lissabon;cp;Porto Campanha;Lisboa Oriente
+292;Porto - Lissabon;omio;Porto;Lisbon
+293;Lissabon - Porto;cp;Lisboa Oriente;Porto Campanha
+293;Lissabon - Porto;omio;Lisbon;Porto
+294;Madrid - Sevilla;renfe;Madrid-Puerta de Atocha;Sevilla-Santa Justa
+294;Madrid - Sevilla;omio;Madrid;Seville
+295;Sevilla - Madrid;renfe;Sevilla-Santa Justa;Madrid-Puerta de Atocha
+295;Sevilla - Madrid;omio;Seville;Madrid
+296;Lissabon - Faro;cp;Lisboa Oriente;Faro
+296;Lissabon - Faro;omio;Lisbon;Faro
+297;Faro - Lissabon;cp;Faro;Lisboa Oriente
+297;Faro - Lissabon;omio;Faro;Lisbon
+298;Helsinki - Tampere;vr;Helsinki;Tampere
+298;Helsinki - Tampere;omio;Helsinki;Tampere
+299;Tampere - Helsinki;vr;Tampere;Helsinki
+299;Tampere - Helsinki;omio;Tampere;Helsinki
+300;Helsinki - Turku;vr;Helsinki;Turku
+300;Helsinki - Turku;omio;Helsinki;Turku
+301;Turku - Helsinki;vr;Turku;Helsinki
+301;Turku - Helsinki;omio;Turku;Helsinki
+302;Dublin - Cork;irishrail;Dublin Heuston;Cork (Kent)
+302;Dublin - Cork;omio;Dublin;Cork
+303;Cork - Dublin;irishrail;Cork (Kent);Dublin Heuston
+303;Cork - Dublin;omio;Cork;Dublin
+304;Dublin - Belfast;irishrail;Dublin Connolly;Belfast Lanyon Place
+304;Dublin - Belfast;omio;Dublin;Belfast
+305;Belfast - Dublin;irishrail;Belfast Lanyon Place;Dublin Connolly
+305;Belfast - Dublin;omio;Belfast;Dublin
